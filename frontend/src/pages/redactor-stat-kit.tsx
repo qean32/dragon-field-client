@@ -39,7 +39,7 @@ const RedactorShell = ({ mode, children }: ShellProps) => (
 const UpdateStatKit = ({ id }: { id: number }) => {
     const { data: kit } = useGetRequest<{ id: number }, StatKit, { id: number }>({
         buildData: (p) => ({ id: p.id }),
-        fetch: (d) => statService.getStat(d.id),
+        fetch: (d) => statService.get(d.id),
         params: { id },
         enabled: !!id,
     });

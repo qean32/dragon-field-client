@@ -9,7 +9,6 @@ import svgr from 'vite-plugin-svgr';
 export default defineConfig({
     server: {
         host: "127.0.0.1",
-        // @ts-ignore
         port: Number(process.env.WAILS_VITE_PORT) || 9245,
         strictPort: true,
     },

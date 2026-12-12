@@ -1,18 +1,20 @@
 import React from "react";
-import { useBoolean } from ".";
+import { useBoolean } from "./use-boolean";
 import { paginationAttrType } from "@/model";
 import { handleRequest } from "../func";
 
 type AttrType = {
-    fn: Function,
+    fn: Function | any,
     param: {
         search: string
     } & paginationAttrType
     arrayKey?: string
-}
+};
 
 export const useDynamicPagination = <T,>({
-    fn, param, arrayKey = "data"
+    fn,
+    param,
+    arrayKey = "data"
 }: AttrType) => {
     const { boolean: _next, swap: next } = useBoolean()
     const [skip, setSkip] = React.useState<number>(param.skip)
@@ -33,9 +35,9 @@ export const useDynamicPagination = <T,>({
         (async () => {
             const res = await handleRequest<typeof param, { data: T[]; total: number }>({
                 data: { ...param, skip },
-                // @ts-ignore
                 fetch: fn,
             });
+            console.log(res)
             if (res && res[arrayKey]) {
                 setResult((prev) => [...prev, ...res[arrayKey]]);
                 setSkip((prev) => {
@@ -46,7 +48,6 @@ export const useDynamicPagination = <T,>({
                 offLoading()
             }
         })();
-
     }, [_next, param.search])
 
     return { result, next, loading, end, error }

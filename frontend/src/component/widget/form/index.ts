@@ -6,5 +6,5 @@ export * from './tag';
 export * from './reset-password';
 export * from './change-password';
 export * from './category';
-export * from './subсategory-select';
+export * from './subcategory-select';
 export * from './subcategory-form';

@@ -40,7 +40,6 @@ export const useGetRequest = <T, R, P = void>(
     const [data, setData] = useState<R | null>(null)
     const [tick, setTick] = useState(0)
 
-    // стабильные ссылки, чтобы не перезапускать эффект из-за новых лямбд
     const fetchRef = useRef(fetch)
     const buildRef = useRef(buildData)
     const onSuccessRef = useRef(onSuccess)
@@ -76,8 +75,6 @@ export const useGetRequest = <T, R, P = void>(
             })
 
             if (!cancelled) setLoading(false)
-            // result здесь не нужен: данные уже пришли через callback,
-            // но если handleRequest начнёт возвращать R, можно setData(result)
         })()
 
         return () => { cancelled = true }

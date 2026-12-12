@@ -1,5 +1,5 @@
+import { StatContext } from "@/store";
 import { useContext } from "react";
-import { StatContext } from "@/context/stat-context";
 
 export const useStat = () => {
     const ctx = useContext(StatContext);

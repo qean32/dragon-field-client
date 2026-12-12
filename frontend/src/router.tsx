@@ -2,12 +2,13 @@ import { BrowserRouter, Route, Routes } from "react-router-dom"
 import * as page from '@/pages'
 import { Sidebar } from "./component/widget/sidebar/sidebar"
 import { ProtectedRouteAuth } from "./pages/protected-route"
-import { useTrySetCategory, useTrySetTag, useTrySetUser } from "./lib/hook"
+import { useTrySetCategory, useTrySetStat, useTrySetTag, useTrySetUser } from "./lib/hook"
 
 export const Router = () => {
     useTrySetUser()
     useTrySetTag()
     useTrySetCategory()
+    useTrySetStat()
 
     return (
         <BrowserRouter>
@@ -20,6 +21,8 @@ export const Router = () => {
                 <Route element={<page.Users />} path="/community" />
                 <Route element={<page.Catalog />} path="/catalog" />
                 <Route element={<page.Categories />} path="/categories" />
+                <Route element={<page.StatKits />} path="/stats" />
+                <Route element={<page.Tags />} path="/tags" />
 
                 <Route element={<page.Card />} path="/card/:id" />
 

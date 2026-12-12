@@ -4,14 +4,12 @@ import { statSchema, type statFormSchema, type Stat } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { statService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
-import { useNavigate } from 'react-router-dom';
 
 interface Props {
     className?: string;
 }
 
 export const StatForm = ({ className }: Props) => {
-    const navigate = useNavigate();
 
     const { form, submitHandler } = useMyForm<statFormSchema>(
         statSchema,
@@ -20,7 +18,6 @@ export const StatForm = ({ className }: Props) => {
                 data,
                 callback: () => {
                     toast_('Стат создан');
-                    navigate('/stats');
                 },
                 fetch: (d) =>
                     statService.create({
@@ -53,8 +50,7 @@ export const StatForm = ({ className }: Props) => {
                     <FormSectionTitle>Описание</FormSectionTitle>
                     <TextArea
                         name="description"
-                        title=""
-                        placeholder="Что делает стат (необязательно)"
+                        title="Что делает стат (необязательно)"
                     />
                 </section>
 
@@ -62,8 +58,7 @@ export const StatForm = ({ className }: Props) => {
                     <FormSectionTitle>Формула</FormSectionTitle>
                     <TextArea
                         name="formula"
-                        title=""
-                        placeholder="Например: base + level * 2"
+                        title="Например: base + level * 2"
                     />
                     <p className="text-sm text-white/50">
                         Формула расчёта значения стата. Максимум — 2000 символов.

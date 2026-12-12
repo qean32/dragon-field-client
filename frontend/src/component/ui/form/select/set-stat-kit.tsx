@@ -23,8 +23,8 @@ export const StatKitSelect = ({
     });
 
     const options: optionInterface[] =
-        data?.data?.map((k: StatKit) => ({
-            value: String(k.id),
+        data?.statKits?.map((k: StatKit) => ({
+            value: k.id,
             label: k.name,
         })) ?? [];
 

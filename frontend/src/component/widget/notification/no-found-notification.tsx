@@ -4,10 +4,10 @@ import { LogoIcon } from '@/assets/icon';
 
 interface Props {
     className?: string;
-    message: string;
+    message?: string;
 }
 
-export const NoFoundNotification: React.FC<Props> = ({ className, message }) => {
+export const NoFoundNotification: React.FC<Props> = ({ className, message = "Ничего не нашел!" }) => {
     return (
         <div
             className={cn(

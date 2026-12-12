@@ -1,71 +1,105 @@
 import { Layout } from "@/component/core";
 import { Title } from "@/component/ui/title";
-import { Button } from "@/component/ui";
+import { Button, CategoryCard, StatBadge } from "@/component/ui";
 import { useModal } from "@/lib/hook";
-import { ConfirmModal } from "@/component/widget/modal";
 import { categoryService } from "@/service";
+import { useMemo } from "react";
+import type { Category, SubCategory } from "@/model";
+import { useMutationRequest } from "@/lib/hook";
+import {
+    CategoryLoading,
+    ConfirmModal,
+    CreateCategoryModal,
+    CreateSubCategoryModal,
+    NoFoundNotification,
+} from "@/component/widget";
 import { handleRequest, toast_ } from "@/lib/func";
-import type { Category } from "@/model";
-import { useCallback, useEffect, useState } from "react";
 
 export const Categories = () => {
-    const { close } = useModal();
-    const [categories, setCategories] = useState<Category[] | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [deletingSubId, setDeletingSubId] = useState<number | null>(null);
-    const [subToDelete, setSubToDelete] = useState<{
-        categoryId: number;
-        subCategoryId: number;
-        subCategoryName: string;
-    } | null>(null);
+    const { open } = useModal();
 
-    const loadCategories = useCallback(async () => {
-        setLoading(true);
-        try {
-            const res = await categoryService.list();
-            setCategories(res.categories ?? []);
-        } catch {
-            toast_("Не удалось загрузить категории");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    const [categories, loading, , { deleteItem, pushItem, updateItem }] =
+        useMutationRequest<Category>(() =>
+            categoryService.list().then((r) => r.categories ?? [])
+        );
 
-    useEffect(() => {
-        loadCategories();
-    }, [loadCategories]);
+    const isEmpty = useMemo(
+        () => !loading && categories.length === 0,
+        [categories, loading]
+    );
 
-    const handleDeleteSub = async () => {
-        if (!subToDelete) return;
-        setDeletingSubId(subToDelete.subCategoryId);
-        try {
-            await handleRequest({
-                data: { id: subToDelete.subCategoryId },
-                fetch: (d) => categoryService.deleteSub(d.id),
-                callback: () => {
-                    toast_("Подкатегория удалена");
-                    setCategories((prev) => {
-                        if (!prev) return prev;
-                        return prev.map((cat) => {
-                            if (cat.id === subToDelete!.categoryId) {
-                                return {
-                                    ...cat,
-                                    subCategories:
-                                        cat.subCategories?.filter(
-                                            (sc) => sc.id !== subToDelete!.subCategoryId
-                                        ) ?? [],
-                                };
-                            }
-                            return cat;
+    const totalSubs = useMemo(
+        () =>
+            categories.reduce(
+                (acc, c) => acc + (c.subCategories?.length ?? 0),
+                0
+            ),
+        [categories]
+    );
+
+    const handleCreateCategory = () => {
+        open(CreateCategoryModal, {
+            onSuccess: (created) => {
+                pushItem(created);
+                toast_("Категория создана");
+            },
+            onClose: () => { }
+        });
+    };
+
+    const handleCreateSubCategory = (category: Category) => {
+        open(CreateSubCategoryModal, {
+            categoryId: category.id,
+            categoryName: category.name,
+            onSuccess: (createdSub) => {
+                updateItem({
+                    ...category,
+                    subCategories: [
+                        ...(category.subCategories ?? []),
+                        createdSub,
+                    ],
+                });
+            },
+            onClose: () => { }
+        });
+    };
+
+    const handleDeleteCategory = (category: Category) => {
+        open(ConfirmModal, {
+            title: `Удалить категорию "${category.name}"?`,
+            onConfirm: async () => {
+                await handleRequest({
+                    data: { id: category.id },
+                    fetch: (d) => categoryService.delete(d.id),
+                    callback: () => {
+                        deleteItem(category);
+                        toast_("Категория удалена");
+                    },
+                });
+            },
+        });
+    };
+
+    const handleDeleteSubCategory = (category: Category, sub: SubCategory) => {
+        open(ConfirmModal, {
+            title: `Удалить подкатегорию "${sub.name}"?`,
+            onConfirm: async () => {
+                await handleRequest({
+                    data: { id: sub.id },
+                    fetch: (d) => categoryService.deleteSub(d.id),
+                    callback: () => {
+                        updateItem({
+                            ...category,
+                            subCategories:
+                                category.subCategories?.filter(
+                                    (sc) => sc.id !== sub.id
+                                ) ?? [],
                         });
-                    });
-                    close();
-                },
-            });
-        } finally {
-            setDeletingSubId(null);
-            setSubToDelete(null);
-        }
+                        toast_("Подкатегория удалена");
+                    },
+                });
+            },
+        });
     };
 
     return (
@@ -75,83 +109,47 @@ export const Categories = () => {
                 { label: "Категории", href: "/categories" },
             ]}
         >
-            <Title
-                as="h1"
-                size="xl"
-                className="font-bold tracking-tight text-platinum"
-            >
-                Категории
-            </Title>
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <Title
+                        as="h1"
+                        size="xl"
+                        className="font-bold tracking-tight text-platinum"
+                    >
+                        Категории
+                    </Title>
+                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+                        Управление структурой каталога: категории и вложенные
+                        подкатегории.
+                    </p>
+                </div>
 
-            <div className="mt-6 space-y-4">
+                <div className="flex items-center gap-2">
+                    <Button onClick={handleCreateCategory}>
+                        Добавить категорию
+                    </Button>
+                    <StatBadge label="Категорий" value={categories.length} />
+                    <StatBadge label="Подкатегорий" value={totalSubs} />
+                </div>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {loading ? (
-                    <div className="flex items-center justify-center h-64 text-text-secondary">
-                        Загрузка категорий...
-                    </div>
-                ) : categories?.length === 0 ? (
-                    <div className="flex items-center justify-center h-64 text-text-secondary">
-                        Категории не найдены
-                    </div>
+                    <CategoryLoading />
+                ) : isEmpty ? (
+                    <NoFoundNotification />
                 ) : (
-                    categories!.map((category) => (
-                        <div
+                    categories.map((category) => (
+                        <CategoryCard
                             key={category.id}
-                            className="rounded-2xl bg-darkness p-4 border border-border-hover"
-                        >
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-lg font-semibold text-platinum">
-                                    {category.name}
-                                </span>
-                                <span className="text-xs text-text-secondary">
-                                    ID: {category.id}
-                                </span>
-                            </div>
-
-                            <div className="space-y-2">
-                                {(category.subCategories ?? []).map((sub) => (
-                                    <div
-                                        key={sub.id}
-                                        className="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-dark-primary/50 transition-colors"
-                                    >
-                                        <span className="text-sm text-text-secondary">
-                                            {sub.name}
-                                        </span>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() =>
-                                                setSubToDelete({
-                                                    categoryId: category.id,
-                                                    subCategoryId: sub.id,
-                                                    subCategoryName: sub.name,
-                                                })
-                                            }
-                                            disabled={deletingSubId === sub.id}
-                                        >
-                                            {deletingSubId === sub.id
-                                                ? "Удаление..."
-                                                : "Удалить"}
-                                        </Button>
-                                    </div>
-                                ))}
-                                {(category.subCategories ?? []).length === 0 && (
-                                    <span className="text-xs text-text-secondary italic">
-                                        Нет подкатегорий
-                                    </span>
-                                )}
-                            </div>
-                        </div>
+                            category={category}
+                            onDeleteCategory={handleDeleteCategory}
+                            onDeleteSub={handleDeleteSubCategory}
+                            onCreateSub={handleCreateSubCategory}
+                        />
                     ))
                 )}
             </div>
-
-            {subToDelete && (
-                <ConfirmModal
-                    title={`Удалить подкатегорию "${subToDelete.subCategoryName}"?`}
-                    onConfirm={handleDeleteSub}
-                    onClose={() => setSubToDelete(null)}
-                />
-            )}
         </Layout>
     );
 };

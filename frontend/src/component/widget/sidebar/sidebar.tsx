@@ -49,9 +49,9 @@ export const Sidebar = ({ className }: Props) => {
                 />
                 <SidebarItem
                     icon={<ForgeIcon />}
-                    label="Сообщество"
-                    onClick={() => navigate('/users')}
-                    active={isActive('/users')}
+                    label="community"
+                    onClick={() => navigate('/community')}
+                    active={isActive('/community')}
                 />
                 <SidebarItem
                     icon={<BookIcon />}
@@ -68,6 +68,22 @@ export const Sidebar = ({ className }: Props) => {
                         label="categories"
                         onClick={() => navigate('/categories')}
                         active={isActive('/categories')}
+                    />
+                </ViewAdmin>
+                <ViewAdmin>
+                    <SidebarItem
+                        icon={<CommunityIcon />}
+                        label="stats"
+                        onClick={() => navigate('/stats')}
+                        active={isActive('/stats')}
+                    />
+                </ViewAdmin>
+                <ViewAdmin>
+                    <SidebarItem
+                        icon={<CommunityIcon />}
+                        label="tags"
+                        onClick={() => navigate('/tags')}
+                        active={isActive('/tags')}
                     />
                 </ViewAdmin>
             </nav>

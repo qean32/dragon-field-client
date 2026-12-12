@@ -1,18 +1,19 @@
-import { Button, FormSectionTitle, TextInput } from '@/component/ui';
-import { SetStats } from '@/component/widget';
-import { useMyForm } from '@/lib/hook';
-import { statKitSchema, type statKitFormSchema, type StatKit } from '@/model';
-import { FormProvider } from 'react-hook-form';
-import { statKitService } from '@/service';
-import { handleRequest, toast_, cn } from '@/lib/func';
-import { useNavigate } from 'react-router-dom';
-import { modeEnum } from '@/pages';
+import { Button, FormSectionTitle, SetStats, TextInput } from "@/component/ui";
+import { useMyForm } from "@/lib/hook";
+import { statKitSchema, type statKitFormSchema, type StatKit } from "@/model";
+import { FormProvider } from "react-hook-form";
+import { statKitService } from "@/service";
+import { handleRequest, toast_, cn } from "@/lib/func";
+import { modeEnum } from "@/pages";
 
 interface Props {
     defaultValues?: Partial<statKitFormSchema>;
     className?: string;
     mode?: modeEnum;
     statKitId: number;
+    /** Если передан — используется в модалке вместо navigate */
+    onSuccess?: (kit: StatKit) => void;
+    onClose?: () => void;
 }
 
 export const StatKitForm = ({
@@ -20,18 +21,19 @@ export const StatKitForm = ({
     defaultValues,
     statKitId,
     mode,
+    onSuccess,
+    onClose,
 }: Props) => {
-    const navigate = useNavigate();
-
     const { form, submitHandler } = useMyForm<statKitFormSchema>(
         statKitSchema,
         async (data: statKitFormSchema) => {
             if (mode === modeEnum.update) {
                 handleRequest<statKitFormSchema, StatKit>({
                     data,
-                    callback: () => {
-                        toast_('Набор статов обновлён');
-                        navigate(`/stat-kit/${statKitId}`);
+                    callback: (kit) => {
+                        toast_("Набор статов обновлён");
+                        onSuccess?.(kit);
+                        if (onClose) onClose();
                     },
                     fetch: (d) =>
                         statKitService.update({
@@ -43,9 +45,10 @@ export const StatKitForm = ({
             } else {
                 handleRequest<statKitFormSchema, StatKit>({
                     data,
-                    callback: () => {
-                        toast_('Набор статов создан');
-                        navigate('/stat-kits');
+                    callback: (kit) => {
+                        toast_("Набор статов создан");
+                        onSuccess?.(kit);
+                        if (onClose) onClose();
                     },
                     fetch: (d) =>
                         statKitService.create({
@@ -56,14 +59,14 @@ export const StatKitForm = ({
             }
         },
         (data) => console.log(data),
-        defaultValues,
+        defaultValues
     );
 
     return (
         <FormProvider {...form}>
             <form
                 onSubmit={submitHandler}
-                className={cn('flex flex-col gap-8', className)}
+                className={cn("flex flex-col gap-8", className)}
                 noValidate
             >
                 <section className="flex flex-col gap-4">
@@ -83,9 +86,18 @@ export const StatKitForm = ({
                     </p>
                 </section>
 
-                <Button type="submit" variant="secondary">
-                    {mode === modeEnum.update ? 'Обновить набор' : 'Создать набор'}
-                </Button>
+                <div className="flex flex-wrap justify-end gap-2">
+                    {onClose && (
+                        <Button variant="ghost" onClick={onClose}>
+                            Отмена
+                        </Button>
+                    )}
+                    <Button type="submit" variant="secondary">
+                        {mode === modeEnum.update
+                            ? "Обновить набор"
+                            : "Создать набор"}
+                    </Button>
+                </div>
             </form>
         </FormProvider>
     );

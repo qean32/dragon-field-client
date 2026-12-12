@@ -3,7 +3,7 @@ import { CommentItem } from "./comment-item";
 
 interface Props {
     comments: Comment[];
-    onDelete: (id: number) => void;
+    onDelete: any;
 }
 
 export const CommentList = ({ comments, onDelete }: Props) => {
@@ -15,7 +15,7 @@ export const CommentList = ({ comments, onDelete }: Props) => {
                 <CommentItem
                     key={comment.id}
                     comment={comment}
-                    onDelete={onDelete}
+                    deleteHandler={onDelete}
                 />
             ))}
         </div>

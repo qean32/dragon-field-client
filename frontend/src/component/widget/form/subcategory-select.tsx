@@ -6,7 +6,7 @@ import { useFormContext } from "react-hook-form";
 
 type Props = {};
 
-export function SubCategorySelect({ }: Props) {
+export function SubCategorySelect({}: Props) {
     const { categories } = useCategory();
     const { watch, setValue, getValues } = useFormContext();
 
@@ -44,7 +44,7 @@ export function SubCategorySelect({ }: Props) {
     }, [categoryId, subCategories, setValue, getValues]);
 
     const subCategoryValue =
-        subCategoryId == null || subCategoryId === ''
+        subCategoryId == null || subCategoryId === ""
             ? undefined
             : String(subCategoryId);
 

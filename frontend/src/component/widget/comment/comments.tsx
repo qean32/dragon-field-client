@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/func";
 import type { Comment } from "@/model";
-import { cardService } from "@/service";
+import { commentService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import { CommentForm } from "@/component/widget/form/comment";
 import { CommentList } from "./comment-list";
@@ -26,7 +26,7 @@ export const Comments = ({
     const handleDelete = async (id: number) => {
         await handleRequest<void, void>({
             data: undefined as unknown as void,
-            fetch: () => cardService.deleteComment(id),
+            fetch: () => commentService.delete(id),
             callback: () => {
                 toast_("Комментарий удалён");
                 setComments((prev) => prev.filter((c) => c.id !== id));

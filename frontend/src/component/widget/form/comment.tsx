@@ -3,7 +3,7 @@ import { cn, toUploadInput } from "@/lib/func";
 import { useMyForm } from "@/lib/hook";
 import { commentFormSchema, commentSchema } from "@/model";
 import { FormProvider } from "react-hook-form";
-import { cardService } from "@/service";
+import { commentService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import type { Comment } from "@/model";
 
@@ -32,7 +32,7 @@ export const CommentForm = ({
                     onCreated?.(comment);
                 },
                 data: { cardId, message: data.message, files },
-                fetch: (d) => cardService.createComment(d),
+                fetch: (d) => commentService.create(d),
             });
         },
         (errors) => { console.log(errors) },

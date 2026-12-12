@@ -27,18 +27,18 @@ export interface UpdateStatKitInput {
 
 export class StatKitService {
     async create(data: CreateStatKitInput): Promise<StatKit> {
-        return CreateStatKit({
-            name: data.name,
-            statIds: data.statIds ?? [],
-        });
+        return CreateStatKit(
+            data.name,
+            data.statIds ?? [],
+        );
     }
 
     async update(req: UpdateStatKitInput): Promise<StatKit> {
-        return UpdateStatKit({
-            id: req.id,
-            name: req.name ?? null,
-            statIds: req.statIds ?? [],
-        });
+        return UpdateStatKit(
+            req.id,
+            req.name ?? null,
+            req.statIds ?? [],
+        );
     }
 
     async delete(id: number): Promise<void> {

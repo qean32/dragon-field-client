@@ -7,6 +7,7 @@ import type {
 } from "../../bindings/dfclient/pkg/service/index";
 import { commentFormSchema } from "@/model";
 import { toUploadInput } from "@/lib/func";
+import { type Comment } from "@/model";
 
 export interface CommentFilters {
     cardId: number;

@@ -12,6 +12,8 @@ export * from './use-get-request'
 export * from './use-category'
 export * from './use-tag'
 export * from './use-stat'
+export * from './use-mutation-request'
+export * from './use-debouce'
 
 export * from './try-set-category'
 export * from './try-set-user'

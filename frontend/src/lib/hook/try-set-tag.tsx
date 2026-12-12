@@ -11,9 +11,8 @@ export const useTrySetTag = () => {
             data: null as string | null,
             fetch: tagService.list,
             callback: (data) => {
-                // @ts-ignore
                 setTags(data.tags);
-            },
+            }
         });
     }, [setTags]);
 };

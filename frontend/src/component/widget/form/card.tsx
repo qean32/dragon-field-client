@@ -15,9 +15,9 @@ import { handleRequest, toast_ } from '@/lib/func';
 import { useNavigate } from 'react-router-dom';
 import type { Card } from '@/model';
 import { modeEnum } from '@/pages';
-import { SubCategorySelect } from './subсategory-select';
-import { StatKitSelect } from './stat-kit-select';
+import { SubCategorySelect } from './subcategory-select';
 import { cn, toUploadInput, isFileUploadInput } from '@/lib/func';
+import { StatKitSelect } from '@/component/ui/form/select/set-stat-kit';
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
@@ -140,7 +140,6 @@ export const CardForm = ({
                             <TextArea
                                 name="attributes"
                                 title=""
-                                placeholder='{"key": "value"}'
                             />
                         </section>
                     </div>

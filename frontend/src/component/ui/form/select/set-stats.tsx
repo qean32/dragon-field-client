@@ -26,7 +26,7 @@ export const SetStats = ({
 
     const options = React.useMemo(
         () =>
-            stats.map((stat) => ({
+            stats?.map((stat) => ({
                 value: stat.id,
                 label: stat.name,
             })),
@@ -36,7 +36,7 @@ export const SetStats = ({
     return (
         <MultipleSelect
             name={name}
-            options={options}
+            options={options ?? []}
             value={value}
             defaultValue={defaultValue}
             onChange={onChange}

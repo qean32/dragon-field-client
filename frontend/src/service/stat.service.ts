@@ -29,20 +29,20 @@ export interface UpdateStatInput {
 
 export class StatService {
     async create(data: CreateStatInput): Promise<Stat> {
-        return CreateStat({
-            name: data.name,
-            description: data.description ?? '',
-            formula: data.formula,
-        });
+        return CreateStat(
+            data.name,
+            data.description ?? '',
+            data.formula,
+        );
     }
 
     async update(req: UpdateStatInput): Promise<Stat> {
-        return UpdateStat({
-            id: req.id,
-            name: req.name ?? null,
-            description: req.description ?? null,
-            formula: req.formula ?? null,
-        });
+        return UpdateStat(
+            req.id,
+            req.name ?? null,
+            req.description ?? null,
+            req.formula ?? null,
+        );
     }
 
     async delete(id: number): Promise<void> {

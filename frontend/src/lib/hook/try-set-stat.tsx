@@ -1,29 +1,28 @@
 import { useEffect } from "react";
 import { useStat } from "./use-stat";
 import { handleRequest } from "../func";
-import { statService } from "@/service";
-import type { StatKitListResult, StatListResult } from "@/bindings/dfclient/pkg/service";
+import { statKitService, statService } from "@/service";
 
-export const useTrySetStats = () => {
+export const useTrySetStat = () => {
     const { setStats, setStatKits } = useStat();
 
     useEffect(() => {
-        handleRequest<null, StatListResult>({
-            data: null,
-            fetch: () => statService.listStats({ take: 1000 }),
+        handleRequest({
+            data: null as string | null,
+            fetch: () => statService.list({ take: 1000 }),
             callback: (data) => {
-                // @ts-ignore
-                setStats(data.data ?? data.stats ?? []);
-            },
+                setStats(data.stats ?? []);
+            }
         });
+    }, [setStats]);
 
-        handleRequest<null, StatKitListResult>({
-            data: null,
-            fetch: () => statService.listStatKits({ take: 1000 }),
+    useEffect(() => {
+        handleRequest({
+            data: null as string | null,
+            fetch: () => statKitService.list({ take: 1000 }),
             callback: (data) => {
-                // @ts-ignore
-                setStatKits(data.data ?? data.statKits ?? []);
-            },
+                setStatKits(data.statKits ?? []);
+            }
         });
-    }, [setStats, setStatKits]);
+    }, [setStatKits]);
 };

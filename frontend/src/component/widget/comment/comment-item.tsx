@@ -1,28 +1,15 @@
 import { Button, File } from "@/component/ui";
 import { useUser } from "@/lib/hook";
-import { cardService } from "@/service";
-import { handleRequest, toast_ } from "@/lib/func";
 import type { Comment } from "@/model";
 
 interface Props {
     comment: Comment;
-    onDelete?: (id: number) => void;
+    deleteHandler: any;
 }
 
-export const CommentItem = ({ comment, onDelete }: Props) => {
+export const CommentItem = ({ comment, deleteHandler }: Props) => {
     const { user } = useUser();
     const isAuthor = comment.authorId === user?.id;
-
-    const handleDelete = () => {
-        handleRequest<void, void>({
-            data: undefined as unknown as void,
-            fetch: () => cardService.deleteComment(comment.id),
-            callback: () => {
-                toast_("Комментарий удалён");
-                onDelete?.(comment.id);
-            },
-        });
-    };
 
     const authorName = comment.author?.name || "Аноним";
     const files = (comment.files ?? []).filter(Boolean);
@@ -51,7 +38,7 @@ export const CommentItem = ({ comment, onDelete }: Props) => {
                     type="button"
                     variant="danger"
                     size="sm"
-                    onClick={handleDelete}
+                    onClick={deleteHandler}
                     className="self-start"
                 >
                     Удалить
