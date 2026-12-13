@@ -1,7 +1,7 @@
 import React from 'react';
 import { MultipleSelect } from './multiple-select';
 import { LogoIcon } from '@/assets/icon';
-import { useTag } from '@/lib/hook';
+import { useTags } from '@/store';
 
 interface Props {
     name: string;
@@ -22,7 +22,7 @@ export const SetTags = ({
     icon = <LogoIcon />,
     title = 'Теги',
 }: Props) => {
-    const { tags } = useTag();
+    const { tags } = useTags();
     console.log(tags)
 
     const options = React.useMemo(

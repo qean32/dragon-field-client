@@ -72,7 +72,6 @@ export const AttachmentInput = ({
                     )}
                     title="Прикрепить файлы"
                 >
-                    {/* Иконка скрепки */}
                     <svg
                         width="18"
                         height="18"
@@ -119,7 +118,6 @@ export const AttachmentInput = ({
                                 />
                             ) : (
                                 <div className="flex h-8 w-8 items-center justify-center rounded bg-white/5">
-                                    {/* Иконка файла */}
                                     <svg
                                         width="16"
                                         height="16"

@@ -54,7 +54,7 @@ export const CreateCategoryModal = ({ onClose, onSuccess }: Props) => {
                 />
 
                 <div className="flex flex-wrap justify-end gap-2">
-                    <Button variant="ghost" onClick={onClose}>
+                    <Button variant="ghost" type="button" onClick={onClose}>
                         Отмена
                     </Button>
                     <Button type="submit" variant="secondary">

@@ -1,10 +1,11 @@
 import { Button, Checkbox, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
 import { registrationFormSchema, registrationSchema } from '@/model';
-import { useMyForm, useUser } from '@/lib/hook';
+import { useMyForm } from '@/lib/hook';
 import { FormProvider } from 'react-hook-form';
 import { AuthResult, authService } from '@/service';
 import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '@/store';
 
 interface Props {
     onSwitch: () => void;

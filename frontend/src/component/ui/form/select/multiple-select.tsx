@@ -55,7 +55,6 @@ export const MultipleSelect = ({
         return `Выбрано: ${values.length}`;
     }, [values, options]);
 
-    // useLocalFilter ожидает строки — приводим опции к строковому виду для фильтра
     const stringOptions = React.useMemo(
         () => options.map((o) => ({ value: String(o.value), label: o.label })),
         [options],

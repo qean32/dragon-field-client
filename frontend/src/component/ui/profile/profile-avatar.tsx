@@ -1,5 +1,5 @@
 import { cn } from '@/lib/func';
-import { useUser } from '@/lib/hook';
+import { useUser } from '@/store';
 import { Link } from 'react-router-dom';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';

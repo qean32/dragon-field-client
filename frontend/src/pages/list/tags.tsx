@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Layout } from "@/component/core";
 import { Title } from "@/component/ui/title";
 import { Button, StatBadge, TagCard } from "@/component/ui";
-import { useModal, useMutationRequest, useDebounce } from "@/lib/hook";
+import { useMutationRequest, useDebounce } from "@/lib/hook";
 import { tagService } from "@/service";
 import {
     ConfirmModal,
@@ -13,6 +13,7 @@ import {
 import { ControlledSearch } from "@/component/ui";
 import { handleRequest, toast_ } from "@/lib/func";
 import type { Tag } from "@/model";
+import { useModal } from "@/store";
 
 export const Tags = () => {
     const { open } = useModal();
@@ -22,12 +23,9 @@ export const Tags = () => {
             tagService.list().then((r) => r.tags ?? [])
         );
 
-    // сырое значение — для инпута (мгновенный отклик)
     const [rawSearch, setRawSearch] = useState("");
-    // дебаунсенное — для фильтрации
-    const search = useDebounce(rawSearch, 300);
+    const search = useDebounce(rawSearch);
 
-    /* ---------- Локальная фильтрация с дебаунсом ---------- */
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return tags;

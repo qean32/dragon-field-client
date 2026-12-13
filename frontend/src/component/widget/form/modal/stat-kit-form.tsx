@@ -88,7 +88,7 @@ export const StatKitForm = ({
 
                 <div className="flex flex-wrap justify-end gap-2">
                     {onClose && (
-                        <Button variant="ghost" onClick={onClose}>
+                        <Button variant="ghost" type="button" onClick={onClose}>
                             Отмена
                         </Button>
                     )}

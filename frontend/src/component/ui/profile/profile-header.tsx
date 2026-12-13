@@ -5,7 +5,7 @@ import type { User } from '@/model';
 import { ProfileStats } from './profile-stats';
 import { ViewAuthor } from '@/component/core/protected';
 import { authService } from '@/service';
-import { useUser } from '@/lib/hook';
+import { useUser } from '@/store';
 
 interface Props {
     user: User;

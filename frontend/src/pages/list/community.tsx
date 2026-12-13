@@ -8,41 +8,24 @@ import {
     UsersLoading,
 } from "@/component/widget";
 import { ControlledSearch, UserCard } from "@/component/ui";
+import { useDebounce } from "@/lib/hook";
 
-export const Users = () => {
-    const [search, setSearch] = useState("");
-    const [page, setPage] = useState(0); // если пагинация управляется снаружи
+export const Community = () => {
+    const [rawSearch, setRawSearch] = useState("");
+    const search = useDebounce(rawSearch);
 
-    const take = 10;
-
-    /* ---------- Параметры запроса ---------- */
-    // useMemo — чтобы объект не менялся на каждый рендер и DynamicPagination
-    // не дёргал запрос повторно без причины.
     const param = useMemo(
         () => ({
             search: search.trim(),
-            skip: page * take,
-            take,
+            skip: 0,
+            take: 10,
         }),
-        [search, page]
+        [search]
     );
 
-    /* ---------- Поиск ---------- */
     const handleSearch = useCallback((value: string) => {
-        setSearch(value);
-        setPage(0);
+        setRawSearch(value);
     }, []);
-
-    const errorNotification = useCallback(
-        ({ onRetry }: { onRetry?: () => void }) => (
-            <ErrorNotification
-                title="Пользователи"
-                message="Не удалось загрузить пользователей"
-                onRetry={onRetry ?? (() => window.location.reload())}
-            />
-        ),
-        []
-    );
 
     return (
         <Layout
@@ -76,7 +59,11 @@ export const Users = () => {
             </div>
 
             <DynamicPagination
-                ErrorNotification={errorNotification}
+                ErrorNotification={() => <ErrorNotification
+                    title="Пользователи"
+                    message="Не удалось загрузить пользователей"
+                />
+                }
                 Loading={UsersLoading}
                 className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 transition duration-1000"
                 fn={userService.list}

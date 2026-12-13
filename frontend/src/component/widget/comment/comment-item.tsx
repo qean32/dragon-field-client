@@ -1,5 +1,5 @@
 import { Button, File } from "@/component/ui";
-import { useUser } from "@/lib/hook";
+import { useUser } from "@/store";
 import type { Comment } from "@/model";
 
 interface Props {

@@ -1,7 +1,6 @@
 import { Layout } from "@/component/core";
 import { Title } from "@/component/ui/title";
 import { Button, StatKitCard, StatBadge } from "@/component/ui";
-import { useModal } from "@/lib/hook";
 import { statKitService, statService } from "@/service";
 import { useMemo } from "react";
 import { useMutationRequest } from "@/lib/hook";
@@ -15,6 +14,7 @@ import {
 } from "@/component/widget";
 import { handleRequest, toast_ } from "@/lib/func";
 import { Stat, StatKit } from "@/model";
+import { useModal } from "@/store";
 
 export const StatKits = () => {
     const { open } = useModal();

@@ -1,4 +1,4 @@
-import { StatKitForm } from "@/component/widget/form/stat-kit-form";
+import { StatKitForm } from "@/component/widget/form/modal/stat-kit-form";
 import { useGetRequest } from "@/lib/hook";
 import { modeEnum } from "@/pages";
 import { statKitService } from "@/service";

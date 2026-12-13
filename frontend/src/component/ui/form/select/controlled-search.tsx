@@ -24,27 +24,21 @@ export const ControlledSearch: React.FC<Props> = ({
     disabled = false,
     type = "search",
 }) => {
-    // Локальное состояние — то, что видит пользователь.
-    // Нужно, чтобы инпут не «тормозил» при дебаунсе.
     const [local, setLocal] = React.useState(value);
 
-    // Синхронизация, если value меняется извне (сброс, автозаполнение).
     React.useEffect(() => {
         setLocal(value);
     }, [value]);
 
-    // Дебаунс: сообщаем наружу значение с задержкой.
     React.useEffect(() => {
         if (debounceMs <= 0) return;
         const timer = setTimeout(() => setValue(local), debounceMs);
         return () => clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [local, debounceMs]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const next = e.target.value;
         setLocal(next);
-        // Без дебаунса — сразу наружу.
         if (debounceMs <= 0) setValue(next);
     };
 

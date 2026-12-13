@@ -1,6 +1,6 @@
 import { Layout } from '@/component/core';
 import { NoFoundNotification } from '@/component/widget';
-import { StatKitForm } from '@/component/widget/form/stat-kit-form';
+import { StatKitForm } from '@/component/widget/form/modal/stat-kit-form';
 import { useGetRequest } from '@/lib/hook';
 import type { StatKit } from '@/model';
 import { useParams } from 'react-router-dom';

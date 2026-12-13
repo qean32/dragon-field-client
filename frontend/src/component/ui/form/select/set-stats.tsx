@@ -1,7 +1,7 @@
 import React from 'react';
 import { MultipleSelect } from './multiple-select';
 import { LogoIcon } from '@/assets/icon';
-import { useStat } from '@/lib/hook';
+import { useStats } from '@/store';
 
 interface Props {
     name: string;
@@ -22,7 +22,7 @@ export const SetStats = ({
     icon = <LogoIcon />,
     title = 'Статы',
 }: Props) => {
-    const { stats } = useStat();
+    const { stats } = useStats();
 
     const options = React.useMemo(
         () =>

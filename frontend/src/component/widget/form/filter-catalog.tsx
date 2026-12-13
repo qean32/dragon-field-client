@@ -1,11 +1,11 @@
 import { cn } from '@/lib/func';
 import { LogoIcon, ThreePointIcon } from '@/assets/icon';
-import { HiddenButton, Search, Select, SetTags } from '@/component/ui';
-import { useMyForm, useCategory } from '@/lib/hook';
+import { HiddenButton, Search, Select, SetTags, Title } from '@/component/ui';
+import { useMyForm } from '@/lib/hook';
 import { filterFormSchema, filterSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
-import { Title } from '../ui/title';
-import { SubCategorySelect } from './form';
+import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
+import { useCategories } from '@/store';
 
 interface Props {
     className?: string;
@@ -17,7 +17,7 @@ export const FilterCatalog = ({ className }: Props) => {
         (data: filterFormSchema) => { },
         () => { },
     );
-    const { categories } = useCategory()
+    const { categories } = useCategories()
 
     return (
         <FormProvider {...form}>

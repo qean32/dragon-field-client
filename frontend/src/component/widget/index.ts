@@ -1,7 +1,6 @@
 export * from './skeleton/loading'
 export * from './modal'
 export * from './form'
-export * from './filter-catalog'
 export * from './skeleton'
 export * from './background'
 export * from './notification'

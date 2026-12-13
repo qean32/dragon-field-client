@@ -4,8 +4,8 @@ import { authFormSchema, authSchema } from "@/model";
 import { FormProvider } from "react-hook-form";
 import { AuthResult, authService } from "@/service";
 import { handleRequest, setToken, toast_ } from "@/lib/func";
-import { useUser } from "@/lib/hook";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "@/store";
 
 interface Props {
     onSwitch: () => void;

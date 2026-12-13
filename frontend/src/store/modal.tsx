@@ -1,4 +1,4 @@
-import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Root } from '@/component/widget/modal';
 
 export type ModalComponent<P = any> = React.ComponentType<P & { onClose: () => void }>;
@@ -48,3 +48,10 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
         </ModalContext.Provider>
     );
 };
+
+export const useModal = () => {
+    const ctx = useContext(ModalContext);
+    if (!ctx) throw new Error('useModal must be used within <ModalProvider>');
+    return ctx;
+};
+

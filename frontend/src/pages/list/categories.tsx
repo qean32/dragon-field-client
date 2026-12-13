@@ -1,7 +1,6 @@
 import { Layout } from "@/component/core";
 import { Title } from "@/component/ui/title";
 import { Button, CategoryCard, StatBadge } from "@/component/ui";
-import { useModal } from "@/lib/hook";
 import { categoryService } from "@/service";
 import { useMemo } from "react";
 import type { Category, SubCategory } from "@/model";
@@ -14,6 +13,7 @@ import {
     NoFoundNotification,
 } from "@/component/widget";
 import { handleRequest, toast_ } from "@/lib/func";
+import { useModal } from "@/store";
 
 export const Categories = () => {
     const { open } = useModal();

@@ -4,51 +4,78 @@ import { paginationAttrType } from "@/model";
 import { handleRequest } from "../func";
 
 type AttrType = {
-    fn: Function | any,
-    param: {
-        search: string
-    } & paginationAttrType
-    arrayKey?: string
+    fn: Function | any;
+    param: { search: string } & paginationAttrType;
+    arrayKey?: string;
 };
 
 export const useDynamicPagination = <T,>({
     fn,
     param,
-    arrayKey = "data"
+    arrayKey = "data",
 }: AttrType) => {
-    const { boolean: _next, swap: next } = useBoolean()
-    const [skip, setSkip] = React.useState<number>(param.skip)
-    const [result, setResult] = React.useState<T[]>([])
+    const [page, setPage] = React.useState(0);
 
-    const { boolean: end, on: onEnd, off: offEnd } = useBoolean()
-    const { boolean: error } = useBoolean()
-    const { boolean: loading, off: offLoading } = useBoolean(true)
+    const [result, setResult] = React.useState<T[]>([]);
+    const [_, setTotal] = React.useState(0);
 
-    React.useEffect(() => {
-        offEnd()
-        setSkip(0)
-        setResult([])
-    }, [param.search])
+    const { boolean: end, on: onEnd, off: offEnd } = useBoolean();
+    const { boolean: error, on: onError, off: offError } = useBoolean();
+    const { boolean: loading, on: onLoading, off: offLoading } = useBoolean(true);
 
     React.useEffect(() => {
+        offEnd();
+        offError();
+        setResult([]);
+        setPage(0);
+        setTotal(0);
+    }, [param.search]);
+
+    React.useEffect(() => {
+        let cancelled = false;
 
         (async () => {
-            const res = await handleRequest<typeof param, { data: T[]; total: number }>({
-                data: { ...param, skip },
-                fetch: fn,
-            });
-            console.log(res)
-            if (res && res[arrayKey]) {
-                setResult((prev) => [...prev, ...res[arrayKey]]);
-                setSkip((prev) => {
-                    const nextSkip = prev + param.take;
-                    if (res.total <= nextSkip) onEnd();
-                    return nextSkip;
+            onLoading();
+            offError();
+
+            const skip = page * param.take;
+
+            try {
+                const res = await handleRequest<
+                    typeof param,
+                    { data: T[]; total: number }
+                >({
+                    data: { ...param, skip },
+                    fetch: fn,
                 });
-                offLoading()
+
+                if (cancelled) return;
+
+                if (res && res[arrayKey]) {
+                    setResult((prev) =>
+                        page === 0 ? res[arrayKey] : [...prev, ...res[arrayKey]]
+                    );
+                    setTotal(res.total);
+                    if (res.total <= skip + param.take) onEnd();
+                } else {
+                    onError();
+                }
+            } catch {
+                if (!cancelled) onError();
+            } finally {
+                if (!cancelled) offLoading();
             }
         })();
-    }, [_next, param.search])
 
-    return { result, next, loading, end, error }
-}
+        return () => {
+            cancelled = true;
+        };
+    }, [page, param.search]);
+
+    const next = React.useCallback(() => {
+        if (loading || end) return;
+        setPage((p) => p + 1);
+    }, [loading, end]);
+
+    return { result, next, loading, end, error };
+};

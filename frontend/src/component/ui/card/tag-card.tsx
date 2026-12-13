@@ -1,5 +1,5 @@
 import type { Tag } from "@/model";
-import { Button } from "./form";
+import { Button } from "../form";
 import { TrashIcon } from "@/assets/icon";
 
 export const TagCard = ({

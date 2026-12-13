@@ -1,4 +1,4 @@
-import { StatKitForm } from "@/component/widget/form/stat-kit-form";
+import { StatKitForm } from "@/component/widget/form/modal/stat-kit-form";
 import { modeEnum } from "@/pages";
 import type { StatKit } from "@/model";
 

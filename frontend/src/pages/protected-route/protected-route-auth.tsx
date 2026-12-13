@@ -1,6 +1,6 @@
 import React from 'react'
 import { NeedAuth } from '@/pages'
-import { useUser } from '@/lib/hook'
+import { useUser } from '@/store'
 
 interface Props {
     children: React.ReactNode

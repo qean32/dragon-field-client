@@ -15,9 +15,9 @@ import { handleRequest, toast_ } from '@/lib/func';
 import { useNavigate } from 'react-router-dom';
 import type { Card } from '@/model';
 import { modeEnum } from '@/pages';
-import { SubCategorySelect } from './subcategory-select';
 import { cn, toUploadInput, isFileUploadInput } from '@/lib/func';
 import { StatKitSelect } from '@/component/ui/form/select/set-stat-kit';
+import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;

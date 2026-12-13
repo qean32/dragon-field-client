@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useModal } from '@/lib/hook';
+import { useModal } from '@/store';
 import { CropModal } from './crop-modal';
 import { blobFile, cn, fileValueToPreview, getStaticUrl } from '@/lib/func';
 import type { FileValue } from '@/model';

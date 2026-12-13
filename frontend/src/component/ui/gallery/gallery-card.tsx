@@ -1,5 +1,5 @@
 import { getStaticUrl } from "@/lib/func";
-import { useModal } from "@/lib/hook";
+import { useModal } from "@/store";
 import { ImageModal } from "@/component/widget/modal";
 
 interface Props {

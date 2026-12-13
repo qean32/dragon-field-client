@@ -1,13 +1,13 @@
 import { LogoIcon } from "@/assets/icon";
 import { Select } from "@/component/ui";
-import { useCategory } from "@/lib/hook";
+import { useCategories } from "@/store";
 import { useEffect, useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
 type Props = {};
 
-export function SubCategorySelect({}: Props) {
-    const { categories } = useCategory();
+export function SubCategorySelect({ }: Props) {
+    const { categories } = useCategories();
     const { watch, setValue, getValues } = useFormContext();
 
     const categoryId = watch("categoryId");

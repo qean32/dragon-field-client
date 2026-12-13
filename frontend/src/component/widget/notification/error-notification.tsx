@@ -5,7 +5,7 @@ interface ErrorStateProps {
     className?: string;
     title?: string;
     message: string;
-    onRetry: () => void;
+    onRetry?: () => void;
     retryLabel?: string;
 }
 
@@ -13,7 +13,7 @@ export const ErrorNotification: React.FC<ErrorStateProps> = ({
     className,
     title,
     message,
-    onRetry,
+    onRetry = window.location.reload,
     retryLabel = "Повторить",
 }) => (
     <div

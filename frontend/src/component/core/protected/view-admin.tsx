@@ -1,4 +1,4 @@
-import { useUser } from '@/lib/hook'
+import { useUser } from '@/store';
 import React from 'react'
 
 interface Props {
