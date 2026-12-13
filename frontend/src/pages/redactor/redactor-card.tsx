@@ -93,7 +93,6 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
     return (
         <RedactorShell mode={modeEnum.update} category={category}>
             <CardForm
-                // @ts-ignore
                 statKit={statKits?.find(item => item.id == card.category?.statKitId)}
                 {...{ ...createCardKit[category] }}
                 defaultValues={defaultValues}
@@ -106,11 +105,10 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 
 const CreateCard = ({ category }: { category: string }) => {
     const { categories } = useCategories()
-    console.log(categories, category, categories?.find(item => item.id == Number(category))?.statKit)
     return (
         <RedactorShell mode={modeEnum.create} category={category}>
             <CardForm
-                statKit={categories?.find(item => item.id == category)?.statKit ?? []}
+                statKit={categories?.find(item => item.id === Number(category))?.statKit}
                 {...{ ...createCardKit[category] }}
                 mode={modeEnum.create}
                 cardId={0}

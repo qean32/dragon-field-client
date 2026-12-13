@@ -1,11 +1,13 @@
 import { cn } from "@/lib/func";
 import { User } from "@/model";
+import { Link } from "react-router-dom";
 
 export const UserCard = ({ user, index = 0 }: { user: User; index?: number }) => {
     const initial = user.name?.trim().charAt(0).toUpperCase() || '?';
 
     return (
-        <div
+        <Link
+            to={`/profile/${user.id}`}
             style={{ animationDelay: `${index * 60}ms` }}
             className={cn(
                 'animate-fade-in flex items-start gap-4 rounded-xl bg-darkness p-4',
@@ -36,6 +38,6 @@ export const UserCard = ({ user, index = 0 }: { user: User; index?: number }) =>
                     </span>
                 )}
             </div>
-        </div>
+        </Link>
     );
 };

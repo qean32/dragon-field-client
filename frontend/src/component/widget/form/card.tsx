@@ -25,7 +25,7 @@ interface Props {
     className?: string;
     mode?: modeEnum;
     cardId: number;
-    statKit: StatKit
+    statKit?: StatKit | null
 }
 
 export const CardForm = ({

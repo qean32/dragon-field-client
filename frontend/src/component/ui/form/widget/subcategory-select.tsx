@@ -45,12 +45,11 @@ export function SubCategorySelect({ }: Props) {
 
     const subCategoryValue =
         subCategoryId == null || subCategoryId === ""
-            ? undefined
+            ? ""
             : String(subCategoryId);
 
     return (
         <Select
-            key={categoryId ?? 'none'}
             icon={<LogoIcon />}
             title={"Под-Категория"}
             options={subCategories.map((item) => ({

@@ -16,7 +16,7 @@ import type { Tag } from "@/model";
 import { useModal } from "@/store";
 
 export const Tags = () => {
-    const { open } = useModal();
+    const { open, close } = useModal();
 
     const [tags, loading, , { deleteItem, pushItem }] =
         useMutationRequest<Tag>(() =>
@@ -46,6 +46,7 @@ export const Tags = () => {
             onSuccess: (created) => {
                 pushItem(created);
                 toast_("Тэг создан");
+                close()
             },
             onClose: () => { }
         });
@@ -63,6 +64,7 @@ export const Tags = () => {
                         toast_("Тэг удалён");
                     },
                 });
+                close()
             },
         });
     };

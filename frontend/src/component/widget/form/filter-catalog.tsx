@@ -1,23 +1,32 @@
-import { cn } from '@/lib/func';
-import { LogoIcon, ThreePointIcon } from '@/assets/icon';
-import { HiddenButton, Search, Select, SetTags, Title } from '@/component/ui';
-import { useMyForm } from '@/lib/hook';
-import { filterFormSchema, filterSchema } from '@/model';
-import { FormProvider } from 'react-hook-form';
-import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
-import { useCategories } from '@/store';
+import { useEffect } from "react";
+import { useWatch } from "react-hook-form";
+import { cn } from "@/lib/func";
+import { LogoIcon, ThreePointIcon } from "@/assets/icon";
+import { HiddenButton, Search, Select, SetTags, Title } from "@/component/ui";
+import { useMyForm } from "@/lib/hook";
+import { filterFormSchema, filterSchema } from "@/model";
+import { FormProvider } from "react-hook-form";
+import { SubCategorySelect } from "@/component/ui/form/widget/subcategory-select";
+import { useCategories } from "@/store";
 
 interface Props {
     className?: string;
+    onChange?: (values: filterFormSchema) => void;
 }
 
-export const FilterCatalog = ({ className }: Props) => {
+export const FilterCatalog = ({ className, onChange }: Props) => {
     const { form, clear } = useMyForm<filterFormSchema>(
         filterSchema,
-        (data: filterFormSchema) => { },
+        () => { },
         () => { },
     );
     const { categories } = useCategories()
+
+    const values = useWatch({ control: form.control });
+
+    useEffect(() => {
+        onChange?.(values as filterFormSchema);
+    }, [values, onChange]);
 
     return (
         <FormProvider {...form}>
@@ -39,8 +48,8 @@ export const FilterCatalog = ({ className }: Props) => {
                         </HiddenButton>
                     </div>
 
-                    <Search name="name" />
-                    <SetTags name='' />
+                    <Search name="search" />
+                    <SetTags name="tags" />
                     <Select
                         icon={<LogoIcon />}
                         title="Категория"

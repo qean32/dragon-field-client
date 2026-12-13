@@ -17,7 +17,7 @@ import { Stat, StatKit } from "@/model";
 import { useModal } from "@/store";
 
 export const StatKits = () => {
-    const { open } = useModal();
+    const { open, close } = useModal();
 
     const [kits, loading, , { deleteItem, pushItem, updateItem }] =
         useMutationRequest<StatKit>(() =>
@@ -34,30 +34,29 @@ export const StatKits = () => {
         [kits]
     );
 
-    /* ---------- Создание набора ---------- */
     const handleCreate = () => {
         open(CreateStatKitModal, {
             onSuccess: (created) => {
                 pushItem(created);
                 toast_("Набор статов создан");
+                close()
             },
             onClose: () => { }
         });
     };
 
-    /* ---------- Обновление набора ---------- */
     const handleUpdate = (kit: StatKit) => {
         open(UpdateStatKitModal, {
             statKitId: kit.id,
             onSuccess: (updated) => {
                 updateItem(updated);
                 toast_("Набор статов обновлён");
+                close()
             },
             onClose: () => { }
         });
     };
 
-    /* ---------- Удаление набора ---------- */
     const handleDelete = (kit: StatKit) => {
         open(ConfirmModal, {
             title: `Удалить набор "${kit.name}"?`,
@@ -70,17 +69,16 @@ export const StatKits = () => {
                         toast_("Набор статов удалён");
                     },
                 });
+                close()
             },
         });
     };
 
-    /* ---------- Создание стата ---------- */
     const handleCreateStat = () => {
         open(CreateStatModal, {
             onSuccess: () => {
-                // статы в наборах обновятся после refetch списка наборов
-                // либо при следующем открытии модалки обновления
                 toast_("Стат создан");
+                close()
             },
         });
     };
@@ -101,6 +99,7 @@ export const StatKits = () => {
                         toast_("Стат удалён");
                     },
                 });
+                close()
             },
         });
     };

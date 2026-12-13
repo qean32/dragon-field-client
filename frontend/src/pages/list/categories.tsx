@@ -16,7 +16,7 @@ import { handleRequest, toast_ } from "@/lib/func";
 import { useModal } from "@/store";
 
 export const Categories = () => {
-    const { open } = useModal();
+    const { open, close } = useModal();
 
     const [categories, loading, , { deleteItem, pushItem, updateItem }] =
         useMutationRequest<Category>(() =>
@@ -42,6 +42,7 @@ export const Categories = () => {
             onSuccess: (created) => {
                 pushItem(created);
                 toast_("Категория создана");
+                close()
             },
             onClose: () => { }
         });
@@ -59,6 +60,7 @@ export const Categories = () => {
                         createdSub,
                     ],
                 });
+                close()
             },
             onClose: () => { }
         });
@@ -76,6 +78,7 @@ export const Categories = () => {
                         toast_("Категория удалена");
                     },
                 });
+                close()
             },
         });
     };

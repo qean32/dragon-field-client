@@ -1,15 +1,15 @@
-import { cn } from "@/lib/func"
-import { useDynamicPagination } from "@/lib/hook"
-import { idType, paginationAttrType } from "@/model"
-import { Fragment } from "react/jsx-runtime"
-import { Button } from "../ui"
-import { NoFoundNotification } from "../widget"
+import { cn } from "@/lib/func";
+import { useDynamicPagination, type FilterParam } from "@/lib/hook";
+import { idType } from "@/model";
+import { Fragment } from "react/jsx-runtime";
+import { Button } from "../ui";
+import { NoFoundNotification } from "../widget";
 
 interface Props<T extends idType> {
     className?: string
     renderItem(item: T): React.ReactNode
     fn: Function
-    param: { search: string } & paginationAttrType
+    param: FilterParam
     Loading: React.ComponentType
     ErrorNotification: React.ComponentType
     arrayKey?: string

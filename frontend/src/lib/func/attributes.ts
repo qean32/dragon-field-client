@@ -33,3 +33,41 @@ export const buildInitialAttributes = (
     });
     return result;
 };
+
+/**
+ * Вычисляет значение по арифметической формуле, подставляя значения переменных.
+ * Формула может содержать имена статов, числа, скобки и операторы + - * /.
+ * Возвращает null, если не все переменные заданы или формула некорректна.
+ */
+export const evaluateFormula = (
+    formula: string | null | undefined,
+    values: AttributesMap,
+): number | null => {
+    if (!formula) return null;
+
+    // Извлекаем все имена переменных из формулы
+    const varNames = [...formula.matchAll(/[a-zA-Z_][a-zA-Z0-9_]*/g)].map(
+        (m) => m[0],
+    );
+
+    // Каждая переменная должна быть задана и не null
+    for (const v of varNames) {
+        if (values[v] === undefined || values[v] === null) return null;
+    }
+
+    // Подставляем значения переменных по цельным словам
+    let expr = formula;
+    for (const v of varNames) {
+        expr = expr.replace(new RegExp(`\\b${v}\\b`, 'g'), String(values[v]));
+    }
+
+    // Разрешаем только цифры, пробелы, арифметику, скобки и точки
+    if (!/^[\d\s+\-*/.()]+$/.test(expr)) return null;
+
+    try {
+        const result = new Function('return ' + expr)();
+        return Number.isFinite(result) ? Number(result) : null;
+    } catch {
+        return null;
+    }
+};

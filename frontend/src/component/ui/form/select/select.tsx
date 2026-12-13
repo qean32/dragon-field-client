@@ -31,9 +31,14 @@ export const Select = ({
     anyLabel = 'Любой',
 }: Props) => {
     const { setValue } = useFormContext();
-    const [innerValue, setInnerValue] = React.useState<number>(ANY_VALUE);
 
     const isControlled = valueProp !== undefined;
+
+    const [innerValue, setInnerValue] = React.useState<number>(() => {
+        if (defaultValue == null || defaultValue === '') return ANY_VALUE;
+        const n = Number(defaultValue);
+        return Number.isFinite(n) ? n : ANY_VALUE;
+    });
 
     const normalizedProp =
         valueProp == null || valueProp === ''
@@ -48,22 +53,21 @@ export const Select = ({
 
     const isChanged = value !== ANY_VALUE;
 
-    React.useEffect(() => {
-        if (value === ANY_VALUE) {
-            setValue(name, undefined, { shouldValidate: true, shouldDirty: true });
-        } else {
-            setValue(name, value, { shouldValidate: true, shouldDirty: true });
-        }
-    }, [name, value, setValue]);
-
     const { open, state, triggerRef, toggleMenu, closeMenu, panelProps } = useSelect();
 
     const selectedOption = options.find((o) => Number(o.value) === value);
-    const selectedLabel = value === ANY_VALUE ? anyLabel : selectedOption?.label ?? anyLabel;
+    const selectedLabel =
+        value === ANY_VALUE ? anyLabel : selectedOption?.label ?? anyLabel;
 
     const handleSelect = (val: number) => {
-        if (!isControlled) setInnerValue(val);
+        if (!isControlled) {
+            setInnerValue(val);
+        }
         onChange?.(val);
+        setValue(name, val === ANY_VALUE ? undefined : val, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
         closeMenu();
     };
 
@@ -71,7 +75,9 @@ export const Select = ({
         <div className={cn('flex w-full flex-col gap-2', className)}>
             <div className="flex items-center gap-2 pl-2 text-dragon-magic">
                 <span className="flex h-4 w-5 items-center justify-center">{icon}</span>
-                <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">{title}</span>
+                <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">
+                    {title}
+                </span>
             </div>
 
             <button
@@ -87,7 +93,12 @@ export const Select = ({
                     // isChanged && 'outline-dragon outline',
                 )}
             >
-                <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
+                <span
+                    className={cn(
+                        'truncate text-sm font-medium',
+                        isChanged && 'text-dragon',
+                    )}
+                >
                     {selectedLabel}
                 </span>
                 <svg
