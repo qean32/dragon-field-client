@@ -23,7 +23,6 @@ export interface CategoryListResult {
 export interface CreateCardInput {
     "categoryId": number;
     "subCategoryId": number;
-    "statKitId": number | null;
     "name": string;
     "subtitle": string;
     "description": string;
@@ -64,7 +63,6 @@ export interface UpdateCardInput {
     "id": number;
     "categoryId": number | null;
     "subCategoryId": number | null;
-    "statKitId": number | null;
     "name": string | null;
     "subtitle": string | null;
     "description": string | null;

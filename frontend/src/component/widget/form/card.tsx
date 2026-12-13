@@ -1,4 +1,5 @@
 import {
+    AttributesInput,
     Button,
     CropImgInput,
     FormSectionTitle,
@@ -13,10 +14,9 @@ import { FormProvider } from 'react-hook-form';
 import { cardService } from '@/service';
 import { handleRequest, toast_ } from '@/lib/func';
 import { useNavigate } from 'react-router-dom';
-import type { Card } from '@/model';
+import type { Card, StatKit } from '@/model';
 import { modeEnum } from '@/pages';
 import { cn, toUploadInput, isFileUploadInput } from '@/lib/func';
-import { StatKitSelect } from '@/component/ui/form/select/set-stat-kit';
 import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
 
 interface Props {
@@ -25,6 +25,7 @@ interface Props {
     className?: string;
     mode?: modeEnum;
     cardId: number;
+    statKit: StatKit
 }
 
 export const CardForm = ({
@@ -33,6 +34,7 @@ export const CardForm = ({
     defaultValues,
     cardId,
     mode,
+    statKit
 }: Props) => {
     const navigate = useNavigate();
     const { form, submitHandler } = useMyForm<cardFormSchema>(
@@ -66,7 +68,6 @@ export const CardForm = ({
                             id: cardId,
                             categoryId: d.categoryId,
                             subCategoryId: d.subCategoryId,
-                            statKitId: d.statKitId ?? null,
                             name: d.name,
                             subtitle: d.subtitle,
                             description: d.description,
@@ -104,7 +105,6 @@ export const CardForm = ({
                 noValidate
             >
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-                    {/* Левая колонка — основное */}
                     <div className="flex flex-col gap-6 lg:col-span-8">
                         <section className="flex flex-col gap-4">
                             <FormSectionTitle>Основное</FormSectionTitle>
@@ -137,18 +137,7 @@ export const CardForm = ({
 
                         <section className="flex flex-col gap-4">
                             <FormSectionTitle>Атрибуты</FormSectionTitle>
-                            <TextArea
-                                name="attributes"
-                                title=""
-                            />
-                        </section>
-                    </div>
-
-                    {/* Правая колонка — связи */}
-                    <div className="flex flex-col gap-6 lg:col-span-4">
-                        <section className="flex flex-col gap-4">
-                            <FormSectionTitle>Набор статов</FormSectionTitle>
-                            <StatKitSelect name="statKitId" />
+                            <AttributesInput name="attributes" statKit={statKit} />
                         </section>
                     </div>
                 </div>

@@ -6,6 +6,7 @@ import { Card, cardFormSchema, FileValue } from '@/model';
 import { cardService } from '@/service';
 import { isFileUploadInput, isDataUrl, isUrlLike } from '@/lib/func';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useCategories, useStats } from '@/store';
 
 export enum modeEnum {
     update = "update",
@@ -87,10 +88,13 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
         relatedIds: card.related?.map((c) => c.id) ?? [],
         attributes: card.attributes ?? null,
     };
+    const { statKits } = useStats()
 
     return (
         <RedactorShell mode={modeEnum.update} category={category}>
             <CardForm
+                // @ts-ignore
+                statKit={statKits?.find(item => item.id == card.category?.statKitId)}
                 {...{ ...createCardKit[category] }}
                 defaultValues={defaultValues}
                 mode={modeEnum.update}
@@ -101,9 +105,12 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 };
 
 const CreateCard = ({ category }: { category: string }) => {
+    const { categories } = useCategories()
+    console.log(categories, category, categories?.find(item => item.id == Number(category))?.statKit)
     return (
         <RedactorShell mode={modeEnum.create} category={category}>
             <CardForm
+                statKit={categories?.find(item => item.id == category)?.statKit ?? []}
                 {...{ ...createCardKit[category] }}
                 mode={modeEnum.create}
                 cardId={0}

@@ -15,19 +15,9 @@ export const fileValueSchema = z.union([
     fileUploadInputSchema,
 ]);
 
-export const statKitIdSchema = z
-    .number()
-    .int()
-    .positive()
-    .nullable()
-    .optional()
-    .transform((v) => v ?? null);
-
 export const cardSchema = z.object({
     categoryId: z.number().int().positive(),
     subCategoryId: z.number().int().positive(),
-
-    statKitId: statKitIdSchema,
 
     name,
     subtitle,

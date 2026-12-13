@@ -52,7 +52,6 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
-		StatKitId:     in.StatKitId,
 		Name:          in.Name,
 		Subtitle:      in.Subtitle,
 		Description:   in.Description,
@@ -138,7 +137,6 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		Id:            in.Id,
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
-		StatKitId:     in.StatKitId,
 		Name:          in.Name,
 		Subtitle:      in.Subtitle,
 		Description:   in.Description,
@@ -183,8 +181,6 @@ func (s *CardService) DeleteCard(id int32) error {
 	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
 
-
-
 type FileUploadInput struct {
 	Filename string `json:"filename"`
 	MimeType string `json:"mimeType"`
@@ -194,7 +190,6 @@ type FileUploadInput struct {
 type CreateCardInput struct {
 	CategoryId    int32             `json:"categoryId"`
 	SubCategoryId int32             `json:"subCategoryId"`
-	StatKitId     *int32            `json:"statKitId"`
 	Name          string            `json:"name"`
 	Subtitle      string            `json:"subtitle"`
 	Description   string            `json:"description"`
@@ -209,7 +204,6 @@ type UpdateCardInput struct {
 	Id            int32             `json:"id"`
 	CategoryId    *int32            `json:"categoryId"`
 	SubCategoryId *int32            `json:"subCategoryId"`
-	StatKitId     *int32            `json:"statKitId"`
 	Name          *string           `json:"name"`
 	Subtitle      *string           `json:"subtitle"`
 	Description   *string           `json:"description"`
@@ -220,7 +214,6 @@ type UpdateCardInput struct {
 	RelatedIds    []int32           `json:"relatedIds"`
 	Attributes    string            `json:"attributes"`
 }
-
 
 func fileFromUpload(f *FileUploadInput) (*file.FileUpload, error) {
 	if f == nil {

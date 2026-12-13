@@ -33,7 +33,6 @@ export class CardService {
         return CreateCard({
             categoryId: data.categoryId,
             subCategoryId: data.subCategoryId,
-            statKitId: data.statKitId ?? null,
             name: data.name,
             subtitle: data.subtitle,
             description: data.description,
@@ -62,12 +61,10 @@ export class CardService {
     }
 
     async update(req: UpdateCardInput): Promise<Card> {
-        console.log(req.galleryUrls)
         return UpdateCard({
             id: req.id,
             categoryId: req.categoryId ?? null,
             subCategoryId: req.subCategoryId ?? null,
-            statKitId: req.statKitId ?? null,
             name: req.name ?? null,
             subtitle: req.subtitle ?? null,
             description: req.description ?? null,

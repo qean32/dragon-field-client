@@ -1,16 +1,18 @@
-import { Button, TextInput } from "@/component/ui";
+import { Button, FormSectionTitle, TextInput } from "@/component/ui";
 import type { Category } from "@/model";
 import { categoryFormSchema, categorySchema } from "@/model";
 import { useMyForm } from "@/lib/hook";
 import { FormProvider } from "react-hook-form";
 import { categoryService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
+import { StatKitSelect } from "@/component/ui/form/select/set-stat-kit";
 
 interface Props {
-    onSuccess?: () => void;
+    onClose: () => void;
+    onSuccess?: (created: Category) => void;
 }
 
-export const CategoryForm = ({ onSuccess }: Props) => {
+export const CategoryForm = ({ onClose, onSuccess }: Props) => {
     const { form, submitHandler } =
         useMyForm<categoryFormSchema>(
             categorySchema,
@@ -18,7 +20,7 @@ export const CategoryForm = ({ onSuccess }: Props) => {
                 handleRequest<categoryFormSchema, Category>({
                     callback: (r) => {
                         toast_("Категория создана");
-                        onSuccess?.();
+                        onSuccess?.(r);
                     },
                     data,
                     fetch: (d) => categoryService.create(d.name),
@@ -41,8 +43,17 @@ export const CategoryForm = ({ onSuccess }: Props) => {
                     placeholder="Например: Персонажи"
                     maxLength={60}
                 />
+                <div className="flex flex-col gap-6 lg:col-span-4">
+                    <section className="flex flex-col gap-4">
+                        <FormSectionTitle>Набор статов</FormSectionTitle>
+                        <StatKitSelect name="statKitId" />
+                    </section>
+                </div>
 
                 <div className="mt-auto flex flex-col gap-2">
+                    <Button variant="ghost" type="button" onClick={onClose}>
+                        Отмена
+                    </Button>
                     <Button type="submit" variant="secondary" size="md" fullWidth>
                         Создать категорию
                     </Button>

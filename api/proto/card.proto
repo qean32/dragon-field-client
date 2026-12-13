@@ -10,7 +10,6 @@ import "user.proto";
 import "tag.proto";
 import "category.proto";
 import "comment.proto";
-import "stat.proto";
 import "file.proto";
 
 service CardService {
@@ -28,12 +27,10 @@ message Card {
   int32 category_id = 2;
   int32 sub_category_id = 3;
   int32 author_id = 4;
-  optional int32 stat_kit_id = 5;
 
   category.Category category = 6;
   category.SubCategory sub_category = 7;
   user.PublicUser author = 8;
-  stat.StatKit stat_kit = 9;
 
   string name = 10;
   string subtitle = 11;
@@ -55,7 +52,6 @@ message Card {
 message CreateCardRequest {
   int32 category_id = 1;
   int32 sub_category_id = 2;
-  optional int32 stat_kit_id = 3;
 
   string name = 4;
   string subtitle = 5;
@@ -96,7 +92,6 @@ message UpdateCardRequest {
 
   optional int32 category_id = 2;
   optional int32 sub_category_id = 3;
-  optional int32 stat_kit_id = 4;
 
   optional string name = 5;
   optional string subtitle = 6;

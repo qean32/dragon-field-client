@@ -4,25 +4,23 @@ import { categorySchema } from "@/model";
 import { FormProvider } from "react-hook-form";
 import { categoryService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
-import { useNavigate } from "react-router-dom";
 import type { SubCategory } from "@/model";
 
 interface Props {
     categoryId: number;
-    onSuccess?: () => void;
+    onClose: () => void;
+    onSuccess?: (created: SubCategory) => void;
 }
 
-export const SubCategoryForm = ({ categoryId, onSuccess }: Props) => {
-    const navigate = useNavigate();
+export const SubCategoryForm = ({ categoryId, onClose, onSuccess }: Props) => {
     const { form, submitHandler } =
         useMyForm<{ name: string }>(
             categorySchema.pick({ name: true }),
             async (data: { name: string }) => {
                 handleRequest<{ name: string }, SubCategory>({
-                    callback: (r) => {
+                    callback: (created) => {
                         toast_("Подкатегория создана");
-                        onSuccess?.();
-                        navigate(`/categories`);
+                        onSuccess?.(created);
                     },
                     data,
                     fetch: (d) => categoryService.createSub(categoryId, d.name),
@@ -47,6 +45,9 @@ export const SubCategoryForm = ({ categoryId, onSuccess }: Props) => {
                 />
 
                 <div className="mt-auto flex flex-col gap-2">
+                    <Button variant="ghost" type="button" onClick={onClose}>
+                        Отмена
+                    </Button>
                     <Button type="submit" variant="secondary" size="md" fullWidth>
                         Создать подкатегорию
                     </Button>

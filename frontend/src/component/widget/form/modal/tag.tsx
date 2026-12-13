@@ -5,23 +5,23 @@ import { tagsFormSchema, tagsSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { tagService } from '@/service';
 import { handleRequest, toast_ } from '@/lib/func';
-import { useNavigate } from 'react-router-dom';
 import type { Tag } from '@/model';
 
 interface Props {
     className?: string;
+    onClose: () => void;
+    onSuccess?: (created: Tag) => void;
 }
 
-export const TagForm = ({ className }: Props) => {
-    const navigate = useNavigate();
+export const TagForm = ({ className, onClose, onSuccess }: Props) => {
     const { form, submitHandler } =
         useMyForm<tagsFormSchema>(
             tagsSchema,
             async (data: tagsFormSchema) => {
                 handleRequest<tagsFormSchema, Tag>({
-                    callback: () => {
+                    callback: (created) => {
                         toast_("Тэг создан");
-                        navigate("/");
+                        onSuccess?.(created);
                     },
                     data,
                     fetch: (d) => tagService.create(d.name),
@@ -41,7 +41,12 @@ export const TagForm = ({ className }: Props) => {
                     <TextInput name='name' placeholder='...' />
                 </section>
 
-                <Button type="submit" variant="secondary">Создать тэг</Button>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="ghost" type="button" onClick={onClose}>
+                        Отмена
+                    </Button>
+                    <Button type="submit" variant="secondary">Создать тэг</Button>
+                </div>
             </form>
         </FormProvider>
     );

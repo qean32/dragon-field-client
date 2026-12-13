@@ -7,17 +7,20 @@ import { handleRequest, toast_, cn } from '@/lib/func';
 
 interface Props {
     className?: string;
+    onClose: () => void;
+    onSuccess?: (created: Stat) => void;
 }
 
-export const StatForm = ({ className }: Props) => {
+export const StatForm = ({ className, onClose, onSuccess }: Props) => {
 
     const { form, submitHandler } = useMyForm<statFormSchema>(
         statSchema,
         async (data: statFormSchema) => {
             handleRequest<statFormSchema, Stat>({
                 data,
-                callback: () => {
+                callback: (created) => {
                     toast_('Стат создан');
+                    onSuccess?.(created);
                 },
                 fetch: (d) =>
                     statService.create({
@@ -65,9 +68,14 @@ export const StatForm = ({ className }: Props) => {
                     </p>
                 </section>
 
-                <Button type="submit" variant="secondary">
-                    Создать стат
-                </Button>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="ghost" type="button" onClick={onClose}>
+                        Отмена
+                    </Button>
+                    <Button type="submit" variant="secondary">
+                        Создать стат
+                    </Button>
+                </div>
             </form>
         </FormProvider>
     );

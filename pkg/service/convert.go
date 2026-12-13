@@ -26,14 +26,6 @@ func cardToModel(c *card.Card) model.Card {
 		Gallery:       c.GetGallery(),
 		Attributes:    c.GetAttributes(),
 	}
-	if statKitId := c.GetStatKitId(); statKitId != 0 {
-		id := int(statKitId)
-		out.StatKitId = &id
-	}
-	if sk := c.GetStatKit(); sk != nil {
-		m := statKitToModel(sk)
-		out.StatKit = &m
-	}
 	if ts := c.GetCreatedAt(); ts != nil {
 		out.CreatedAt = ts.AsTime()
 	}
@@ -112,6 +104,14 @@ func categoryToModel(c *category.Category) model.Category {
 		IdType: model.IdType{Id: int(c.GetId())},
 		Name:   c.GetName(),
 	}
+	if c.StatKitId != nil {
+		id := int(c.GetStatKitId())
+		out.StatKitId = &id
+	}
+	if sk := c.GetStatKit(); sk != nil {
+		m := statKitToModel(sk)
+		out.StatKit = &m
+	}
 	if subs := c.GetSubCategories(); len(subs) > 0 {
 		out.SubCategories = make([]model.SubCategory, 0, len(subs))
 		for _, s := range subs {
@@ -161,10 +161,10 @@ func statToModel(s *stat.Stat) model.Stat {
 		return model.Stat{}
 	}
 	return model.Stat{
-		IdType:     model.IdType{Id: int(s.GetId())},
-		Name:       s.GetName(),
+		IdType:      model.IdType{Id: int(s.GetId())},
+		Name:        s.GetName(),
 		Description: s.GetDescription(),
-		Formula:    s.GetFormula(),
+		Formula:     s.GetFormula(),
 	}
 }
 

@@ -32,6 +32,7 @@ export const useMyForm = <T extends FieldValues>(
             Object.keys(errors).forEach((key) => {
                 form.resetField(key as Path<T>);
             });
+            console.log(errors)
 
             submitErrorCallBack?.(errors);
             toast_('Поля заполнены некорректно');
