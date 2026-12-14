@@ -44,6 +44,12 @@ export const CropModal = ({
                 asBlob: true,
             });
 
+            if (!blob) {
+                toast_('Не удалось получить обрезанное изображение');
+                onCancel();
+                return;
+            }
+
             const ext = mimeType === 'image/jpeg' ? 'jpg' : mimeType.split('/')[1] ?? 'png';
             const file = new File([blob], `cropped.${ext}`, { type: mimeType });
             onCropped(file);

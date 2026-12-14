@@ -27,7 +27,7 @@ export const SetStats = ({
     title = 'Статы',
     disabled = false,
 }: Props) => {
-    const { stats, loading, error } = useStats();
+    const { stats, loading } = useStats();
 
     const options = React.useMemo<OptionItem[]>(
         () =>
@@ -50,7 +50,7 @@ export const SetStats = ({
             icon={icon}
             title={title}
             className={className}
-            disabled={disabled || loading || !!error || isEmpty}
+            disabled={disabled || loading || isEmpty}
         />
     );
 };

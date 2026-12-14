@@ -37,7 +37,7 @@ export const GalleryInput: React.FC<Props> = ({
         handleDragLeave,
         handleDragOver,
         remove,
-    } = useGallery({ name, max, accept, onChange, disabled });
+    } = useGallery({ name, max, accept });
 
     const errorId = React.useId();
     const titleId = React.useId();
@@ -60,12 +60,12 @@ export const GalleryInput: React.FC<Props> = ({
                 disabled={disabled}
                 describedBy={error ? errorId : undefined}
                 labelledBy={title ? titleId : undefined}
-                onDragEnter={handleDragEnter}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
+                onDragEnter={(e) => handleDragEnter(e as unknown as React.DragEvent<HTMLDivElement>)}
+                onDragOver={(e) => handleDragOver(e as unknown as React.DragEvent<HTMLDivElement>)}
+                onDragLeave={(e) => handleDragLeave(e as unknown as React.DragEvent<HTMLDivElement>)}
+                onDrop={(e) => handleDrop(e as unknown as React.DragEvent<HTMLDivElement>)}
                 onPick={() => inputRef.current?.click()}
-                onChange={handleFiles}
+                onChange={(e) => handleFiles(e)}
             />
 
             <GalleryPreview

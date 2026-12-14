@@ -2,6 +2,7 @@ import * as React from 'react';
 import { LogoIcon } from '@/assets/icon';
 import { useTags } from '@/store';
 import { MultipleSelect } from '../select';
+import { OptionItem } from '../select/option';
 
 interface Props {
     name: string;
@@ -26,7 +27,7 @@ export const SetTags = ({
     title = 'Теги',
     disabled = false,
 }: Props) => {
-    const { tags, loading, error } = useTags();
+    const { tags, loading } = useTags();
 
     const options = React.useMemo<OptionItem[]>(
         () =>
@@ -49,7 +50,7 @@ export const SetTags = ({
             icon={icon}
             title={title}
             className={className}
-            disabled={disabled || loading || !!error || isEmpty}
+            disabled={disabled || loading || isEmpty}
         />
     );
 };

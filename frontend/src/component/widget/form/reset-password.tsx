@@ -28,8 +28,8 @@ export const ResetPasswordForm = ({ className }: Props) => {
         {
             defaultValues: { email: '' },
             toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
+            onInvalid: (errors: any) => {
+                const first = (Object.values(errors as any)[0] as any)?.message;
                 toast_(typeof first === 'string' ? first : 'Ошибка при отправке ссылки');
             },
         },

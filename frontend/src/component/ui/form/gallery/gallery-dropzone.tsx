@@ -2,16 +2,19 @@ import * as React from 'react';
 import { cn } from '@/lib/func';
 
 interface Props {
-    inputRef: React.RefObject<HTMLInputElement | null>;
+    inputRef: React.RefObject<HTMLInputElement>;
     accept: string;
     count: number;
     max: number;
     dragOver: boolean;
-    reading: boolean;
+    reading?: boolean;
     hasError: boolean;
     disabled?: boolean;
+    describedBy?: string;
+    labelledBy?: string;
+    onDragEnter: (e: React.DragEvent<HTMLDivElement>) => void;
     onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
-    onDragLeave: () => void;
+    onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
     onDrop: (e: React.DragEvent<HTMLDivElement>) => void;
     onPick: () => void;
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -26,6 +29,9 @@ export const GalleryDropzone = ({
     reading,
     hasError,
     disabled = false,
+    describedBy,
+    labelledBy,
+    onDragEnter,
     onDragOver,
     onDragLeave,
     onDrop,
@@ -48,6 +54,12 @@ export const GalleryDropzone = ({
         onPick();
     };
 
+    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        if (isDisabled) return;
+        onDragEnter(e);
+    };
+
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         if (isDisabled) return;
@@ -62,6 +74,7 @@ export const GalleryDropzone = ({
 
     return (
         <div
+            onDragEnter={handleDragEnter}
             onDragOver={handleDragOver}
             onDragLeave={onDragLeave}
             onDrop={handleDrop}
@@ -77,6 +90,8 @@ export const GalleryDropzone = ({
             aria-busy={reading}
             aria-invalid={hasError || undefined}
             aria-disabled={isDisabled || undefined}
+            aria-describedby={describedBy || undefined}
+            aria-labelledby={labelledBy || undefined}
             className={cn(
                 'group/drop relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed p-6 text-center transition-all duration-300',
                 dragOver

@@ -18,7 +18,7 @@ import { useModal } from '@/store';
 export const Categories = () => {
     const { open, close } = useModal();
 
-    const [categories, loading, , { deleteItem, pushItem, updateItem }] =
+    const { items: categories, loading, actions: { deleteItem, pushItem, updateItem } } =
         useMutationRequest<Category>(() =>
             categoryService.list().then((r) => r.categories ?? []),
         );

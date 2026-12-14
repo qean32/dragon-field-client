@@ -2,11 +2,12 @@ import React from 'react';
 import { handleRequest } from '../func';
 
 export type BaseParam = {
-    take: number;
+    take?: number;
     skip?: number;
 };
 
 export type FilterParam = {
+    take: number;
     search: string;
     categoryId?: number | null;
     subCategoryId?: number | null;
@@ -16,10 +17,10 @@ export type FilterParam = {
 type UseDynamicPaginationOptions<
     T,
     P extends BaseParam,
-    R extends Record<string, unknown>,
+    R extends object,
 > = {
     fn: (data: P & { skip: number; take: number }) => Promise<R>;
-    param: P;
+    param: P & { take: number };
     arrayKey: keyof R;
     resetKey?: string | number;
     initialLoading?: boolean;
@@ -30,7 +31,7 @@ type UseDynamicPaginationOptions<
 export const useDynamicPagination = <
     T,
     P extends BaseParam,
-    R extends Record<string, unknown> = Record<string, unknown>,
+    R extends object = Record<string, unknown>,
 >({
     fn,
     param,
@@ -84,7 +85,8 @@ export const useDynamicPagination = <
         setLoading(true);
         setError(false);
 
-        const skip = page * param.take;
+        const take = param.take ?? 20;
+        const skip = page * take;
 
         (async () => {
             try {
@@ -92,7 +94,7 @@ export const useDynamicPagination = <
                     P & { skip: number; take: number },
                     R
                 >({
-                    data: { ...param, skip, take: param.take },
+                    data: { ...param, skip, take },
                     fetch: fnRef.current as any,
                 });
 
@@ -105,12 +107,12 @@ export const useDynamicPagination = <
                     return;
                 }
 
-                const totalFromRes = typeof res.total === 'number' ? res.total : 0;
+                const totalFromRes = (typeof (res as Record<string, unknown>).total === 'number' ? (res as Record<string, unknown>).total : 0) as number;
                 setTotal(totalFromRes);
                 setResult((prev) => (page === 0 ? items : [...prev, ...items]));
                 onSuccessRef.current?.(items, totalFromRes);
 
-                if (totalFromRes <= skip + param.take) setEnd(true);
+                if (totalFromRes <= skip + take) setEnd(true);
             } catch (err) {
                 if (!cancelled) {
                     setError(true);

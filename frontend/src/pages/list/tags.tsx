@@ -17,7 +17,7 @@ import { useModal } from '@/store';
 export const Tags = () => {
     const { open, close } = useModal();
 
-    const [tags, loading, , { deleteItem, pushItem }] = useMutationRequest<Tag>(
+    const { items: tags, loading, actions: { deleteItem, pushItem } } = useMutationRequest<Tag>(
         () => tagService.list().then((r) => r.tags ?? []),
     );
 

@@ -19,7 +19,7 @@ import { useModal } from '@/store';
 export const StatKits = () => {
     const { open, close } = useModal();
 
-    const [kits, loading, , { deleteItem, pushItem, updateItem }] =
+    const { items: kits, loading, actions: { deleteItem, pushItem, updateItem } } =
         useMutationRequest<StatKit>(() =>
             statKitService.list().then((r) => r.statKits ?? []),
         );

@@ -46,7 +46,7 @@ export const MultipleSelect = ({
     }, [valueProp, formValue, defaultValue]);
 
     const [query, setQuery] = React.useState('');
-    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps, pos } = useSelect({
+    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps } = useSelect({
         widthMultiplier: 2,
     });
 
@@ -106,7 +106,7 @@ export const MultipleSelect = ({
 
     const isActive = values.length !== 0;
     const panelId = React.useId();
-    const origin = pos.placement === 'top' ? 'origin-bottom' : 'origin-top';
+    const origin = 'origin-bottom';
 
     return (
         <div className={cn('flex w-full flex-col gap-2', className)}>
@@ -167,7 +167,7 @@ export const MultipleSelect = ({
                             'shadow-[0_5px_6px_rgba(220,38,38,0.020)]',
                             'transition-all duration-150 ease-out',
                             origin,
-                            state === 'open' || state === 'opening'
+                            state === 'open'
                                 ? 'scale-100 opacity-100 translate-y-0'
                                 : 'scale-95 opacity-0 -translate-y-1',
                         )}
@@ -184,10 +184,11 @@ export const MultipleSelect = ({
                                 filteredOptions.map((opt) => (
                                     <Option
                                         key={opt.value}
+                                        value={opt.value}
                                         multiple
                                         label={opt.label}
                                         isActive={selectedSet.has(opt.value)}
-                                        onClick={() => handleSelect(opt.value)}
+                                        onSelect={handleSelect}
                                     />
                                 ))
                             ) : (

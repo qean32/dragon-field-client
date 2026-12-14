@@ -49,7 +49,7 @@ export const Select = ({
     const value = isControlled ? toNumber(valueProp) : innerValue;
     const isChanged = value !== ANY_VALUE;
 
-    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps, pos } = useSelect();
+    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps } = useSelect();
 
     const optionMap = React.useMemo(
         () => new Map(options.map((o) => [Number(o.value), o])),
@@ -75,7 +75,7 @@ export const Select = ({
     );
 
     const panelId = React.useId();
-    const origin = pos.placement === 'top' ? 'origin-bottom' : 'origin-top';
+    const origin = 'origin-bottom';
 
     return (
         <div className={cn('flex w-full flex-col gap-2', className)}>
@@ -135,7 +135,7 @@ export const Select = ({
                             'shadow-[0_5px_6px_rgba(220,38,38,0.020)]',
                             'transition-all duration-150 ease-out',
                             origin,
-                            state === 'open' || state === 'opening'
+                            state === 'open'
                                 ? 'scale-100 opacity-100 translate-y-0'
                                 : 'scale-95 opacity-0 -translate-y-1',
                         )}

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/func';
 
-interface CheckboxProps extends Omit<React.ComponentProps<'input'>, 'type'> {
+interface CheckboxProps extends Omit<React.ComponentProps<'input'>, 'type' | 'title'> {
     title: React.ReactNode;
     className?: string;
     boxClassName?: string;

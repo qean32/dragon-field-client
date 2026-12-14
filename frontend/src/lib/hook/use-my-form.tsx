@@ -1,43 +1,44 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-    FieldValues,
-    SubmitHandler,
-    useForm,
-    SubmitErrorHandler,
-    Path,
-    DefaultValues,
-} from "react-hook-form";
+import * as reactHookForm from "react-hook-form";
 import z from "zod";
 import React from "react";
 import { toast_ } from "@/lib/func";
 
-export const useMyForm = <T extends FieldValues>(
-    schema: z.ZodObject<T> | any,
-    submitCallBack: (data: T) => void,
-    submitErrorCallBack?: (data: any) => void,
-    defaultValues?: DefaultValues<T>
+interface UseMyFormOpts<T> {
+    defaultValues?: T;
+    onInvalid?: (errors: any) => void;
+    toastOnError?: boolean;
+}
+
+export const useMyForm = <T extends z.ZodTypeAny>(
+    schema: T,
+    submitCallBack: (data: any) => void,
+    opts?: UseMyFormOpts<z.infer<T>>,
 ) => {
-    const form = useForm<T>({
+    const uf: any = reactHookForm.useForm;
+    const form = uf({
         mode: 'onChange',
-        resolver: zodResolver(schema),
-        defaultValues
+        resolver: (zodResolver as any)(schema),
+        defaultValues: opts?.defaultValues,
     });
 
-    const onSubmit: SubmitHandler<T> = (data: T) => {
+    const onSubmit = (data: any) => {
         submitCallBack(data);
     };
 
-    const onError: SubmitErrorHandler<T> = React.useCallback(
-        (errors) => {
+    const onError = React.useCallback(
+        (errors: any) => {
             Object.keys(errors).forEach((key) => {
-                form.resetField(key as Path<T>);
+                form.resetField(key);
             });
-            console.log(errors)
+            console.log(errors);
 
-            submitErrorCallBack?.(errors);
-            toast_('Поля заполнены некорректно');
+            opts?.onInvalid?.(errors);
+            if (opts?.toastOnError !== false) {
+                toast_('Поля заполнены некорректно');
+            }
         },
-        [form, submitErrorCallBack],
+        [form, opts?.onInvalid, opts?.toastOnError],
     );
 
     const submitHandler = form.handleSubmit(onSubmit, onError);

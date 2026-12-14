@@ -3,7 +3,8 @@ import { Card, Title } from '@/component/ui';
 import { CatalogLoading, ErrorNotification, FilterCatalog } from '@/component/widget';
 import { Layout, DynamicPagination } from '@/component/core';
 import type { Card as CardModel, filterFormSchema } from '@/model';
-import { cardService } from '@/service';
+import { cardService, type CardFilters } from '@/service';
+import type { CardListResult } from '../../../bindings/dfclient/pkg/service';
 
 const take = 10;
 
@@ -21,7 +22,7 @@ export const Catalog = () => {
             take,
             categoryId: filters.categoryId ?? null,
             subCategoryId: filters.subCategoryId ?? null,
-            tagIds: filters.tags ?? null,
+            tagIds: filters.tags ?? [],
         }),
         [filters],
     );
@@ -72,7 +73,7 @@ export const Catalog = () => {
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <DynamicPagination
+                    <DynamicPagination<CardModel, CardFilters, CardListResult>
                         fn={cardService.list}
                         param={param}
                         className="grid grid-cols-2 gap-4 transition duration-1000 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"

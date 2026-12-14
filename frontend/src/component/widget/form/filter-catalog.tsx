@@ -20,7 +20,7 @@ export const FilterCatalog = ({ className, onChange }: Props) => {
 
     const values = useWatch({ control: form.control }) as ReturnType<typeof filterSchema.parse>;
 
-    const debouncedOnChange = useDebouncedCallback(onChange, 400);
+    const debouncedOnChange = useDebouncedCallback(onChange ?? (() => {}), 400);
 
     React.useEffect(() => {
         debouncedOnChange?.(values);

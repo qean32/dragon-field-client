@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link, useMatches } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/func';
 
 interface BreadcrumbItem {
@@ -14,27 +14,28 @@ export const BreadCrumbs = ({
     className?: string;
     items?: BreadcrumbItem[];
 }) => {
-    const matches = useMatches();
+    const { pathname } = useLocation();
 
     const items = React.useMemo<BreadcrumbItem[]>(() => {
         if (itemsProp?.length) return itemsProp;
 
-        const crumbs: BreadcrumbItem[] = [];
+        const segments = pathname.split('/').filter(Boolean);
+        const crumbs: BreadcrumbItem[] = [{ label: 'Home', href: '/' }];
 
-        for (const match of matches) {
-            const handle = match.handle as { breadcrumb?: string } | undefined;
-            const label = handle?.breadcrumb;
-
-            if (!label) continue;
-
+        let acc = '';
+        segments.forEach((segment, i) => {
+            acc += `/${segment}`;
+            const isLast = i === segments.length - 1;
             crumbs.push({
-                label,
-                href: match.pathname !== window.location.pathname ? match.pathname : undefined,
+                label: decodeURIComponent(segment)
+                    .replace(/[-_]/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase()),
+                href: isLast ? undefined : acc,
             });
-        }
+        });
 
         return crumbs;
-    }, [itemsProp, matches]);
+    }, [itemsProp, pathname]);
 
     if (items.length === 0) return null;
 

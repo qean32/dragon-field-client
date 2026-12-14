@@ -43,16 +43,6 @@ const ICON_BY_NAME: Record<string, React.ReactNode> = {
 const pickIcon = (name: string) =>
     ICON_BY_NAME[name.trim().toLowerCase()] ?? DEFAULT_ICON;
 
-const STATIC_ITEMS: HubItem[] = [
-    {
-        id: 'static-tag',
-        title: 'Тег',
-        description: 'Тег',
-        href: '/create-tag/',
-        icon: DEFAULT_ICON,
-    },
-];
-
 export const Hub = () => {
     const { items: categories = [], loading } = useMutationRequest<Category>(() =>
         categoryService.list().then((r) => r.categories ?? []),
@@ -67,7 +57,7 @@ export const Hub = () => {
             icon: pickIcon(c.name),
         }));
 
-        return [...fromCategories, ...STATIC_ITEMS];
+        return fromCategories;
     }, [categories]);
 
     return (

@@ -19,7 +19,7 @@ export function SubCategorySelect({
     className,
     disabled = false,
 }: Props) {
-    const { categories, loading, error } = useCategories();
+    const { categories, loading } = useCategories();
     const { control, setValue } = useFormContext();
 
     const [categoryId, subCategoryId] = useWatch({
@@ -70,7 +70,7 @@ export function SubCategorySelect({
             value={value}
             anyLabel={categoryId == null ? 'Сначала выберите категорию' : 'Любая'}
             className={className}
-            disabled={disabled || loading || !!error || categoryId == null || isEmpty}
+            disabled={disabled || loading || categoryId == null || isEmpty}
         />
     );
 }

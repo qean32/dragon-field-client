@@ -1,19 +1,19 @@
 import type * as React from 'react';
 import { Fragment } from 'react';
 import { cn } from '@/lib/func';
-import { useDynamicPagination, type FilterParam } from '@/lib/hook';
+import { useDynamicPagination, type FilterParam, type BaseParam } from '@/lib/hook';
 import type { idType } from '@/model';
 import { Button } from '../ui';
 import { NoFoundNotification } from '../widget';
 
-interface Props<T extends idType> {
+interface Props<T extends idType, P extends BaseParam = FilterParam, R extends object = Record<string, unknown>> {
     className?: string;
     renderItem: (item: T) => React.ReactNode;
-    fn: (param: FilterParam) => Promise<T[]>;
-    param: FilterParam;
+    fn: (param: P & { skip: number; take: number }) => Promise<R>;
+    param: P;
+    arrayKey: keyof R;
     Loading: React.ComponentType;
     ErrorNotification: React.ComponentType<{ error?: unknown }>;
-    arrayKey?: string;
     emptyMessage?: string;
     nextLabel?: string;
     /** Показывать «конец списка». По умолчанию false. */
@@ -21,7 +21,7 @@ interface Props<T extends idType> {
     EndNotification?: React.ComponentType;
 }
 
-export const DynamicPagination = <T extends idType>({
+export const DynamicPagination = <T extends idType, P extends BaseParam = FilterParam, R extends object = Record<string, unknown>>({
     className,
     renderItem,
     fn,
@@ -33,10 +33,10 @@ export const DynamicPagination = <T extends idType>({
     nextLabel = 'Дальше',
     showEnd = false,
     EndNotification,
-}: Props<T>) => {
-    const { result, loading, end, next, error } = useDynamicPagination<T>({
+}: Props<T, P, R>) => {
+    const { result, loading, end, next, error } = useDynamicPagination<T, P, R>({
         fn,
-        param,
+        param: param as P & { take: number },
         arrayKey,
     });
 

@@ -48,12 +48,7 @@ export const CardForm = ({
 
             const fetchFn = isUpdate
                 ? async (d: typeof data) => {
-                    const label =
-                        d.label instanceof File
-                            ? await toUploadInput(d.label)
-                            : typeof d.label === 'string'
-                                ? d.label
-                                : null;
+                    const label = d.label ? await toUploadInput(d.label) : null;
 
                     const newFiles: File[] = [];
                     const existingUrls: string[] = [];
