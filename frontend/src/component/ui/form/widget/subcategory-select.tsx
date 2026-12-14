@@ -1,64 +1,76 @@
-import { LogoIcon } from "@/assets/icon";
-import { Select } from "@/component/ui";
-import { useCategories } from "@/store";
-import { useEffect, useMemo } from "react";
-import { useFormContext } from "react-hook-form";
+import * as React from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { LogoIcon } from '@/assets/icon';
+import { Select } from '@/component/ui';
+import { useCategories } from '@/store';
 
-type Props = {};
+interface Props {
+    name?: string;
+    categoryName?: string;
+    title?: string;
+    className?: string;
+    disabled?: boolean;
+}
 
-export function SubCategorySelect({ }: Props) {
-    const { categories } = useCategories();
-    const { watch, setValue, getValues } = useFormContext();
+export function SubCategorySelect({
+    name = 'subCategoryId',
+    categoryName = 'categoryId',
+    title = 'Подкатегория',
+    className,
+    disabled = false,
+}: Props) {
+    const { categories, loading, error } = useCategories();
+    const { control, setValue } = useFormContext();
 
-    const categoryId = watch("categoryId");
-    const subCategoryId = watch("subCategoryId");
+    const [categoryId, subCategoryId] = useWatch({
+        control,
+        name: [categoryName, name],
+    }) as [number | string | null | undefined, number | string | null | undefined];
 
-    const subCategories = useMemo(() => {
+    const subCategories = React.useMemo(() => {
         if (!categories || categoryId == null) return [];
-        const cat = categories.find((c) => c.id === categoryId);
+        const cat = categories.find((c) => Number(c.id) === Number(categoryId));
         return cat?.subCategories ?? [];
     }, [categories, categoryId]);
 
-    useEffect(() => {
-        const currentSub = getValues("subCategoryId");
-
+    React.useEffect(() => {
         if (categoryId == null) {
-            if (currentSub != null) {
-                setValue("subCategoryId", undefined, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                });
+            if (subCategoryId != null) {
+                setValue(name, null, { shouldValidate: true, shouldDirty: true });
             }
             return;
         }
 
         if (
-            currentSub != null &&
-            !subCategories.some((s) => Number(s.id) === Number(currentSub))
+            subCategoryId != null &&
+            !subCategories.some((s) => Number(s.id) === Number(subCategoryId))
         ) {
-            setValue("subCategoryId", undefined, {
-                shouldValidate: true,
-                shouldDirty: true,
-            });
+            setValue(name, null, { shouldValidate: true, shouldDirty: true });
         }
-    }, [categoryId, subCategories, setValue, getValues]);
+    }, [categoryId, subCategoryId, subCategories, setValue, name]);
 
-    const subCategoryValue =
-        subCategoryId == null || subCategoryId === ""
-            ? ""
-            : String(subCategoryId);
+    const options = React.useMemo(
+        () =>
+            subCategories.map((item) => ({
+                value: item.id,
+                label: item.name,
+            })),
+        [subCategories],
+    );
+
+    const value = subCategoryId == null || subCategoryId === '' ? '' : String(subCategoryId);
+    const isEmpty = !loading && options.length === 0;
 
     return (
         <Select
             icon={<LogoIcon />}
-            title={"Под-Категория"}
-            options={subCategories.map((item) => ({
-                value: item.id,
-                label: item.name,
-            }))}
-            name={"subCategoryId"}
-            value={subCategoryValue}
-            anyLabel={"Любая"}
+            title={title}
+            options={options}
+            name={name}
+            value={value}
+            anyLabel={categoryId == null ? 'Сначала выберите категорию' : 'Любая'}
+            className={className}
+            disabled={disabled || loading || !!error || categoryId == null || isEmpty}
         />
     );
 }

@@ -13,10 +13,16 @@ type TagClient struct {
 }
 
 func NewTagClient(conn *grpc.ClientConn) *TagClient {
+	if conn == nil {
+		panic("NewTagClient: conn is nil")
+	}
 	return &TagClient{cc: tag.NewTagServiceClient(conn)}
 }
 
 func (c *TagClient) CreateTag(ctx context.Context, token, name string) (*tag.Tag, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if name == "" {
 		return nil, errRequired("name")
 	}
@@ -31,6 +37,9 @@ func (c *TagClient) GetTags(ctx context.Context, token string, req *tag.GetTagsR
 }
 
 func (c *TagClient) DeleteTag(ctx context.Context, token string, id int32) error {
+	if token == "" {
+		return errRequired("token")
+	}
 	if id == 0 {
 		return errRequired("id")
 	}

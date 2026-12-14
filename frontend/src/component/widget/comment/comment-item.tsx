@@ -1,35 +1,55 @@
-import { Button, File } from "@/component/ui";
-import { useUser } from "@/store";
-import type { Comment } from "@/model";
+import * as React from 'react';
+import { Button, FileLink } from '@/component/ui';
+import { useUser } from '@/store';
+import type { Comment } from '@/model';
+import { cn } from '@/lib/func';
 
 interface Props {
     comment: Comment;
-    deleteHandler: any;
+    onDelete: (comment: Comment) => void;
+    busy?: boolean;
+    className?: string;
 }
 
-export const CommentItem = ({ comment, deleteHandler }: Props) => {
+export const CommentItem = ({ comment, onDelete, busy = false, className }: Props) => {
     const { user } = useUser();
-    const isAuthor = comment.authorId === user?.id;
+    const isAuthor = Number(comment.authorId) === Number(user?.id);
 
-    const authorName = comment.author?.name || "Аноним";
-    const files = (comment.files ?? []).filter(Boolean);
+    const authorName = comment.author?.name?.trim() || 'Аноним';
+    const files = (comment.files ?? []).filter((x): x is string => !!x);
+
+    const date = React.useMemo(() => {
+        const d = new Date(comment.createdAt);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }, [comment.createdAt]);
 
     return (
-        <div className="flex flex-col gap-3 pt-4 border-t border-white/10 first:border-0">
-            <div className="flex items-start gap-3 text-xs text-smoke-muted">
+        <article
+            className={cn(
+                'flex flex-col gap-3 border-t border-white/10 pt-4 first:border-0',
+                className,
+            )}
+        >
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-smoke-muted">
                 <span className="font-semibold text-smoke">{authorName}</span>
-                <span className="ml-1">{new Date(comment.createdAt).toLocaleString("ru-RU")}</span>
+                {date && (
+                    <time dateTime={date.toISOString()}>
+                        {date.toLocaleString('ru-RU')}
+                    </time>
+                )}
             </div>
 
-            <div className="whitespace-pre-wrap text-smoke text-sm leading-relaxed">
-                {comment.message}
-            </div>
+            {comment.message && (
+                <div className="whitespace-pre-wrap text-sm leading-relaxed text-smoke">
+                    {comment.message}
+                </div>
+            )}
 
             {files.length > 0 && (
                 <div className="flex flex-col gap-2">
-                    {files.map(item => {
-                        return <File url={item} />
-                    })}
+                    {files.map((url) => (
+                        <FileLink key={url} url={url} />
+                    ))}
                 </div>
             )}
 
@@ -38,12 +58,14 @@ export const CommentItem = ({ comment, deleteHandler }: Props) => {
                     type="button"
                     variant="danger"
                     size="sm"
-                    onClick={deleteHandler}
+                    onClick={() => onDelete(comment)}
+                    disabled={busy}
+                    aria-label={`Удалить комментарий ${authorName}`}
                     className="self-start"
                 >
-                    Удалить
+                    {busy ? 'Удаление…' : 'Удалить'}
                 </Button>
             )}
-        </div>
+        </article>
     );
 };

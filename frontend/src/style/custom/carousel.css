@@ -1,34 +1,29 @@
 .carousel {
     display: flex;
-    display: -webkit-flex;
     flex-wrap: nowrap;
     align-items: center;
-
-    &:hover>div {
-        animation: animate 160s linear infinite paused !important;
-    }
 }
 
 .carousel>div {
-    animation: animate 160s linear infinite;
+    animation: carousel-scroll 160s linear infinite;
 }
 
-@keyframes animate {
+.carousel:hover>div {
+    animation-play-state: paused;
+}
+
+@keyframes carousel-scroll {
     0% {
         transform: translate3d(0, 0, 0);
     }
 
     100% {
-        transform: translate3d(-100%, 0, 0);
+        transform: translate3d(-50%, 0, 0);
     }
 }
 
-@-webkit-keyframes animate {
-    0% {
-        transform: translate3d(0, 0, 0);
-    }
-
-    100% {
-        transform: translate3d(-100%, 0, 0);
+@media (prefers-reduced-motion: reduce) {
+    .carousel>div {
+        animation: none;
     }
 }

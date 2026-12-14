@@ -23,6 +23,10 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
     const [state, setState] = useState<stateModal>(stateModal.closed);
 
     useEffect(() => {
+        triggerRef.current = document.activeElement;
+    }, []);
+
+    useEffect(() => {
         const id = requestAnimationFrame(() => {
             requestAnimationFrame(() => setState(stateModal.open));
         });
@@ -99,6 +103,7 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
                     !isTop && 'pointer-events-none'
                 )}
                 onClick={() => isTop && closeWithAnimation()}
+                aria-hidden="true"
             />
 
             <div
@@ -112,7 +117,7 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
                     state === stateModal.open
                         ? 'opacity-100 translate-y-0 scale-100'
                         : 'opacity-0 translate-y-3 scale-95',
-                    !isTop && 'pointer-events-none opacity-50',
+                    !isTop && 'pointer-events-none opacity-50'
                 )}
                 style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                 onClick={(e) => e.stopPropagation()}

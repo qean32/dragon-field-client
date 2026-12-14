@@ -1,10 +1,10 @@
-import { Button, Checkbox, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
-import { registrationFormSchema, registrationSchema } from '@/model';
-import { useMyForm } from '@/lib/hook';
 import { FormProvider } from 'react-hook-form';
-import { AuthResult, authService } from '@/service';
-import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useNavigate } from 'react-router-dom';
+import { Button, Checkbox, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
+import { useMyForm } from '@/lib/hook';
+import { registrationSchema } from '@/model';
+import { authService, type AuthResult } from '@/service';
+import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useUser } from '@/store';
 
 interface Props {
@@ -12,35 +12,69 @@ interface Props {
 }
 
 export const RegistrationForm = ({ onSwitch }: Props) => {
-    const { setUser } = useUser()
-    const navigate = useNavigate()
-    const { form, submitHandler } =
-        useMyForm<registrationFormSchema>(
-            registrationSchema,
-            async (data: registrationFormSchema) => {
-                handleRequest<registrationFormSchema, AuthResult>({
-                    callback: (r) => {
-                        setToken({
-                            accessToken: r.accessToken,
-                            refreshToken: r.refreshToken
-                        })
-                        setUser(r.user)
-                        toast_("Успех!")
-                        navigate("/")
-                    },
-                    data,
-                    fetch: authService.registration,
-                })
+    const { setUser } = useUser();
+    const navigate = useNavigate();
+
+    const { form, submitHandler } = useMyForm(
+        registrationSchema,
+        async (data) => {
+            await handleRequest({
+                data,
+                fetch: authService.registration,
+                callback: (r: AuthResult) => {
+                    setToken({
+                        accessToken: r.accessToken,
+                        refreshToken: r.refreshToken,
+                    });
+                    setUser(r.user);
+                    toast_('Добро пожаловать!');
+                    navigate('/');
+                },
+            });
+        },
+        {
+            defaultValues: {
+                email: '',
+                name: '',
+                password: '',
+                terms: false,
             },
-            () => { },
-        );
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
+            },
+        },
+    );
+
+    const { isSubmitting } = form.formState;
 
     return (
         <FormProvider {...form}>
             <form onSubmit={submitHandler} noValidate className="flex flex-1 flex-col gap-2">
-                <TextInput name="email" type="email" title="Почта" autoComplete="email" maxLength={64} />
-                <TextInput name="name" type="text" title="Никнейм" autoComplete="name" maxLength={64} />
-                <TextInput name="password" type="password" title="Пароль" autoComplete="new-password" />
+                <TextInput
+                    name="email"
+                    type="email"
+                    label="Почта"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    maxLength={64}
+                />
+                <TextInput
+                    name="name"
+                    type="text"
+                    label="Никнейм"
+                    placeholder="Ваш никнейм"
+                    autoComplete="username"
+                    maxLength={64}
+                />
+                <TextInput
+                    name="password"
+                    type="password"
+                    label="Пароль"
+                    placeholder="Минимум 8 символов"
+                    autoComplete="new-password"
+                />
 
                 <Checkbox
                     name="terms"
@@ -48,9 +82,23 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
                 />
 
                 <div className="mt-auto flex flex-col gap-2">
-                    <Button type="submit" variant="secondary" size="md" fullWidth>Зарегистрироваться</Button>
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        size="md"
+                        fullWidth
+                        loading={isSubmitting}
+                    >
+                        Зарегистрироваться
+                    </Button>
                     <GoogleButton mode="register" />
-                    <HiddenButton onClick={onSwitch} className='pt-1' >Уже есть аккаунт? Войти</HiddenButton>
+                    <HiddenButton
+                        onClick={onSwitch}
+                        className="pt-1"
+                        disabled={isSubmitting}
+                    >
+                        Уже есть аккаунт? Войти
+                    </HiddenButton>
                 </div>
             </form>
         </FormProvider>

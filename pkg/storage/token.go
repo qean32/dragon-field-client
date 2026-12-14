@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	keyringService = "my-wails-app"
+	keyringService = "dfclient"
 	keyAccess      = "access_token"
 	keyRefresh     = "refresh_token"
 )
@@ -30,9 +30,13 @@ func (k *KeyringStorage) Save(accessToken, refreshToken string) error {
 
 	if refreshToken != "" {
 		if err := keyring.Set(keyringService, keyRefresh, refreshToken); err != nil {
+			_ = keyring.Delete(keyringService, keyAccess)
 			return fmt.Errorf("save refresh token: %w", err)
 		}
-	} else if err := keyring.Delete(keyringService, keyRefresh); err != nil &&
+		return nil
+	}
+
+	if err := keyring.Delete(keyringService, keyRefresh); err != nil &&
 		!errors.Is(err, keyring.ErrNotFound) {
 		return fmt.Errorf("delete refresh token: %w", err)
 	}
@@ -40,39 +44,23 @@ func (k *KeyringStorage) Save(accessToken, refreshToken string) error {
 }
 
 func (k *KeyringStorage) Load() (string, string, error) {
-	access, err := keyring.Get(keyringService, keyAccess)
+	access, err := getKey(keyAccess)
 	if err != nil {
-		if !errors.Is(err, keyring.ErrNotFound) {
-			return "", "", fmt.Errorf("load access token: %w", err)
-		}
-		access = ""
+		return "", "", err
 	}
-
-	refresh, err := keyring.Get(keyringService, keyRefresh)
+	refresh, err := getKey(keyRefresh)
 	if err != nil {
-		if !errors.Is(err, keyring.ErrNotFound) {
-			return "", "", fmt.Errorf("load refresh token: %w", err)
-		}
-		refresh = ""
+		return "", "", err
 	}
-	fmt.Println(access, refresh)
 	return access, refresh, nil
 }
 
 func (k *KeyringStorage) LoadAccess() (string, error) {
-	access, _, err := k.Load()
-	if err != nil {
-		return "", err
-	}
-	return access, nil
+	return getKey(keyAccess)
 }
 
 func (k *KeyringStorage) LoadRefresh() (string, error) {
-	_, refresh, err := k.Load()
-	if err != nil {
-		return "", err
-	}
-	return refresh, nil
+	return getKey(keyRefresh)
 }
 
 func (k *KeyringStorage) Delete() error {
@@ -84,4 +72,15 @@ func (k *KeyringStorage) Delete() error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func getKey(key string) (string, error) {
+	value, err := keyring.Get(keyringService, key)
+	if err != nil {
+		if errors.Is(err, keyring.ErrNotFound) {
+			return "", nil
+		}
+		return "", fmt.Errorf("load %s: %w", key, err)
+	}
+	return value, nil
 }

@@ -13,6 +13,9 @@ type CardClient struct {
 }
 
 func NewCardClient(conn *grpc.ClientConn) *CardClient {
+	if conn == nil {
+		panic("NewCardClient: conn is nil")
+	}
 	return &CardClient{cc: card.NewCardServiceClient(conn)}
 }
 
@@ -54,5 +57,3 @@ func (c *CardClient) DeleteCard(ctx context.Context, token string, id int32) err
 	_, err := c.cc.DeleteCard(WithAuth(ctx, token), &card.DeleteCardRequest{Id: id})
 	return err
 }
-
-

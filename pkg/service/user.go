@@ -1,8 +1,6 @@
 package service
 
 import (
-	"context"
-
 	"google.golang.org/grpc"
 
 	user "dfclient/gen/api/user"
@@ -11,8 +9,8 @@ import (
 )
 
 type UserService struct {
+	baseService
 	client *client.UserClient
-	tokens *TokenService
 }
 
 type UserListResult struct {
@@ -21,15 +19,10 @@ type UserListResult struct {
 }
 
 func NewUserService(conn *grpc.ClientConn, tokens *TokenService) *UserService {
-	return &UserService{client: client.NewUserClient(conn), tokens: tokens}
-}
-
-func (s *UserService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
+	return &UserService{
+		baseService: baseService{tokens: tokens},
+		client:      client.NewUserClient(conn),
 	}
-	return token, nil
 }
 
 func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
@@ -38,7 +31,7 @@ func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
 		return model.User{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.UpdateUser(ctx, token, &user.UpdateUserRequest{
@@ -51,13 +44,10 @@ func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
 	return publicUserToModel(res), nil
 }
 
+// GetUser — публичный метод: токен опционален.
 func (s *UserService) GetUser(id int32) (model.User, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.User{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.GetUser(ctx, token, id)
@@ -67,13 +57,10 @@ func (s *UserService) GetUser(id int32) (model.User, error) {
 	return publicUserToModel(res), nil
 }
 
+// GetUsers — публичный метод: токен опционален.
 func (s *UserService) GetUsers(skip, take int32, search *string) (UserListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return UserListResult{Users: make([]model.User, 0)}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	req := &user.GetUsersRequest{Skip: skip, Take: take}

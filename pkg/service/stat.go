@@ -1,8 +1,6 @@
 package service
 
 import (
-	"context"
-
 	"google.golang.org/grpc"
 
 	stat "dfclient/gen/api/stat"
@@ -11,20 +9,15 @@ import (
 )
 
 type StatService struct {
+	baseService
 	client *client.StatClient
-	tokens *TokenService
 }
 
 func NewStatService(conn *grpc.ClientConn, tokens *TokenService) *StatService {
-	return &StatService{client: client.NewStatClient(conn), tokens: tokens}
-}
-
-func (s *StatService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
+	return &StatService{
+		baseService: baseService{tokens: tokens},
+		client:      client.NewStatClient(conn),
 	}
-	return token, nil
 }
 
 type StatListResult struct {
@@ -38,7 +31,7 @@ func (s *StatService) CreateStat(name, description, formula string) (model.Stat,
 		return model.Stat{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.CreateStat(ctx, token, &stat.CreateStatRequest{
@@ -52,13 +45,10 @@ func (s *StatService) CreateStat(name, description, formula string) (model.Stat,
 	return statToModel(res), nil
 }
 
+// GetStat — публичный метод: токен опционален.
 func (s *StatService) GetStat(id int32) (model.Stat, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.Stat{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.GetStat(ctx, token, id)
@@ -68,13 +58,10 @@ func (s *StatService) GetStat(id int32) (model.Stat, error) {
 	return statToModel(res), nil
 }
 
+// GetStats — публичный метод: токен опционален.
 func (s *StatService) GetStats(skip, take int32, search *string) (StatListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return StatListResult{Stats: make([]model.Stat, 0)}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	req := &stat.GetStatsRequest{Skip: skip, Take: take}
@@ -101,7 +88,7 @@ func (s *StatService) UpdateStat(id int32, name, description, formula *string) (
 		return model.Stat{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	pb := &stat.UpdateStatRequest{Id: id}
@@ -128,127 +115,7 @@ func (s *StatService) DeleteStat(id int32) error {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 	return toErrDTO(s.client.DeleteStat(ctx, token, id))
 }
-
-type StatKitListResult struct {
-	StatKits []model.StatKit `json:"statKits"`
-	Total    int32           `json:"total"`
-}
-
-type StatKitService struct {
-	client *client.StatClient
-	tokens *TokenService
-}
-
-func NewStatKitService(conn *grpc.ClientConn, tokens *TokenService) *StatKitService {
-	return &StatKitService{client: client.NewStatClient(conn), tokens: tokens}
-}
-
-func (s *StatKitService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
-	}
-	return token, nil
-}
-
-func (s *StatKitService) CreateStatKit(name string, statIds []int32) (model.StatKit, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.StatKit{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	res, err := s.client.CreateStatKit(ctx, token, &stat.CreateStatKitRequest{
-		Name:   name,
-		StatIds: statIds,
-	})
-	if err != nil {
-		return model.StatKit{}, toErrDTO(err)
-	}
-	return statKitToModel(res), nil
-}
-
-func (s *StatKitService) GetStatKit(id int32) (model.StatKit, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.StatKit{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	res, err := s.client.GetStatKit(ctx, token, id)
-	if err != nil {
-		return model.StatKit{}, toErrDTO(err)
-	}
-	return statKitToModel(res), nil
-}
-
-func (s *StatKitService) GetStatKits(skip, take int32, search *string) (StatKitListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return StatKitListResult{StatKits: make([]model.StatKit, 0)}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	req := &stat.GetStatKitsRequest{Skip: skip, Take: take}
-	if search != nil && *search != "" {
-		req.Search = search
-	}
-
-	res, err := s.client.GetStatKits(ctx, token, req)
-	if err != nil {
-		return StatKitListResult{StatKits: make([]model.StatKit, 0)}, toErrDTO(err)
-	}
-
-	data := res.GetData()
-	out := make([]model.StatKit, 0, len(data))
-	for _, sk := range data {
-		out = append(out, statKitToModel(sk))
-	}
-	return StatKitListResult{StatKits: out, Total: res.GetTotal()}, nil
-}
-
-func (s *StatKitService) UpdateStatKit(id int32, name *string, statIds []int32) (model.StatKit, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.StatKit{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	pb := &stat.UpdateStatKitRequest{Id: id}
-	if name != nil {
-		pb.Name = name
-	}
-	if statIds != nil {
-		pb.StatIds = statIds
-	}
-
-	res, err := s.client.UpdateStatKit(ctx, token, pb)
-	if err != nil {
-		return model.StatKit{}, toErrDTO(err)
-	}
-	return statKitToModel(res), nil
-}
-
-func (s *StatKitService) DeleteStatKit(id int32) error {
-	token, err := s.accessToken()
-	if err != nil {
-		return err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-	return toErrDTO(s.client.DeleteStatKit(ctx, token, id))
-}
-

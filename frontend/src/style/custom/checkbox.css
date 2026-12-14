@@ -1,10 +1,9 @@
 :root {
     --checkbox-size: 13px;
-    --checkedbox-size: 14px;
-    --checkbox-border-color: var(--color-dragon);
+    --checkbox-border-color: var(--color-dragon, #8b1e1e);
 }
 
-@keyframes pop {
+@keyframes checkbox-pop {
     0% {
         opacity: 0;
         transform: scale(0.3);
@@ -26,7 +25,7 @@
     }
 }
 
-label {
+.checkbox-pop-label {
     cursor: pointer;
 }
 
@@ -37,8 +36,7 @@ label {
     position: relative;
 }
 
-.checkbox-pop-label-span::before,
-.checkbox-pop-label-span::after {
+.checkbox-pop-label-span::before {
     transition:
         transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
         background-color 0.25s ease,
@@ -54,13 +52,24 @@ label {
     transform-origin: center;
 }
 
-.checkbox-pop-label-span::after {
-    z-index: 0;
-    border: none;
-}
-
-.checkbox-pop:checked+label span::before {
-    animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.checkbox-pop:checked+.checkbox-pop-label .checkbox-pop-label-span::before {
+    animation: checkbox-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     z-index: 10;
     background: var(--checkbox-border-color);
+}
+
+.checkbox-pop:focus-visible+.checkbox-pop-label .checkbox-pop-label-span::before {
+    outline: 2px solid var(--checkbox-border-color);
+    outline-offset: 2px;
+}
+
+.checkbox-pop:disabled+.checkbox-pop-label {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .checkbox-pop:checked+.checkbox-pop-label .checkbox-pop-label-span::before {
+        animation: none;
+    }
 }

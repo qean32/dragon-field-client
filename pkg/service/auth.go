@@ -67,16 +67,18 @@ func (s *AuthService) Refresh() (AuthResult, error) {
 }
 
 func (s *AuthService) Logout() error {
-	access, refresh, err := s.tokens.Load()
+	access, refresh, _ := s.tokens.Load()
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	err = s.client.Logout(ctx, access, refresh)
-	if delErr := s.tokens.Delete(); delErr != nil {
-		return toErrDTO(fmt.Errorf("logout: %v; delete tokens: %w", err, delErr))
+	logoutErr := s.client.Logout(ctx, access, refresh)
+	delErr := s.tokens.Delete()
+
+	if delErr != nil {
+		return toErrDTO(fmt.Errorf("logout: %v; delete tokens: %w", logoutErr, delErr))
 	}
-	return toErrDTO(err)
+	return toErrDTO(logoutErr)
 }
 
 func (s *AuthService) ResetPassword(email string) error {

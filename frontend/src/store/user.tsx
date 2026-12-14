@@ -1,43 +1,76 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { User } from "@/model";
-import { decodeJwt } from "@/lib/func";
-import { Load } from "../../bindings/dfclient/pkg/service/tokenservice";
+import * as React from 'react';
+import type { User } from '@/model';
+import { decodeJwt } from '@/lib/func';
+import { userService } from '@/service';
+import { Load } from '../../bindings/dfclient/pkg/service/tokenservice';
 
 export type UserContextValue = {
     user: User | null;
-    setUser: (u: User | null) => void;
-    refetch: () => void;
-    clear: () => void
+    setUser: React.Dispatch<React.SetStateAction<User | null>>;
+    refetch: () => Promise<void>;
+    clear: () => void;
+    loading: boolean;
 };
 
-export const UserContext = createContext<UserContextValue | null>(null);
+export const UserContext = React.createContext<UserContextValue | null>(null);
 
-export function UserProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
+interface JwtPayload {
+    sub?: string | number;
+    exp?: number;
+    id?: number;
+    name?: string;
+    email?: string;
+    role?: string;
+}
 
-    const refetch = useCallback(() => {
-        (async () => {
-            try {
-                const [access, _] = await Load()
-                if (!access) { setUser(null); return }
+export function UserProvider({ children }: { children: React.ReactNode }) {
+    const [user, setUser] = React.useState<User | null>(null);
+    const [loading, setLoading] = React.useState(true);
 
-                const payload = decodeJwt(access) as { exp?: number }
-                setUser(payload as User)
-            } catch {
-                setUser(null)
+    const refetch = React.useCallback(async () => {
+        setLoading(true);
+        try {
+            const [access] = await Load();
+            if (!access) {
+                setUser(null);
+                return;
             }
-        })()
+
+            const payload = decodeJwt(access) as JwtPayload | null;
+            if (!payload) {
+                setUser(null);
+                return;
+            }
+
+            if (payload.id != null) {
+                setUser(payload as unknown as User);
+                return;
+            }
+
+            const userId = Number(payload.sub);
+            if (!Number.isFinite(userId)) {
+                setUser(null);
+                return;
+            }
+
+            const fetched = await userService.get(userId);
+            setUser(fetched);
+        } catch {
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
     }, []);
 
-    const clear = () => { setUser(null) }
+    const clear = React.useCallback(() => setUser(null), []);
 
-    useEffect(() => {
-        refetch();
+    React.useEffect(() => {
+        void refetch();
     }, [refetch]);
 
-    const value = useMemo(
-        () => ({ user, setUser, refetch, clear }),
-        [user, refetch],
+    const value = React.useMemo(
+        () => ({ user, setUser, refetch, clear, loading }),
+        [user, refetch, clear, loading],
     );
 
     return (
@@ -48,7 +81,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 }
 
 export function useUser(): UserContextValue {
-    const ctx = useContext(UserContext);
-    if (!ctx) throw new Error("useUser must be used within <UserProvider>");
+    const ctx = React.useContext(UserContext);
+    if (!ctx) throw new Error('useUser must be used within <UserProvider>');
     return ctx;
 }

@@ -1,37 +1,46 @@
+import * as React from 'react';
+import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, TextArea, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { statSchema, type statFormSchema, type Stat } from '@/model';
-import { FormProvider } from 'react-hook-form';
+import { statSchema, type Stat } from '@/model';
 import { statService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
 
 interface Props {
     className?: string;
-    onClose: () => void;
+    onClose?: () => void;
     onSuccess?: (created: Stat) => void;
 }
 
 export const StatForm = ({ className, onClose, onSuccess }: Props) => {
-
-    const { form, submitHandler } = useMyForm<statFormSchema>(
+    const { form, submitHandler } = useMyForm(
         statSchema,
-        async (data: statFormSchema) => {
-            handleRequest<statFormSchema, Stat>({
+        async (data) => {
+            await handleRequest({
                 data,
-                callback: (created) => {
-                    toast_('Стат создан');
-                    onSuccess?.(created);
-                },
                 fetch: (d) =>
                     statService.create({
                         name: d.name,
                         description: d.description ?? '',
-                        formula: d.formula,
+                        formula: d.formula ?? '',
                     }),
+                callback: (created) => {
+                    toast_('Стат создан');
+                    onSuccess?.(created);
+                    onClose?.();
+                },
             });
         },
-        (data) => console.log(data),
+        {
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
+            },
+        },
     );
+
+    const { isSubmitting } = form.formState;
 
     return (
         <FormProvider {...form}>
@@ -44,7 +53,7 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                     <FormSectionTitle>Основное</FormSectionTitle>
                     <TextInput
                         name="name"
-                        title="Название стата"
+                        label="Название стата"
                         placeholder="Например, Сила"
                     />
                 </section>
@@ -53,7 +62,7 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                     <FormSectionTitle>Описание</FormSectionTitle>
                     <TextArea
                         name="description"
-                        title="Что делает стат (необязательно)"
+                        label="Что делает стат (необязательно)"
                     />
                 </section>
 
@@ -61,18 +70,27 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                     <FormSectionTitle>Формула</FormSectionTitle>
                     <TextArea
                         name="formula"
-                        title="Например: base + level * 2"
+                        label="Формула расчёта"
+                        placeholder="Например: base + level * 2"
+                        maxLength={2000}
                     />
-                    <p className="text-sm text-white/50">
-                        Формула расчёта значения стата. Максимум — 2000 символов.
+                    <p className="text-sm text-smoke-muted">
+                        Максимум — 2000 символов.
                     </p>
                 </section>
 
                 <div className="flex flex-wrap justify-end gap-2">
-                    <Button variant="ghost" type="button" onClick={onClose}>
-                        Отмена
-                    </Button>
-                    <Button type="submit" variant="secondary">
+                    {onClose && (
+                        <Button
+                            variant="ghost"
+                            type="button"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                        >
+                            Отмена
+                        </Button>
+                    )}
+                    <Button type="submit" variant="secondary" loading={isSubmitting}>
                         Создать стат
                     </Button>
                 </div>

@@ -1,11 +1,11 @@
-import { Button, FormSectionTitle, TextInput } from "@/component/ui";
-import type { Category } from "@/model";
-import { categoryFormSchema, categorySchema } from "@/model";
-import { useMyForm } from "@/lib/hook";
-import { FormProvider } from "react-hook-form";
-import { categoryService } from "@/service";
-import { handleRequest, toast_ } from "@/lib/func";
-import { StatKitSelect } from "@/component/ui/form/select/set-stat-kit";
+import { FormProvider } from 'react-hook-form';
+import { Button, FormSectionTitle, TextInput } from '@/component/ui';
+import { StatKitSelect } from '@/component/ui/form/select/set-stat-kit';
+import type { Category } from '@/model';
+import { categorySchema } from '@/model';
+import { useMyForm } from '@/lib/hook';
+import { categoryService } from '@/service';
+import { handleRequest, toast_ } from '@/lib/func';
 
 interface Props {
     onClose: () => void;
@@ -13,25 +13,30 @@ interface Props {
 }
 
 export const CategoryForm = ({ onClose, onSuccess }: Props) => {
-    const { form, submitHandler } =
-        useMyForm<categoryFormSchema>(
-            categorySchema,
-            async (data: categoryFormSchema) => {
-                handleRequest<categoryFormSchema, Category>({
-                    callback: (r) => {
-                        toast_("Категория создана");
-                        onSuccess?.(r);
-                    },
-                    data,
-                    fetch: (d) => categoryService.create(d.name),
-                });
+    const { form, submitHandler } = useMyForm(
+        categorySchema,
+        async (data) => {
+            await handleRequest({
+                data,
+                fetch: (d) => categoryService.create(d.name),
+                callback: (r) => {
+                    toast_('Категория создана');
+                    onSuccess?.(r);
+                    onClose();
+                },
+            });
+        },
+        {
+            defaultValues: { name: '' },
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Ошибка при создании категории');
             },
-            (errors) => {
-                const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-                toast_(first ?? "Ошибка при создании категории");
-            },
-            { name: "" }
-        );
+        },
+    );
+
+    const { isSubmitting } = form.formState;
 
     return (
         <FormProvider {...form}>
@@ -39,22 +44,21 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
                 <TextInput
                     name="name"
                     type="text"
-                    title="Название категории"
+                    label="Название категории"
                     placeholder="Например: Персонажи"
                     maxLength={60}
                 />
-                <div className="flex flex-col gap-6 lg:col-span-4">
-                    <section className="flex flex-col gap-4">
-                        <FormSectionTitle>Набор статов</FormSectionTitle>
-                        <StatKitSelect name="statKitId" />
-                    </section>
-                </div>
+
+                <section aria-label="Набор статов" className="flex flex-col gap-4">
+                    <FormSectionTitle>Набор статов</FormSectionTitle>
+                    <StatKitSelect name="statKitId" />
+                </section>
 
                 <div className="mt-auto flex flex-col gap-2">
-                    <Button variant="ghost" type="button" onClick={onClose}>
+                    <Button variant="ghost" type="button" onClick={onClose} disabled={isSubmitting}>
                         Отмена
                     </Button>
-                    <Button type="submit" variant="secondary" size="md" fullWidth>
+                    <Button type="submit" variant="secondary" size="md" fullWidth loading={isSubmitting}>
                         Создать категорию
                     </Button>
                 </div>

@@ -1,38 +1,44 @@
+import { useParams } from 'react-router-dom';
 import { Card as CardItem, GalleryCard, Slider } from '@/component/ui';
 import { Layout } from '@/component/core';
-import { Credits, Description, Header, Left, Stats } from '@/component/widget/card/index';
+import { Credits, Description, Header, Left, Stats } from '@/component/widget/card';
 import { Comments } from '@/component/widget/comment';
+import { NoFoundNotification } from '@/component/widget';
 import type { Card as CardModel } from '@/model';
 import { cardService } from '@/service';
 import { useGetRequest } from '@/lib/hook';
-import { useParams } from 'react-router-dom';
 
-interface Props {
-    card?: CardModel;
-}
+export const Card = () => {
+    const { id } = useParams();
+    const cardId = Number(id);
+    const hasValidId = !!id && Number.isFinite(cardId) && cardId > 0;
 
-export const Card = ({ }: Props) => {
-    const { id } = useParams()
-    if (!id) {
-        return
-    }
-    const { data: card } = useGetRequest<{ id: number }, CardModel, { id: number }>({
+    const { data: card, loading } = useGetRequest<{ id: number }, CardModel, { id: number }>({
         buildData: (p) => ({ id: p.id }),
         fetch: (d) => cardService.get(d.id),
-        params: { id: Number(id) },
-        enabled: !!id,
-    })
-    if (!card) {
-        return
+        params: { id: cardId },
+        depsKey: id,
+        enabled: hasValidId,
+    });
+
+    if (loading) {
+        return (
+            <Layout maxWidth="max-w-[1400px]">
+                <div className="h-96 animate-pulse rounded-xl bg-dark-card" />
+            </Layout>
+        );
     }
-    console.log(card)
+
+    if (!card) {
+        return <NoFoundNotification message="Карточка не найдена" />;
+    }
 
     return (
         <Layout
             maxWidth="max-w-[1400px]"
             breadcrumbs={[
                 { label: 'Главная', href: '/' },
-                { label: 'Персонажи', href: '/cards' },
+                { label: card.category?.name ?? 'Карточки', href: '/cards' },
                 { label: card.name },
             ]}
         >
@@ -43,39 +49,40 @@ export const Card = ({ }: Props) => {
                     <Header data={card} />
 
                     <Stats
-                        rating={1}
-                        votes={1}
+                        rating={card.rating}
+                        votes={card.votes}
                         tags={card.tags ?? []}
                     />
 
                     <Description description={card.description} />
 
-
-                    {card?.gallery && card.gallery.length > 0 && (
+                    {card.gallery?.length ? (
                         <Slider title="Галерея">
                             {card.gallery.map((image, index) => (
                                 <GalleryCard
-                                    key={index}
+                                    key={`${index}-${image}`}
                                     image={image}
                                     alt={`${card.name} - ${index + 1}`}
                                 />
                             ))}
                         </Slider>
-                    )}
+                    ) : null}
 
-                    {card.related && card.related.length > 0 && (
+                    {card.related?.length ? (
                         <Slider title="Связанное">
                             {card.related.map((item) => (
                                 <CardItem key={item.id} data={item} variant="slider" />
                             ))}
                         </Slider>
-                    )}
+                    ) : null}
 
-                    {card.author && (
-                        <Credits author={card.author} />
-                    )}
+                    {card.author && <Credits author={card.author} />}
 
-                    <Comments cardId={card.id} initialComments={card.comments ?? undefined} />
+                    <Comments
+                        key={card.id}
+                        cardId={card.id}
+                        initialComments={card.comments}
+                    />
                 </div>
             </div>
         </Layout>

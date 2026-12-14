@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
-import { cn } from "@/lib/func";
-import { useController } from "react-hook-form";
+import * as React from 'react';
+import { useController } from 'react-hook-form';
+import { cn } from '@/lib/func';
 
 interface Props {
     name: string;
@@ -8,6 +8,15 @@ interface Props {
     className?: string;
     max?: number;
     accept?: string;
+    disabled?: boolean;
+}
+
+interface PreviewItem {
+    key: string;
+    url: string;
+    name: string;
+    isImage: boolean;
+    isObjectUrl: boolean;
 }
 
 export const AttachmentInput = ({
@@ -15,62 +24,96 @@ export const AttachmentInput = ({
     title,
     className,
     max = 5,
-    accept = "*/*",
+    accept = '*/*',
+    disabled = false,
 }: Props) => {
-    const { field } = useController({ name });
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [previews, setPreviews] = useState<{ file: File; url: string; isImage: boolean }[]>([]);
+    const { field, fieldState } = useController({ name });
+    const inputRef = React.useRef<HTMLInputElement>(null);
+    const id = React.useId();
 
-    const files: (File | string)[] = field.value ?? [];
+    const files = React.useMemo<(File | string)[]>(
+        () => (Array.isArray(field.value) ? field.value : []),
+        [field.value],
+    );
 
-    const handleSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selected = Array.from(e.target.files ?? []);
-        if (!selected.length) return;
-
-        const remaining = max - files.length;
-        const toAdd = selected.slice(0, remaining);
-
-        const newPreviews = toAdd.map((file) => ({
-            file,
-            url: URL.createObjectURL(file),
-            isImage: file.type.startsWith("image/"),
-        }));
-
-        setPreviews((prev) => [...prev, ...newPreviews]);
-        field.onChange([...files, ...toAdd]);
-        e.target.value = "";
-    };
-
-    const handleRemove = (index: number) => {
-        setPreviews((prev) => {
-            const next = [...prev];
-            URL.revokeObjectURL(next[index].url);
-            next.splice(index, 1);
-            return next;
+    const previews = React.useMemo<PreviewItem[]>(() => {
+        return files.map((item) => {
+            if (item instanceof File) {
+                return {
+                    key: `f_${item.name}_${item.size}_${item.lastModified}`,
+                    url: URL.createObjectURL(item),
+                    name: item.name,
+                    isImage: item.type.startsWith('image/'),
+                    isObjectUrl: true,
+                };
+            }
+            const name = item.split('/').pop() ?? item;
+            return {
+                key: `s_${item}`,
+                url: item,
+                name,
+                isImage: /\.(png|jpe?g|gif|webp|svg)$/i.test(item),
+                isObjectUrl: false,
+            };
         });
-        field.onChange(files.filter((_, i) => i !== index));
-    };
+    }, [files]);
+
+    React.useEffect(() => {
+        return () => {
+            for (const p of previews) {
+                if (p.isObjectUrl) URL.revokeObjectURL(p.url);
+            }
+        };
+    }, [previews]);
+
+    const handleSelect = React.useCallback(
+        (e: React.ChangeEvent<HTMLInputElement>) => {
+            const selected = Array.from(e.target.files ?? []);
+            e.target.value = '';
+            if (!selected.length) return;
+
+            const remaining = Math.max(0, max - files.length);
+            if (remaining === 0) return;
+            const toAdd = selected.slice(0, remaining);
+
+            field.onChange([...files, ...toAdd]);
+        },
+        [field, files, max],
+    );
+
+    const handleRemove = React.useCallback(
+        (key: string) => {
+            const idx = previews.findIndex((p) => p.key === key);
+            if (idx < 0) return;
+            field.onChange(files.filter((_, i) => i !== idx));
+        },
+        [field, files, previews],
+    );
 
     const isFull = files.length >= max;
+    const isDisabled = disabled || isFull;
 
     return (
-        <div className={cn("flex flex-col gap-2", className)}>
+        <div className={cn('flex flex-col gap-2', className)}>
             {title && (
-                <label className="text-xs text-smoke-muted">{title}</label>
+                <label htmlFor={id} className="text-xs text-smoke-muted">
+                    {title}
+                </label>
             )}
 
             <div className="flex items-center gap-2">
                 <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    disabled={isFull}
+                    disabled={isDisabled}
+                    aria-label="Прикрепить файлы"
                     className={cn(
-                        "flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 transition-colors",
-                        isFull
-                            ? "cursor-not-allowed opacity-40"
-                            : "hover:border-white/30 hover:bg-white/5",
+                        'flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 transition-colors',
+                        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                        isDisabled
+                            ? 'cursor-not-allowed opacity-40'
+                            : 'hover:border-white/30 hover:bg-white/5',
                     )}
-                    title="Прикрепить файлы"
                 >
                     <svg
                         width="18"
@@ -82,6 +125,7 @@ export const AttachmentInput = ({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         className="text-smoke"
+                        aria-hidden="true"
                     >
                         <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                     </svg>
@@ -89,11 +133,14 @@ export const AttachmentInput = ({
 
                 <input
                     ref={inputRef}
+                    id={id}
                     type="file"
                     accept={accept}
-                    multiple
+                    multiple={max > 1}
                     hidden
                     onChange={handleSelect}
+                    onBlur={field.onBlur}
+                    disabled={isDisabled}
                 />
 
                 {files.length > 0 && (
@@ -103,18 +150,27 @@ export const AttachmentInput = ({
                 )}
             </div>
 
+            {fieldState.error && (
+                <p role="alert" className="text-xs text-red-400">
+                    {fieldState.error.message}
+                </p>
+            )}
+
             {previews.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                    {previews.map((p, idx) => (
+                    {previews.map((p) => (
                         <div
-                            key={idx}
+                            key={p.key}
                             className="group relative flex items-center gap-2 rounded-lg border border-white/10 bg-dark-card px-2 py-1.5"
                         >
                             {p.isImage ? (
                                 <img
                                     src={p.url}
-                                    alt={p.file.name}
+                                    alt=""
                                     className="h-8 w-8 rounded object-cover"
+                                    onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                    }}
                                 />
                             ) : (
                                 <div className="flex h-8 w-8 items-center justify-center rounded bg-white/5">
@@ -128,6 +184,7 @@ export const AttachmentInput = ({
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                         className="text-smoke-muted"
+                                        aria-hidden="true"
                                     >
                                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                         <polyline points="14 2 14 8 20 8" />
@@ -135,15 +192,19 @@ export const AttachmentInput = ({
                                 </div>
                             )}
 
-                            <span className="max-w-32 truncate text-xs text-smoke">
-                                {p.file.name}
+                            <span
+                                className="max-w-32 truncate text-xs text-smoke"
+                                title={p.name}
+                            >
+                                {p.name}
                             </span>
 
                             <button
                                 type="button"
-                                onClick={() => handleRemove(idx)}
-                                className="ml-1 text-smoke-muted transition-colors hover:text-red-400"
-                                title="Удалить файл"
+                                onClick={() => handleRemove(p.key)}
+                                disabled={disabled}
+                                aria-label={`Удалить файл ${p.name}`}
+                                className="ml-1 text-smoke-muted transition-colors hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
                             >
                                 <svg
                                     width="14"
@@ -154,6 +215,7 @@ export const AttachmentInput = ({
                                     strokeWidth="2"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
+                                    aria-hidden="true"
                                 >
                                     <line x1="18" y1="6" x2="6" y2="18" />
                                     <line x1="6" y1="6" x2="18" y2="18" />

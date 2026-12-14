@@ -65,6 +65,16 @@ func (s *TokenService) LoadAccess() (string, error) {
 	return access, nil
 }
 
+// AccessOptional возвращает access-токен или пустую строку, если его нет.
+// Используется для публичных методов (Get*).
+func (s *TokenService) AccessOptional() string {
+	access, err := s.storage.LoadAccess()
+	if err != nil || access == "" {
+		return ""
+	}
+	return access
+}
+
 func (s *TokenService) LoadRefresh() (string, error) {
 	refresh, err := s.storage.LoadRefresh()
 	if err != nil {

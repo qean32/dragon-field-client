@@ -1,6 +1,7 @@
+import * as React from 'react';
 import { cn } from '@/lib/func';
 
-interface Props extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+interface Props extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> {
     mode?: 'login' | 'register';
     loading?: boolean;
     fullWidth?: boolean;
@@ -15,10 +16,10 @@ const GoogleIcon = () => (
     </svg>
 );
 
-const labels = {
+const LABELS = {
     login: { idle: 'Войти через Google', loading: 'Вход...' },
     register: { idle: 'Зарегистрироваться через Google', loading: 'Регистрация...' },
-};
+} as const;
 
 export const GoogleButton = ({
     mode = 'login',
@@ -28,28 +29,32 @@ export const GoogleButton = ({
     className,
     ...rest
 }: Props) => {
-    const label = labels[mode];
+    const label = LABELS[mode];
 
     return (
         <button
+            {...rest}
             type="button"
             disabled={disabled || loading}
-            aria-label={label.idle}
             aria-busy={loading}
+            aria-live="polite"
             className={cn(
                 'relative inline-flex min-w-0 items-center justify-center gap-2 sm:gap-3',
                 'rounded-md border border-[#dadce0] px-4 py-2.5 sm:px-6',
                 'text-[13px] font-medium text-[#3c4043] sm:text-sm',
-                'cursor-pointer select-none transition-colors duration-200',
+                'cursor-pointer select-none transition-[color,box-shadow] duration-200',
                 'hover:shadow-sm mt-1',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]',
                 'disabled:opacity-45 disabled:cursor-not-allowed',
                 fullWidth && 'w-full',
                 className,
             )}
-            {...rest}
         >
             {loading ? (
-                <span className="h-3.5 w-3.5 shrink-0 animate-dragon-spin rounded-full border-2 border-[#4285F4] border-t-transparent" />
+                <span
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 animate-dragon-spin rounded-full border-2 border-[#4285F4] border-t-transparent"
+                />
             ) : (
                 <GoogleIcon />
             )}

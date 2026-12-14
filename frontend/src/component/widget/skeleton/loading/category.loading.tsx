@@ -1,20 +1,19 @@
-import { Title } from "@/component/ui/title"
-import { Skeleton } from "../skeleton"
+import React from 'react';
+import { SkeletonLine } from '../skeleton-line';
 
-export const CategoryLoading: React.FC<{}> = ({
-}) => {
+const SKELETON_COUNT = 6;
+
+export const CategoriesLoading: React.FC = () => {
     return (
-        <div className="py-10">
-            <Title as="h1" size="xl" className="text-platinum">
-                Загрузка категории…
-            </Title>
-            <div className="mt-6 flex gap-4">
-                <Skeleton h="3rem" w="3rem" className="rounded-full" />
-                <div className="flex flex-col gap-2">
-                    <Skeleton h="1.5rem" w="60%" />
-                    <Skeleton h="1rem" w="40%" />
-                </div>
-            </div>
+        <div
+            role="status"
+            aria-busy="true"
+            aria-label="Загрузка категорий"
+            className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        >
+            {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+                <SkeletonLine key={i} />
+            ))}
         </div>
-    )
-}
+    );
+};

@@ -1,19 +1,13 @@
-import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import * as React from 'react';
+import { Link } from 'react-router-dom';
 import { Layout } from '@/component/core';
-import {
-    BookIcon,
-    ForgeIcon,
-    LogoIcon,
-    MapIcon,
-    PersonIcon,
-} from '@/assets/icon';
+import { BookIcon, ForgeIcon, LogoIcon, MapIcon, PersonIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 import { Title } from '@/component/ui/title';
 import { Background } from '@/component/widget';
-import { useMutationRequest } from '@/lib/hook'; // подставь правильный путь
+import { useMutationRequest } from '@/lib/hook';
 import { categoryService } from '@/service';
-import { StatKit, SubCategory } from '@/model';
+import type { StatKit, SubCategory } from '@/model';
 
 export interface Category {
     id: number;
@@ -31,42 +25,45 @@ interface HubItem {
     icon: React.ReactNode;
 }
 
-// Иконки по имени категории (регистронезависимо).
-// Всё, что не совпало, получает LogoIcon.
+const DEFAULT_ICON = <LogoIcon className="transition duration-300" />;
+
 const ICON_BY_NAME: Record<string, React.ReactNode> = {
-    'персонаж': <PersonIcon />,
-    'сущность': <BookIcon />,
-    'предмет': <ForgeIcon />,
-    'карта': <MapIcon />,
-    'механика': <LogoIcon className="transition duration-300" />,
+    персонаж: <PersonIcon />,
+    персонажи: <PersonIcon />,
+    сущность: <BookIcon />,
+    сущности: <BookIcon />,
+    предмет: <ForgeIcon />,
+    предметы: <ForgeIcon />,
+    карта: <MapIcon />,
+    карты: <MapIcon />,
+    механика: DEFAULT_ICON,
+    механики: DEFAULT_ICON,
 };
 
-const pickIcon = (name: string) => ICON_BY_NAME[name.trim().toLowerCase()] ?? <LogoIcon className="transition duration-300" />;
+const pickIcon = (name: string) =>
+    ICON_BY_NAME[name.trim().toLowerCase()] ?? DEFAULT_ICON;
 
-// Фиксированные пункты, которых может не быть в categories
 const STATIC_ITEMS: HubItem[] = [
     {
         id: 'static-tag',
-        title: 'Тэг',
-        description: 'Тэг',
+        title: 'Тег',
+        description: 'Тег',
         href: '/create-tag/',
-        icon: <LogoIcon className="transition duration-300" />,
+        icon: DEFAULT_ICON,
     },
 ];
 
 export const Hub = () => {
-    const navigate = useNavigate();
-
-    const [categories] = useMutationRequest<Category>(() =>
+    const { items: categories = [], loading } = useMutationRequest<Category>(() =>
         categoryService.list().then((r) => r.categories ?? []),
     );
 
-    const items = useMemo<HubItem[]>(() => {
-        const fromCategories: HubItem[] = (categories ?? []).map((c) => ({
+    const items = React.useMemo<HubItem[]>(() => {
+        const fromCategories: HubItem[] = categories.map((c) => ({
             id: c.id,
             title: c.name,
-            description: c.statKit?.name ?? 'Категория', // либо любое описание по умолчанию
-            href: `/redactor-card/${c.id}/`, // или `/redactor-card/${slug}/`, если есть slug
+            description: c.statKit?.name ?? 'Категория',
+            href: `/redactor-card/${c.name}/`,
             icon: pickIcon(c.name),
         }));
 
@@ -85,40 +82,48 @@ export const Hub = () => {
             <div className="flex min-h-[calc(100dvh-12rem)] flex-col items-center justify-center py-10">
                 <header className="mb-12 flex flex-col items-center gap-3 text-center">
                     <Title
-                        children="Что создаём?"
                         size="xl"
-                        className="font-extrabold tracking-tight text-white sm:text-4xl min-[900px]:text-5xl 2xl:text-6xl"
-                    />
+                        className="font-extrabold tracking-tight text-platinum sm:text-4xl min-[900px]:text-5xl 2xl:text-6xl"
+                    >
+                        Что создаём?
+                    </Title>
                     <p className="max-w-md text-sm text-smoke-muted sm:text-base">
                         Выберите тип контента, и мы поможем заполнить всё необходимое.
                     </p>
                 </header>
 
                 <div className="flex flex-wrap justify-center gap-5">
-                    {items.map((item) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => navigate(item.href)}
-                            className={cn(
-                                'group flex aspect-square w-50 flex-col items-center justify-center gap-3 rounded-2xl p-6',
-                                'bg-dark-card/60 border-3 border-white/20 backdrop-blur-sm icon-btn-container cursor-pointer',
-                                'transition-all duration-300 hover:-translate-y-1 hover:border-dragon-magic/60 hover:bg-dark-card',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon-magic',
-                            )}
-                        >
-                            {item.icon}
-                            <Title
-                                as="h2"
-                                size="sm"
-                                children={item.title}
-                                className="text-white transition-colors group-hover:text-dragon-magic"
+                    {loading
+                        ? Array.from({ length: 4 }).map((_, i) => (
+                            <div
+                                key={i}
+                                className="aspect-square w-48 animate-pulse rounded-2xl bg-dark-card/60"
                             />
-                            <p className="text-xs group-hover:text-dragon-magic">
-                                {item.description}
-                            </p>
-                        </button>
-                    ))}
+                        ))
+                        : items.map((item) => (
+                            <Link
+                                key={item.id}
+                                to={item.href}
+                                className={cn(
+                                    'group flex aspect-square w-48 flex-col items-center justify-center gap-3 rounded-2xl p-6',
+                                    'border-2 border-white/20 bg-dark-card/60 backdrop-blur-sm',
+                                    'transition-all duration-300 hover:-translate-y-1 hover:border-dragon-magic/60 hover:bg-dark-card',
+                                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon-magic',
+                                )}
+                            >
+                                {item.icon}
+                                <Title
+                                    as="h2"
+                                    size="sm"
+                                    className="text-platinum transition-colors group-hover:text-dragon-magic"
+                                >
+                                    {item.title}
+                                </Title>
+                                <p className="text-xs group-hover:text-dragon-magic">
+                                    {item.description}
+                                </p>
+                            </Link>
+                        ))}
                 </div>
             </div>
         </Layout>

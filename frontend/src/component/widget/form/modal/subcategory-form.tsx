@@ -1,54 +1,77 @@
-import { Button, TextInput } from "@/component/ui";
-import { useMyForm } from "@/lib/hook";
-import { categorySchema } from "@/model";
-import { FormProvider } from "react-hook-form";
-import { categoryService } from "@/service";
-import { handleRequest, toast_ } from "@/lib/func";
-import type { SubCategory } from "@/model";
+import { FormProvider } from 'react-hook-form';
+import { Button, TextInput } from '@/component/ui';
+import { useMyForm } from '@/lib/hook';
+import { categorySchema } from '@/model';
+import { categoryService } from '@/service';
+import { handleRequest, toast_, cn } from '@/lib/func';
+import type { SubCategory } from '@/model';
+
+const subCategorySchema = categorySchema.pick({ name: true });
 
 interface Props {
     categoryId: number;
     onClose: () => void;
     onSuccess?: (created: SubCategory) => void;
+    className?: string;
 }
 
-export const SubCategoryForm = ({ categoryId, onClose, onSuccess }: Props) => {
-    const { form, submitHandler } =
-        useMyForm<{ name: string }>(
-            categorySchema.pick({ name: true }),
-            async (data: { name: string }) => {
-                handleRequest<{ name: string }, SubCategory>({
-                    callback: (created) => {
-                        toast_("Подкатегория создана");
-                        onSuccess?.(created);
-                    },
-                    data,
-                    fetch: (d) => categoryService.createSub(categoryId, d.name),
-                });
+export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: Props) => {
+    const { form, submitHandler } = useMyForm(
+        subCategorySchema,
+        async (data) => {
+            await handleRequest({
+                data,
+                fetch: (d) => categoryService.createSub(categoryId, d.name),
+                callback: (created) => {
+                    toast_('Подкатегория создана');
+                    onSuccess?.(created);
+                    onClose();
+                },
+            });
+        },
+        {
+            defaultValues: { name: '' },
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Ошибка при создании подкатегории');
             },
-            (errors) => {
-                const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-                toast_(first ?? "Ошибка при создании подкатегории");
-            },
-            { name: "" }
-        );
+        },
+    );
+
+    const { isSubmitting } = form.formState;
 
     return (
         <FormProvider {...form}>
-            <form onSubmit={submitHandler} noValidate className="flex flex-1 flex-col gap-2">
+            <form
+                onSubmit={submitHandler}
+                noValidate
+                className={cn('flex flex-1 flex-col gap-2', className)}
+            >
                 <TextInput
                     name="name"
                     type="text"
-                    title="Название подкатегории"
+                    label="Название подкатегории"
                     placeholder="Например: Маги"
                     maxLength={60}
                 />
 
                 <div className="mt-auto flex flex-col gap-2">
-                    <Button variant="ghost" type="button" onClick={onClose}>
+                    <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={onClose}
+                        disabled={isSubmitting}
+                    >
                         Отмена
                     </Button>
-                    <Button type="submit" variant="secondary" size="md" fullWidth>
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        size="md"
+                        fullWidth
+                        loading={isSubmitting}
+                    >
                         Создать подкатегорию
                     </Button>
                 </div>

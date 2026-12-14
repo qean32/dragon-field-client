@@ -1,8 +1,6 @@
 package service
 
 import (
-	"context"
-
 	"google.golang.org/grpc"
 
 	comment "dfclient/gen/api/comment"
@@ -11,20 +9,15 @@ import (
 )
 
 type CommentService struct {
+	baseService
 	client *client.CommentClient
-	tokens *TokenService
 }
 
 func NewCommentService(conn *grpc.ClientConn, tokens *TokenService) *CommentService {
-	return &CommentService{client: client.NewCommentClient(conn), tokens: tokens}
-}
-
-func (s *CommentService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
+	return &CommentService{
+		baseService: baseService{tokens: tokens},
+		client:      client.NewCommentClient(conn),
 	}
-	return token, nil
 }
 
 func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, error) {
@@ -33,7 +26,7 @@ func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, er
 		return model.Comment{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	files, err := filesFromCommentUploads(in.Files)
@@ -58,7 +51,7 @@ func (s *CommentService) DeleteComment(id int32) error {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 	return toErrDTO(s.client.DeleteComment(ctx, token, id))
 }

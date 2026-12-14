@@ -6,76 +6,172 @@ import type { FileValue } from '@/model';
 interface Options {
     name: string;
     max?: number;
+    accept?: string;
 }
 
-export const useGallery = ({ name, max = 10 }: Options) => {
-    const { watch, setValue } = useFormContext();
+interface PreviewEntry {
+    id: string;
+    url: string;
+    isObjectUrl: boolean;
+}
+
+let uid = 0;
+const nextId = () => `f_${++uid}`;
+
+const isImage = (f: File) => f.type.startsWith('image/');
+
+export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
+    const { watch, setValue } = useFormContext<Record<string, FileValue[] | null | undefined>>();
     const inputRef = React.useRef<HTMLInputElement>(null);
 
-    const raw = watch(name) as FileValue[] | null | undefined;
+    const raw = watch(name);
     const files = React.useMemo(() => raw ?? [], [raw]);
 
     const [dragOver, setDragOver] = React.useState(false);
-    const [removing, setRemoving] = React.useState<Set<number>>(new Set());
+    const dragCounter = React.useRef(0);
+    const [removing, setRemoving] = React.useState<Set<string>>(new Set());
     const [error, setError] = React.useState<string | null>(null);
 
-    const previews = React.useMemo(
-        () => files.map((v) => fileValueToPreview(v) ?? ''),
-        [files],
-    );
+    const entriesRef = React.useRef<PreviewEntry[]>([]);
+    const ownedUrls = React.useRef<Set<string>>(new Set());
+
+    const entries = React.useMemo<PreviewEntry[]>(() => {
+        const prev = entriesRef.current;
+        const next: PreviewEntry[] = files.map((v, i) => {
+            const existing = prev[i];
+            if (existing && v instanceof File && existing.id && (existing as any)._file === v) {
+                return existing;
+            }
+            const url = fileValueToPreview(v) ?? '';
+            const isObjectUrl = typeof url === 'string' && url.startsWith('blob:');
+            if (isObjectUrl) ownedUrls.current.add(url);
+            const entry: PreviewEntry = { id: nextId(), url, isObjectUrl };
+            if (v instanceof File) (entry as any)._file = v;
+            return entry;
+        });
+        entriesRef.current = next;
+        return next;
+    }, [files]);
+
+    const previews = React.useMemo(() => entries.map((e) => e.url), [entries]);
+
+    React.useEffect(() => {
+        const alive = new Set(entries.map((e) => e.url));
+        for (const url of ownedUrls.current) {
+            if (!alive.has(url)) {
+                URL.revokeObjectURL(url);
+                ownedUrls.current.delete(url);
+            }
+        }
+    }, [entries]);
 
     React.useEffect(() => {
         return () => {
-            files.forEach((v, i) => {
-                if (v instanceof File && previews[i]) URL.revokeObjectURL(previews[i]);
-            });
+            for (const url of ownedUrls.current) URL.revokeObjectURL(url);
+            ownedUrls.current.clear();
+            entriesRef.current = [];
         };
-    }, [files, previews]);
+    }, []);
 
-    const applyFiles = (incoming: File[]) => {
-        if (!incoming.length) return;
-        const next = [...files, ...incoming].slice(0, max);
-        setValue(name, next, { shouldValidate: true, shouldDirty: true });
-        setError(null);
-    };
+    const applyFiles = React.useCallback(
+        (incoming: File[]) => {
+            const images = incoming.filter(isImage);
+            if (!images.length) return;
 
-    const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const list = e.target.files;
-        if (!list) return;
-        applyFiles(Array.from(list));
-        e.target.value = '';
-    };
+            const room = max - files.length;
+            if (room <= 0) {
+                setError(`Максимум ${max} файлов`);
+                return;
+            }
+            const accepted = images.slice(0, room);
+            if (accepted.length < images.length) {
+                setError(`Добавлено ${accepted.length} из ${images.length}: максимум ${max}`);
+            } else {
+                setError(null);
+            }
+            setValue(name, [...files, ...accepted], {
+                shouldValidate: true,
+                shouldDirty: true,
+            });
+        },
+        [files, max, name, setValue],
+    );
 
-    const handleDrop = (e: React.DragEvent<HTMLElement>) => {
+    const handleFiles = React.useCallback(
+        (e: React.ChangeEvent<HTMLInputElement>) => {
+            const list = e.target.files;
+            if (!list) return;
+            try {
+                applyFiles(Array.from(list));
+            } finally {
+                e.target.value = '';
+            }
+        },
+        [applyFiles],
+    );
+
+    const handleDragEnter = React.useCallback((e: React.DragEvent) => {
         e.preventDefault();
-        setDragOver(false);
-        const dropped = Array.from(e.dataTransfer.files).filter((f) =>
-            f.type.startsWith('image/'),
-        );
-        applyFiles(dropped);
-    };
+        dragCounter.current++;
+        setDragOver(true);
+    }, []);
 
-    const remove = (index: number) => {
-        setRemoving((prev) => new Set(prev).add(index));
-        const next = files.filter((_, i) => i !== index);
-        setValue(name, next, { shouldValidate: true, shouldDirty: true });
-        setRemoving((prev) => {
-            const copy = new Set(prev);
-            copy.delete(index);
-            return copy;
-        });
-    };
+    const handleDragLeave = React.useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+        dragCounter.current = Math.max(0, dragCounter.current - 1);
+        if (dragCounter.current === 0) setDragOver(false);
+    }, []);
+
+    const handleDragOver = React.useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+    }, []);
+
+    const handleDrop = React.useCallback(
+        (e: React.DragEvent<HTMLElement>) => {
+            e.preventDefault();
+            dragCounter.current = 0;
+            setDragOver(false);
+            applyFiles(Array.from(e.dataTransfer.files));
+        },
+        [applyFiles],
+    );
+
+    const remove = React.useCallback(
+        (id: string) => {
+            const index = entries.findIndex((e) => e.id === id);
+            if (index < 0) return;
+
+            setRemoving((prev) => new Set(prev).add(id));
+            const next = files.filter((_, i) => i !== index);
+            setValue(name, next, { shouldValidate: true, shouldDirty: true });
+
+            requestAnimationFrame(() => {
+                setRemoving((prev) => {
+                    if (!prev.has(id)) return prev;
+                    const copy = new Set(prev);
+                    copy.delete(id);
+                    return copy;
+                });
+            });
+        },
+        [entries, files, name, setValue],
+    );
 
     return {
         files,
+        entries,
         previews,
         error,
         inputRef,
         dragOver,
         removing,
-        setDragOver,
+        accept,
         handleFiles,
+        handleDragEnter,
+        handleDragLeave,
+        handleDragOver,
         handleDrop,
         remove,
+        clearError: () => setError(null),
     };
 };

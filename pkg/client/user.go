@@ -13,10 +13,16 @@ type UserClient struct {
 }
 
 func NewUserClient(conn *grpc.ClientConn) *UserClient {
+	if conn == nil {
+		panic("NewUserClient: conn is nil")
+	}
 	return &UserClient{cc: user.NewUserServiceClient(conn)}
 }
 
 func (c *UserClient) UpdateUser(ctx context.Context, token string, req *user.UpdateUserRequest) (*user.PublicUser, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("UpdateUserRequest")
 	}

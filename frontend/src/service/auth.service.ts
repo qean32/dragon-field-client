@@ -1,7 +1,7 @@
 import {
     UpdateUser,
     GetUser,
-} from "../../bindings/dfclient/pkg/service/userservice";
+} from '../../bindings/dfclient/pkg/service/userservice';
 import {
     Registration,
     Auth,
@@ -9,14 +9,14 @@ import {
     Logout,
     ResetPassword,
     ChangePassword,
-} from "../../bindings/dfclient/pkg/service/authservice";
-import type { User } from "../../bindings/dfclient/pkg/model/models";
+} from '../../bindings/dfclient/pkg/service/authservice';
+import type { User } from '../../bindings/dfclient/pkg/model/models';
 import type {
     registrationFormSchema,
     authFormSchema,
     changePasswordFormSchema,
     resetPasswordFormSchema,
-} from "@/model/schema";
+} from '@/model/schema';
 
 export interface AuthResult {
     accessToken: string;
@@ -25,15 +25,15 @@ export interface AuthResult {
 }
 
 export class AuthService {
-    async registration(data: registrationFormSchema): Promise<AuthResult> {
+    registration(data: registrationFormSchema): Promise<AuthResult> {
         return Registration(data.name, data.email, data.password);
     }
 
-    async auth(data: authFormSchema): Promise<AuthResult> {
+    auth(data: authFormSchema): Promise<AuthResult> {
         return Auth(data.email, data.password);
     }
 
-    async refresh(): Promise<AuthResult> {
+    refresh(): Promise<AuthResult> {
         return Refresh();
     }
 
@@ -49,11 +49,15 @@ export class AuthService {
         await ChangePassword(data.password);
     }
 
-    async updateProfile(name?: string, bio?: string): Promise<User> {
+    updateProfile(name?: string, bio?: string): Promise<User> {
         return UpdateUser(name ?? null, bio ?? null);
     }
 
-    async me(id: number): Promise<User> {
+    getUser(id: number): Promise<User> {
+        return GetUser(id);
+    }
+
+    me(id: number): Promise<User> {
         return GetUser(id);
     }
 }

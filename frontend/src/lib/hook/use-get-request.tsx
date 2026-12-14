@@ -1,27 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { handleRequest } from "../func"
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { handleRequest } from '../func';
+
+type ParsedError = { code: string; message: string };
 
 type UseGetRequestOptions<T, R, P = void> = {
-    /** Функция, которая из внешних параметров строит `data` для gRPC-вызова. */
-    buildData: (params: P) => T
-    /** gRPC-метод, принимающий `T` и возвращающий `Promise<R>`. */
-    fetch: (data: T) => Promise<R>
-    /** Параметры, при изменении которых нужно повторить запрос. */
-    params: P
-    /** Запускать ли запрос (например, пока нет id — не запускать). */
-    enabled?: boolean
-    /** Колбэк при успехе. */
-    onSuccess?: (data: R) => void
-    /** Колбэк при ошибке. */
-    onError?: (err: unknown) => void
-}
+    buildData: (params: P) => T;
+    fetch: (data: T) => Promise<R>;
+    params: P;
+    enabled?: boolean;
+    depsKey?: string | number;
+    onSuccess?: (data: R) => void;
+    onError?: (err: ParsedError) => void;
+    onSettled?: () => void;
+    resetOnLoad?: boolean;
+};
 
 type UseGetRequestResult<R> = {
-    loading: boolean
-    error: boolean
-    data: R | null
-    refetch: () => void
-}
+    loading: boolean;
+    error: ParsedError | null;
+    data: R | null;
+    refetch: () => void;
+};
 
 export const useGetRequest = <T, R, P = void>(
     opts: UseGetRequestOptions<T, R, P>,
@@ -31,54 +30,88 @@ export const useGetRequest = <T, R, P = void>(
         fetch,
         params,
         enabled = true,
+        depsKey,
         onSuccess,
         onError,
-    } = opts
+        onSettled,
+        resetOnLoad = false,
+    } = opts;
 
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState(false)
-    const [data, setData] = useState<R | null>(null)
-    const [tick, setTick] = useState(0)
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<ParsedError | null>(null);
+    const [data, setData] = useState<R | null>(null);
+    const [tick, setTick] = useState(0);
 
-    const fetchRef = useRef(fetch)
-    const buildRef = useRef(buildData)
-    const onSuccessRef = useRef(onSuccess)
-    const onErrorRef = useRef(onError)
-    fetchRef.current = fetch
-    buildRef.current = buildData
-    onSuccessRef.current = onSuccess
-    onErrorRef.current = onError
-
-    const refetch = useCallback(() => setTick((t) => t + 1), [])
+    const fetchRef = useRef(fetch);
+    const buildRef = useRef(buildData);
+    const paramsRef = useRef(params);
+    const onSuccessRef = useRef(onSuccess);
+    const onErrorRef = useRef(onError);
+    const onSettledRef = useRef(onSettled);
 
     useEffect(() => {
-        if (!enabled) return
+        fetchRef.current = fetch;
+        buildRef.current = buildData;
+        paramsRef.current = params;
+        onSuccessRef.current = onSuccess;
+        onErrorRef.current = onError;
+        onSettledRef.current = onSettled;
+    });
 
+    const refetch = useCallback(() => setTick((t) => t + 1), []);
+
+    const paramsKey = depsKey ?? safeStringify(params);
+
+    useEffect(() => {
+        if (!enabled) {
+            setLoading(false);
+            return;
+        }
+
+        const controller = new AbortController();
         let cancelled = false;
+
         (async () => {
-            setLoading(true)
-            setError(false)
+            setLoading(true);
+            setError(null);
+            if (resetOnLoad) setData(null);
 
-            await handleRequest<T, R>({
-                data: buildRef.current(params),
+            const result = await handleRequest<T, R>({
+                data: buildRef.current(paramsRef.current),
                 fetch: (d) => fetchRef.current(d),
+                signal: controller.signal,
                 callback: (r) => {
-                    if (cancelled) return
-                    setData(r)
-                    onSuccessRef.current?.(r)
+                    if (cancelled) return;
+                    setData(r);
+                    onSuccessRef.current?.(r);
                 },
-                errcallback: () => {
-                    if (cancelled) return
-                    setError(true)
-                    onErrorRef.current?.(undefined)
+                errcallback: (err) => {
+                    if (cancelled) return;
+                    setError(err);
+                    onErrorRef.current?.(err);
                 },
-            })
+            });
 
-            if (!cancelled) setLoading(false)
-        })()
+            if (cancelled) return;
+            setLoading(false);
+            onSettledRef.current?.();
+            void result;
+        })();
 
-        return () => { cancelled = true }
-    }, [enabled, tick])
+        return () => {
+            cancelled = true;
+            controller.abort();
+            setLoading(false);
+        };
+    }, [enabled, paramsKey, tick, resetOnLoad]);
 
-    return { loading, error, data, refetch }
+    return { loading, error, data, refetch };
+};
+
+function safeStringify(value: unknown): string {
+    try {
+        return JSON.stringify(value) ?? String(value);
+    } catch {
+        return String(value);
+    }
 }

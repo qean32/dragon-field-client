@@ -25,15 +25,14 @@ export interface UpdateStatKitInput {
     statIds?: number[];
 }
 
+const DEFAULT_TAKE = 20;
+
 export class StatKitService {
-    async create(data: CreateStatKitInput): Promise<StatKit> {
-        return CreateStatKit(
-            data.name,
-            data.statIds ?? [],
-        );
+    create(data: CreateStatKitInput): Promise<StatKit> {
+        return CreateStatKit(data.name, data.statIds ?? []);
     }
 
-    async update(req: UpdateStatKitInput): Promise<StatKit> {
+    update(req: UpdateStatKitInput): Promise<StatKit> {
         return UpdateStatKit(
             req.id,
             req.name ?? null,
@@ -42,20 +41,20 @@ export class StatKitService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!id) {
-            throw new Error('delete: id is required');
+        if (!Number.isFinite(id) || id <= 0) {
+            throw new Error(`delete: invalid id (${id})`);
         }
         await DeleteStatKit(id);
     }
 
-    async get(id: number): Promise<StatKit> {
+    get(id: number): Promise<StatKit> {
         return GetStatKit(id);
     }
 
-    async list(filters: StatKitFilters = {}): Promise<StatKitListResult> {
+    list(filters: StatKitFilters = {}): Promise<StatKitListResult> {
         return GetStatKits(
             filters.skip ?? 0,
-            filters.take ?? 20,
+            filters.take ?? DEFAULT_TAKE,
             filters.search ?? null,
         );
     }

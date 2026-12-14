@@ -1,10 +1,18 @@
-import { cn } from '@/lib/func';
 import React from 'react';
+import { cn } from '@/lib/func';
 
 interface Props {
     className?: string;
 }
 
 export const EndNotification: React.FC<Props> = ({ className }) => {
-    return <p className={cn("pt-4 text-center", className)}>Конец</p>
+    return (
+        <p
+            role="status"
+            aria-live="polite"
+            className={cn('pt-4 text-center text-text-muted', className)}
+        >
+            Конец
+        </p>
+    );
 };

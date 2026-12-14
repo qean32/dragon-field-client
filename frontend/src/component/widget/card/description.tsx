@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import * as React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/func';
@@ -18,29 +18,53 @@ export const Description = ({
     className,
     collapsedHeight = 140,
 }: Props) => {
-    const [expanded, setExpanded] = useState(false);
-    const [needsToggle, setNeedsToggle] = useState(false);
-    const contentRef = useRef<HTMLDivElement>(null);
+    const [expanded, setExpanded] = React.useState(false);
+    const [needsToggle, setNeedsToggle] = React.useState(false);
+    const [fullHeight, setFullHeight] = React.useState(0);
+    const contentRef = React.useRef<HTMLDivElement>(null);
+    const titleId = React.useId();
+    const contentId = React.useId();
 
-    useEffect(() => {
+    React.useEffect(() => {
         const el = contentRef.current;
         if (!el) return;
-        const fullHeight = el.scrollHeight;
-        setNeedsToggle(fullHeight > collapsedHeight + 40);
+
+        const measure = () => {
+            const h = el.scrollHeight;
+            setFullHeight(h);
+            setNeedsToggle(h > collapsedHeight + 40);
+        };
+
+        measure();
+
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+
+        return () => ro.disconnect();
     }, [description, collapsedHeight]);
+
+    // Сброс при смене контента
+    React.useEffect(() => {
+        setExpanded(false);
+    }, [description]);
 
     if (!description) return null;
 
+    const maxHeight = expanded ? fullHeight || 1000 : collapsedHeight;
+
     return (
-        <section className={cn(className)}>
-            <Title children={title} className="mb-3 font-bold text-white" as='h2' size='sm' />
+        <section aria-labelledby={titleId} className={className}>
+            <Title id={titleId} className="mb-3 font-bold text-white" as="h2" size="sm">
+                {title}
+            </Title>
 
             <div className="relative">
                 <div
+                    id={contentId}
                     ref={contentRef}
                     className={cn(
-                        'prose prose-invert max-w-none text-[15px] leading-relaxed text-smoke-dark bg-dark-primary',
-                        'px-4 p-2 rounded-lg border-dark border-2 outline-dark-primary outline-1',
+                        'prose prose-invert max-w-none rounded-lg bg-dark-primary px-4 py-2 text-[15px] leading-relaxed text-smoke-dark',
+                        'border-2 border-dark outline-1 outline-dark-primary',
                         '[&_a]:text-magic-light [&_a]:underline',
                         '[&_code]:rounded [&_code]:bg-dark-card [&_code]:px-1',
                         '[&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base',
@@ -48,12 +72,9 @@ export const Description = ({
                         '[&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-dark-card [&_pre]:p-3',
                         '[&_strong]:text-white',
                         '[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5',
-                        'overflow-hidden',
-                        'transition-[max-height,opacity] duration-500 ease-in-out',
+                        'overflow-hidden transition-[max-height] duration-500 ease-in-out',
                     )}
-                    style={{
-                        maxHeight: expanded ? '1000px' : `${collapsedHeight}px`,
-                    }}
+                    style={{ maxHeight: `${maxHeight}px` }}
                 >
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {description}
@@ -61,13 +82,22 @@ export const Description = ({
                 </div>
 
                 {needsToggle && !expanded && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-dark to-transparent" />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-dark to-transparent"
+                    />
                 )}
             </div>
 
             {needsToggle && (
-                <HiddenButton className='pt-2' children={expanded ? 'Свернуть' : 'Читать полностью'}
-                    onClick={() => setExpanded((v) => !v)} />
+                <HiddenButton
+                    className="pt-2"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    aria-controls={contentId}
+                >
+                    {expanded ? 'Свернуть' : 'Читать полностью'}
+                </HiddenButton>
             )}
         </section>
     );

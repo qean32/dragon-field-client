@@ -1,15 +1,40 @@
 import React from "react";
 
-export function useDebounce<T>(defaultValue: T, daley: number = 400) {
-    const [debounsedValue, setDebousedValue] = React.useState<T>(defaultValue)
+export function useDebounce<T>(value: T, delay: number = 400): T {
+    const [debouncedValue, setDebouncedValue] = React.useState<T>(value)
 
     React.useEffect(() => {
         const timeOut = setTimeout(() => {
-            setDebousedValue(defaultValue)
-        }, daley)
+            setDebouncedValue(value)
+        }, delay)
 
         return () => clearTimeout(timeOut)
-    }, [defaultValue, daley])
+    }, [value, delay])
 
-    return debounsedValue
+    return debouncedValue
+}
+
+export function useDebouncedCallback<T extends (...args: any[]) => void>(
+    callback: T,
+    delay: number = 400
+): T {
+    const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+    const callbackRef = React.useRef(callback)
+
+    callbackRef.current = callback
+
+    const debounced = React.useCallback((...args: any[]) => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current)
+        timeoutRef.current = setTimeout(() => {
+            callbackRef.current(...args)
+        }, delay)
+    }, [delay])
+
+    React.useEffect(() => {
+        return () => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current)
+        }
+    }, [])
+
+    return debounced as T
 }

@@ -1,17 +1,20 @@
+import type * as React from 'react';
 import { cn } from '@/lib/func';
 
-interface Props extends React.ComponentProps<"button"> {
+interface Props extends Omit<React.ComponentProps<'button'>, 'type'> {
     children: React.ReactNode;
     className?: string;
 }
 
-export const HiddenButton = ({ children, className, ...rest }: Props) => (
+export const TextButton = ({ children, className, ...rest }: Props) => (
     <button
-        type="button"
         {...rest}
+        type="button"
         className={cn(
-            'text-sm text-dragon transition-colors cursor-pointer',
-            'hover:text-dragon-light disabled:opacity-50 disabled:cursor-not-allowed',
+            'cursor-pointer text-sm text-dragon transition-colors',
+            'hover:text-dragon-light',
+            'focus-visible:underline focus-visible:outline-none',
+            'disabled:cursor-not-allowed disabled:opacity-50',
             className,
         )}
     >

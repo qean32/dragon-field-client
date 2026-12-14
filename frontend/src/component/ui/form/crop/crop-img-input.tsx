@@ -12,6 +12,7 @@ interface Props {
     defaultValue?: string;
     originalName?: string;
     aspect?: number;
+    disabled?: boolean;
 }
 
 export const CropImgInput: React.FC<Props> = ({
@@ -21,6 +22,7 @@ export const CropImgInput: React.FC<Props> = ({
     aspect = 2 / 3,
     defaultValue,
     originalName,
+    disabled = false,
 }) => {
     const { setValue, watch } = useFormContext();
     const value = watch(name) as FileValue | null | undefined;
@@ -31,30 +33,40 @@ export const CropImgInput: React.FC<Props> = ({
 
     React.useEffect(() => {
         return () => {
-            if (value instanceof File && previewUrl) URL.revokeObjectURL(previewUrl);
+            if (value instanceof File && previewUrl && previewUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(previewUrl);
+            }
         };
     }, [value, previewUrl]);
 
-    const changeHandler = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
+    const changeHandler = React.useCallback(
+        async (e: React.ChangeEvent<HTMLInputElement>) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
 
-        const dataUrl = await blobFile(f);
-        e.target.value = '';
+            try {
+                const dataUrl = await blobFile(f);
+                open(CropModal, {
+                    src: dataUrl,
+                    aspect,
+                    onCropped: (cropped: FileValue) => {
+                        setValue(name, cropped, { shouldValidate: true, shouldDirty: true });
+                        if (originalName) {
+                            setValue(originalName, f, { shouldDirty: true });
+                        }
+                        close();
+                    },
+                    onCancel: close,
+                });
+            } catch (err) {
+                console.error('Failed to read file:', err);
+            }
+        },
+        [open, close, setValue, name, aspect, originalName],
+    );
 
-        open(CropModal, {
-            blob: dataUrl,
-            aspect,
-            onCropped: (cropped) => {
-                setValue(name, cropped, { shouldValidate: true, shouldDirty: true });
-                if (originalName) setValue(originalName, f, { shouldDirty: true });
-                close();
-            },
-            onCancel: close,
-        });
-    };
-
-    const preview = previewUrl ?? defaultValue;
+    const preview = previewUrl || defaultValue || null;
 
     return (
         <div className={cn('w-fit pt-2', className)}>
@@ -62,8 +74,10 @@ export const CropImgInput: React.FC<Props> = ({
                 htmlFor={id}
                 style={{ aspectRatio: aspect }}
                 className={cn(
-                    'group relative flex w-60 cursor-pointer overflow-hidden rounded-xl bg-dark-card transition-all duration-200',
-                    'hover:ring-dragon-magic/60',
+                    'group relative flex w-60 max-w-full cursor-pointer overflow-hidden rounded-xl bg-dark-card transition-all duration-200',
+                    'hover:ring-2 hover:ring-dragon-magic/60',
+                    'focus-within:ring-2 focus-within:ring-dragon-magic/60',
+                    disabled && 'pointer-events-none opacity-60',
                     labelClass,
                 )}
             >
@@ -72,11 +86,24 @@ export const CropImgInput: React.FC<Props> = ({
                         src={getStaticUrl(preview)}
                         alt=""
                         style={{ aspectRatio: aspect }}
-                        className="object-cover transition-transform duration-300 group-hover:scale-101"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                        onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                        }}
                     />
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-smoke-muted">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
                             <rect x="3" y="3" width="18" height="18" rx="2" />
                             <circle cx="9" cy="9" r="2" />
                             <path d="M21 15l-5-5L5 21" />
@@ -95,11 +122,12 @@ export const CropImgInput: React.FC<Props> = ({
             </label>
 
             <input
-                accept="image/png, image/jpeg, image/jpg, image/webp, image/svg+xml"
+                accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml"
                 type="file"
                 id={id}
-                className="hidden"
+                className="sr-only"
                 onChange={changeHandler}
+                disabled={disabled}
             />
         </div>
     );

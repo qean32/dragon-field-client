@@ -5,19 +5,25 @@ const ITEMS = [
     'Бестиарий с характеристиками',
     'Экспорт в популярные системы',
     'Совместная работа над миром',
-];
+] as const;
 
-interface Props { }
-
-export const ForAuthors: React.FC<Props> = () => {
+export const ForAuthors: React.FC = () => {
     return (
-        <section className="flex w-full justify-center py-16">
-            <div className="grid w-8/12 gap-8 md:grid-cols-2">
+        <section
+            className="flex w-full justify-center py-16"
+            aria-labelledby="for-authors-heading"
+        >
+            <div className="grid w-full max-w-7xl gap-8 px-4 sm:w-10/12 md:grid-cols-2 lg:w-8/12 lg:px-0">
                 <div>
-                    <p className="text-sm font-medium uppercase tracking-wider text-dragon-hover">Авторам</p>
-                    <p className="mt-2 text-5xl tracking-tight text-platinum">
-                        Всё для <span className="font-bold text-dragon">творца</span>
+                    <p className="text-sm font-medium uppercase tracking-wider text-dragon-hover">
+                        Авторам
                     </p>
+                    <h2
+                        id="for-authors-heading"
+                        className="mt-2 text-4xl tracking-tight text-platinum sm:text-5xl"
+                    >
+                        Всё для <span className="font-bold text-dragon">творца</span>
+                    </h2>
                     <p className="mt-3 text-lg text-text-secondary">
                         Инструменты, которые растут вместе с вашей кампанией.
                     </p>
@@ -25,7 +31,10 @@ export const ForAuthors: React.FC<Props> = () => {
                 <ul className="flex flex-col gap-3 self-center">
                     {ITEMS.map((t) => (
                         <li key={t} className="flex items-start gap-3 text-text-secondary">
-                            <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-dragon" />
+                            <span
+                                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-dragon"
+                                aria-hidden="true"
+                            />
                             {t}
                         </li>
                     ))}

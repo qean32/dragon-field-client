@@ -1,79 +1,76 @@
-import { useCallback, useMemo, useState } from "react";
-import { Layout } from "@/component/core";
-import { Title } from "@/component/ui/title";
-import { Button, StatBadge, TagCard } from "@/component/ui";
-import { useMutationRequest, useDebounce } from "@/lib/hook";
-import { tagService } from "@/service";
+import * as React from 'react';
+import { Layout } from '@/component/core';
+import { Title } from '@/component/ui/title';
+import { Button, StatBadge, TagCard, ControlledSearch } from '@/component/ui';
+import { useMutationRequest, useDebounce } from '@/lib/hook';
+import { tagService } from '@/service';
 import {
     ConfirmModal,
     CreateTagModal,
     NoFoundNotification,
     TagLoading,
-} from "@/component/widget";
-import { ControlledSearch } from "@/component/ui";
-import { handleRequest, toast_ } from "@/lib/func";
-import type { Tag } from "@/model";
-import { useModal } from "@/store";
+} from '@/component/widget';
+import { handleRequest, toast_ } from '@/lib/func';
+import type { Tag } from '@/model';
+import { useModal } from '@/store';
 
 export const Tags = () => {
     const { open, close } = useModal();
 
-    const [tags, loading, , { deleteItem, pushItem }] =
-        useMutationRequest<Tag>(() =>
-            tagService.list().then((r) => r.tags ?? [])
-        );
+    const [tags, loading, , { deleteItem, pushItem }] = useMutationRequest<Tag>(
+        () => tagService.list().then((r) => r.tags ?? []),
+    );
 
-    const [rawSearch, setRawSearch] = useState("");
-    const search = useDebounce(rawSearch);
+    const [rawSearch, setRawSearch] = React.useState('');
+    const search = useDebounce(rawSearch, 300);
 
-    const filtered = useMemo(() => {
+    const filtered = React.useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return tags;
         return tags.filter((tag) => tag.name.toLowerCase().includes(q));
     }, [tags, search]);
 
-    const isEmpty = useMemo(
-        () => !loading && filtered.length === 0,
-        [filtered, loading]
-    );
+    const isEmpty = !loading && filtered.length === 0;
 
-    const handleSearch = useCallback((value: string) => {
-        setRawSearch(value);
-    }, []);
-
-    const handleCreate = () => {
+    const handleCreate = React.useCallback(() => {
         open(CreateTagModal, {
             onSuccess: (created) => {
                 pushItem(created);
-                toast_("Тэг создан");
-                close()
+                toast_('Тег создан');
+                close();
             },
-            onClose: () => { }
+            onClose: () => { },
         });
-    };
+    }, [open, close, pushItem]);
 
-    const handleDelete = (tag: Tag) => {
-        open(ConfirmModal, {
-            title: `Удалить тэг "${tag.name}"?`,
-            onConfirm: async () => {
-                await handleRequest({
-                    data: { id: tag.id },
-                    fetch: (d) => tagService.delete(d.id),
-                    callback: () => {
-                        deleteItem(tag);
-                        toast_("Тэг удалён");
-                    },
-                });
-                close()
-            },
-        });
-    };
+    const handleDelete = React.useCallback(
+        (tag: Tag) => {
+            open(ConfirmModal, {
+                title: `Удалить тег "${tag.name}"?`,
+                onConfirm: async () => {
+                    try {
+                        await handleRequest({
+                            data: { id: tag.id },
+                            fetch: (d) => tagService.delete(d.id),
+                            callback: () => {
+                                deleteItem(tag);
+                                toast_('Тег удалён');
+                            },
+                        });
+                    } finally {
+                        close();
+                    }
+                },
+            });
+        },
+        [open, close, deleteItem],
+    );
 
     return (
         <Layout
             breadcrumbs={[
-                { label: "Главная", href: "/" },
-                { label: "Тэги", href: "/tags" },
+                { label: 'Главная', href: '/' },
+                { label: 'Теги', href: '/tags' },
             ]}
         >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -83,24 +80,24 @@ export const Tags = () => {
                         size="xl"
                         className="font-bold tracking-tight text-platinum"
                     >
-                        Тэги
+                        Теги
                     </Title>
                     <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                        Управление тэгами: создание и удаление. Обновление не
+                        Управление тегами: создание и удаление. Обновление не
                         поддерживается.
                     </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Button onClick={handleCreate}>Добавить тэг</Button>
-                    <StatBadge label="Тэгов" value={filtered.length} />
+                    <Button onClick={handleCreate}>Добавить тег</Button>
+                    <StatBadge label="Тегов" value={filtered.length} />
                 </div>
             </div>
 
             <div className="mt-4">
                 <ControlledSearch
                     value={rawSearch}
-                    setValue={handleSearch}
+                    setValue={setRawSearch}
                     placeholder="Поиск по названию"
                 />
             </div>

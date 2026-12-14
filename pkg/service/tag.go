@@ -1,8 +1,6 @@
 package service
 
 import (
-	"context"
-
 	"google.golang.org/grpc"
 
 	tag "dfclient/gen/api/tag"
@@ -11,20 +9,15 @@ import (
 )
 
 type TagService struct {
+	baseService
 	client *client.TagClient
-	tokens *TokenService
 }
 
 func NewTagService(conn *grpc.ClientConn, tokens *TokenService) *TagService {
-	return &TagService{client: client.NewTagClient(conn), tokens: tokens}
-}
-
-func (s *TagService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
+	return &TagService{
+		baseService: baseService{tokens: tokens},
+		client:      client.NewTagClient(conn),
 	}
-	return token, nil
 }
 
 func (s *TagService) CreateTag(name string) (model.Tag, error) {
@@ -33,7 +26,7 @@ func (s *TagService) CreateTag(name string) (model.Tag, error) {
 		return model.Tag{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.CreateTag(ctx, token, name)
@@ -48,12 +41,8 @@ type TagListResult struct {
 }
 
 func (s *TagService) GetTags(search *string) (TagListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return TagListResult{Tags: make([]model.Tag, 0)}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	req := &tag.GetTagsRequest{}
@@ -82,7 +71,7 @@ func (s *TagService) DeleteTag(id int32) error {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 	return toErrDTO(s.client.DeleteTag(ctx, token, id))
 }

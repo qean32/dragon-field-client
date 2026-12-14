@@ -1,44 +1,50 @@
-import { Button, FormSectionTitle, TextInput } from '@/component/ui';
-import { cn } from '@/lib/func';
-import { useMyForm } from '@/lib/hook';
-import { changePasswordSchema, type changePasswordFormSchema } from '@/model';
-import { useState } from 'react';
+import * as React from 'react';
 import { FormProvider } from 'react-hook-form';
+import { Button, FormSectionTitle, TextInput } from '@/component/ui';
+import { cn, handleRequest, toast_ } from '@/lib/func';
+import { useMyForm } from '@/lib/hook';
+import { changePasswordSchema } from '@/model';
 import { authService } from '@/service';
-import { handleRequest, toast_ } from '@/lib/func';
 
 interface Props {
     className?: string;
 }
 
 export const ChangePasswordForm = ({ className }: Props) => {
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = React.useState(false);
 
-    const { form, submitHandler } = useMyForm<changePasswordFormSchema>(
+    const { form, submitHandler } = useMyForm(
         changePasswordSchema,
-        async (data: changePasswordFormSchema) => {
-            handleRequest<changePasswordFormSchema, void>({
+        async (data) => {
+            await handleRequest({
+                data,
+                fetch: (d) => authService.changePassword(d),
                 callback: () => {
-                    toast_("Пароль обновлён");
+                    toast_('Пароль обновлён');
                     setSaved(true);
                 },
-                data,
-                fetch: () => authService.changePassword(data),
             });
         },
-        (errors) => {
-            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-            toast_(first ?? "Ошибка смены пароля");
+        {
+            defaultValues: { password: '', confirmPassword: '' },
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Ошибка смены пароля');
+            },
         },
     );
+
+    const { isSubmitting } = form.formState;
 
     if (saved) {
         return (
             <div className={cn('flex flex-col gap-6', className)}>
-                <div className="rounded-xl border border-dragon-magic/40 bg-dragon-magic/10 p-5">
-                    <p className="text-sm font-semibold text-text-primary">
-                        Пароль обновлён
-                    </p>
+                <div
+                    role="status"
+                    className="rounded-xl border border-dragon-magic/40 bg-dragon-magic/10 p-5"
+                >
+                    <p className="text-sm font-semibold text-text-primary">Пароль обновлён</p>
                     <p className="mt-1 text-sm leading-relaxed text-text-secondary">
                         Используйте новый пароль при следующем входе.
                     </p>
@@ -69,7 +75,8 @@ export const ChangePasswordForm = ({ className }: Props) => {
                     <TextInput
                         name="password"
                         type="password"
-                        placeholder="••••••••"
+                        label="Новый пароль"
+                        placeholder="Минимум 8 символов"
                         autoComplete="new-password"
                     />
                 </section>
@@ -79,16 +86,16 @@ export const ChangePasswordForm = ({ className }: Props) => {
                     <TextInput
                         name="confirmPassword"
                         type="password"
-                        placeholder="••••••••"
+                        label="Повторите пароль"
+                        placeholder="Повторите ввод"
                         autoComplete="new-password"
                     />
                 </section>
 
-                <Button type="submit" variant="secondary">
+                <Button type="submit" variant="secondary" loading={isSubmitting}>
                     Сохранить пароль
                 </Button>
             </form>
         </FormProvider>
     );
 };
-

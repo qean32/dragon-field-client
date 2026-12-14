@@ -1,37 +1,48 @@
-import { useCallback, useMemo, useState } from "react";
-import { Layout, DynamicPagination } from "@/component/core";
-import { Title } from "@/component/ui/title";
-import type { User } from "@/model";
-import { userService } from "@/service";
-import {
-    ErrorNotification,
-    UsersLoading,
-} from "@/component/widget";
-import { ControlledSearch, UserCard } from "@/component/ui";
-import { useDebounce } from "@/lib/hook";
+import { useCallback, useMemo, useState } from 'react';
+import { Layout, DynamicPagination } from '@/component/core';
+import { Title } from '@/component/ui/title';
+import type { User } from '@/model';
+import { userService } from '@/service';
+import { ErrorNotification, UsersLoading } from '@/component/widget';
+import { ControlledSearch, UserCard } from '@/component/ui';
+import { useDebounce } from '@/lib/hook';
+
+const take = 10;
 
 export const Community = () => {
-    const [rawSearch, setRawSearch] = useState("");
+    const [rawSearch, setRawSearch] = useState('');
     const search = useDebounce(rawSearch);
 
     const param = useMemo(
         () => ({
             search: search.trim(),
             skip: 0,
-            take: 10,
+            take,
         }),
-        [search]
+        [search],
     );
 
     const handleSearch = useCallback((value: string) => {
         setRawSearch(value);
     }, []);
 
+    const renderCard = useCallback((user: User) => <UserCard user={user} />, []);
+
+    const renderError = useCallback(
+        () => (
+            <ErrorNotification
+                title="Пользователи"
+                message="Не удалось загрузить пользователей"
+            />
+        ),
+        [],
+    );
+
     return (
         <Layout
             breadcrumbs={[
-                { label: "Главная", href: "/" },
-                { label: "Пользователи" },
+                { label: 'Главная', href: '/' },
+                { label: 'Пользователи' },
             ]}
         >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -59,17 +70,13 @@ export const Community = () => {
             </div>
 
             <DynamicPagination
-                ErrorNotification={() => <ErrorNotification
-                    title="Пользователи"
-                    message="Не удалось загрузить пользователей"
-                />
-                }
+                ErrorNotification={renderError}
                 Loading={UsersLoading}
-                className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 transition duration-1000"
+                className="mt-6 grid grid-cols-1 gap-4 transition duration-1000 sm:grid-cols-2 xl:grid-cols-3"
                 fn={userService.list}
                 arrayKey="users"
                 param={param}
-                renderItem={(user: User) => <UserCard user={user} />}
+                renderItem={renderCard}
             />
         </Layout>
     );

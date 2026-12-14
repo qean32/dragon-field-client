@@ -1,4 +1,4 @@
-@keyframes enter {
+@keyframes toast-enter {
     0% {
         transform: scale(0.9);
         opacity: 0;
@@ -10,7 +10,7 @@
     }
 }
 
-@keyframes leave {
+@keyframes toast-leave {
     0% {
         transform: scale(1);
         opacity: 1;
@@ -22,10 +22,18 @@
     }
 }
 
-.animate-enter {
-    animation: enter 0.2s ease-out;
+.animate-toast-enter {
+    animation: toast-enter 0.2s ease-out both;
 }
 
-.animate-leave {
-    animation: leave 0.15s ease-in forwards;
+.animate-toast-leave {
+    animation: toast-leave 0.15s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .animate-toast-enter,
+    .animate-toast-leave {
+        animation: none;
+    }
 }

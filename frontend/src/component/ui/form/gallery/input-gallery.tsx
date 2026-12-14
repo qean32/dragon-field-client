@@ -3,7 +3,7 @@ import { cn } from '@/lib/func';
 import { useGallery } from '@/lib/hook';
 import { GalleryDropzone } from './gallery-dropzone';
 import { GalleryPreview } from './gallery-preview';
-import { Title } from '../../title';
+import { Title } from '@/component/ui/title';
 
 interface Props {
     name: string;
@@ -11,6 +11,8 @@ interface Props {
     className?: string;
     max?: number;
     accept?: string;
+    disabled?: boolean;
+    onChange?: (files: File[]) => void;
 }
 
 export const GalleryInput: React.FC<Props> = ({
@@ -19,6 +21,8 @@ export const GalleryInput: React.FC<Props> = ({
     className,
     max = 10,
     accept = 'image/*',
+    disabled = false,
+    onChange,
 }) => {
     const {
         files,
@@ -27,15 +31,26 @@ export const GalleryInput: React.FC<Props> = ({
         inputRef,
         dragOver,
         removing,
-        setDragOver,
+        reading,
         handleFiles,
         handleDrop,
+        handleDragEnter,
+        handleDragLeave,
+        handleDragOver,
         remove,
-    } = useGallery({ name, max });
+        clearError,
+    } = useGallery({ name, max, accept, onChange, disabled });
+
+    const errorId = React.useId();
+    const titleId = React.useId();
 
     return (
         <div className={cn('flex flex-col gap-3', className)}>
-            {title && <Title children={title} size="xs" />}
+            {title && (
+                <Title size="xs" id={titleId}>
+                    {title}
+                </Title>
+            )}
 
             <GalleryDropzone
                 inputRef={inputRef}
@@ -43,21 +58,33 @@ export const GalleryInput: React.FC<Props> = ({
                 count={files.length}
                 max={max}
                 dragOver={dragOver}
-                reading={false}
+                reading={reading}
                 hasError={!!error}
-                onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
+                disabled={disabled}
+                describedBy={error ? errorId : undefined}
+                labelledBy={title ? titleId : undefined}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 onPick={() => inputRef.current?.click()}
                 onChange={handleFiles}
             />
 
-            <GalleryPreview previews={previews} removing={removing} onRemove={remove} />
+            <GalleryPreview
+                previews={previews}
+                removing={removing}
+                onRemove={remove}
+                disabled={disabled}
+            />
 
-            <p className="min-h-5 text-xs text-dragon transition-colors">{error ?? ' '}</p>
+            <p
+                id={errorId}
+                role={error ? 'alert' : undefined}
+                className="min-h-5 text-xs text-dragon transition-colors"
+            >
+                {error ?? '\u00A0'}
+            </p>
         </div>
     );
 };

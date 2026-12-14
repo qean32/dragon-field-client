@@ -1,9 +1,6 @@
 package service
 
 import (
-	"context"
-	"time"
-
 	"google.golang.org/grpc"
 
 	card "dfclient/gen/api/card"
@@ -12,23 +9,16 @@ import (
 	"dfclient/pkg/model"
 )
 
-const rpcTimeout = 10 * time.Second
-
 type CardService struct {
+	baseService
 	client *client.CardClient
-	tokens *TokenService
 }
 
 func NewCardService(conn *grpc.ClientConn, tokens *TokenService) *CardService {
-	return &CardService{client: client.NewCardClient(conn), tokens: tokens}
-}
-
-func (s *CardService) accessToken() (string, error) {
-	token, err := s.tokens.LoadAccess()
-	if err != nil {
-		return "", toErrDTO(err)
+	return &CardService{
+		baseService: baseService{tokens: tokens},
+		client:      client.NewCardClient(conn),
 	}
-	return token, nil
 }
 
 func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
@@ -37,7 +27,7 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 		return model.Card{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	label, err := fileFromUpload(in.Label)
@@ -67,13 +57,10 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	return cardToModel(res), nil
 }
 
+// GetCard — публичный метод: токен опционален.
 func (s *CardService) GetCard(id int32) (model.Card, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.Card{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	res, err := s.client.GetCard(ctx, token, id)
@@ -88,16 +75,13 @@ type CardListResult struct {
 	Total int32        `json:"total"`
 }
 
+// GetCards — публичный метод: токен опционален.
 func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, authorId *int32, search *string, tagIds []int32) (CardListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return CardListResult{}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	token := s.accessTokenOptional()
+	ctx, cancel := s.ctx()
 	defer cancel()
 
-	res, err := s.client.GetCards(ctx, token, &card.GetCardsRequest{
+	req := &card.GetCardsRequest{
 		Skip:          skip,
 		Take:          take,
 		CategoryId:    categoryId,
@@ -105,7 +89,9 @@ func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, auth
 		AuthorId:      authorId,
 		Search:        search,
 		TagIds:        tagIds,
-	})
+	}
+
+	res, err := s.client.GetCards(ctx, token, req)
 	if err != nil {
 		out := CardListResult{Cards: make([]model.Card, 0)}
 		if res != nil {
@@ -130,7 +116,7 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		return model.Card{}, err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 
 	pb := &card.UpdateCardRequest{
@@ -145,8 +131,8 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		GalleryUrls:   in.GalleryUrls,
 	}
 
-	if in.Attributes != "" {
-		pb.Attributes = in.Attributes
+	if in.Attributes != nil {
+		pb.Attributes = *in.Attributes
 	}
 	if in.Label != nil {
 		label, err := fileFromUpload(in.Label)
@@ -176,7 +162,7 @@ func (s *CardService) DeleteCard(id int32) error {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	ctx, cancel := s.ctx()
 	defer cancel()
 	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
@@ -212,7 +198,7 @@ type UpdateCardInput struct {
 	GalleryUrls   []string          `json:"galleryUrls"`
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
-	Attributes    string            `json:"attributes"`
+	Attributes    *string           `json:"attributes"`
 }
 
 func fileFromUpload(f *FileUploadInput) (*file.FileUpload, error) {

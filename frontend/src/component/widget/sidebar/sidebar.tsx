@@ -1,7 +1,15 @@
+import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
-import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
+import {
+    ArrowIcon,
+    BookIcon,
+    CommunityIcon,
+    ForgeIcon,
+    HomeIcon,
+    LogoIcon,
+} from '@/assets/icon';
 import { useBack } from '@/lib/hook';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
 import { ViewAdmin } from '@/component/core/protected';
@@ -10,13 +18,29 @@ interface Props {
     className?: string;
 }
 
+const MAIN_NAV = [
+    { href: '/', label: 'Главная', Icon: HomeIcon },
+    { href: '/hub', label: 'Создать', Icon: ForgeIcon },
+    { href: '/community', label: 'Сообщество', Icon: CommunityIcon },
+    { href: '/catalog', label: 'Каталог', Icon: BookIcon },
+] as const;
+
+const ADMIN_NAV = [
+    { href: '/categories', label: 'Категории', Icon: CommunityIcon },
+    { href: '/stats', label: 'Статы', Icon: CommunityIcon },
+    { href: '/tags', label: 'Тэги', Icon: CommunityIcon },
+] as const;
+
 export const Sidebar = ({ className }: Props) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const goBack = useBack()
+    const goBack = useBack();
 
-    const isActive = (path: string) =>
-        path === '/' ? pathname === '/' : pathname.startsWith(path);
+    const isActive = useCallback(
+        (path: string) =>
+            path === '/' ? pathname === '/' : pathname.startsWith(path),
+        [pathname],
+    );
 
     return (
         <aside
@@ -31,69 +55,37 @@ export const Sidebar = ({ className }: Props) => {
                 aria-label="Основная навигация"
             >
                 <SidebarItem
-                    icon={<ArrowIcon className='rotate-90' />}
+                    icon={<ArrowIcon className="rotate-90" />}
                     label="Назад"
                     onClick={() => goBack()}
                 />
-                <SidebarItem
-                    icon={<HomeIcon />}
-                    label="Главная"
-                    onClick={() => navigate('/')}
-                    active={isActive('/')}
-                />
-                <SidebarItem
-                    icon={<ForgeIcon />}
-                    label="Создать"
-                    onClick={() => navigate('/hub')}
-                    active={isActive('/hub')}
-                />
-                <SidebarItem
-                    icon={<ForgeIcon />}
-                    label="community"
-                    onClick={() => navigate('/community')}
-                    active={isActive('/community')}
-                />
-                <SidebarItem
-                    icon={<BookIcon />}
-                    label="Каталог"
-                    onClick={() => navigate('/catalog')}
-                    active={isActive('/catalog')}
-                />
 
-                -
+                {MAIN_NAV.map(({ href, label, Icon }) => (
+                    <SidebarItem
+                        key={href}
+                        icon={<Icon />}
+                        label={label}
+                        onClick={() => navigate(href)}
+                        active={isActive(href)}
+                    />
+                ))}
 
                 <ViewAdmin>
-                    <SidebarItem
-                        icon={<CommunityIcon />}
-                        label="categories"
-                        onClick={() => navigate('/categories')}
-                        active={isActive('/categories')}
-                    />
-                </ViewAdmin>
-                <ViewAdmin>
-                    <SidebarItem
-                        icon={<CommunityIcon />}
-                        label="stats"
-                        onClick={() => navigate('/stats')}
-                        active={isActive('/stats')}
-                    />
-                </ViewAdmin>
-                <ViewAdmin>
-                    <SidebarItem
-                        icon={<CommunityIcon />}
-                        label="tags"
-                        onClick={() => navigate('/tags')}
-                        active={isActive('/tags')}
-                    />
+                    {ADMIN_NAV.map(({ href, label, Icon }) => (
+                        <SidebarItem
+                            key={href}
+                            icon={<Icon />}
+                            label={label}
+                            onClick={() => navigate(href)}
+                            active={isActive(href)}
+                        />
+                    ))}
                 </ViewAdmin>
             </nav>
 
             <div className="flex shrink-0 flex-col items-center gap-2">
-                <SidebarItem
-                    icon={<LogoIcon />}
-                    label="Настройки"
-                />
-                <ProfileAvatar size='xs' />
+                <SidebarItem icon={<LogoIcon />} label="Настройки" />
+                <ProfileAvatar size="xs" />
             </div>
         </aside>
     );

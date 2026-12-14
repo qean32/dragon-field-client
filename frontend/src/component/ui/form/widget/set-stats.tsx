@@ -1,7 +1,8 @@
-import React from 'react';
+import * as React from 'react';
 import { MultipleSelect } from './multiple-select';
 import { LogoIcon } from '@/assets/icon';
-import { useTags } from '@/store';
+import { useStats } from '@/store';
+import type { optionInterface } from './option';
 
 interface Props {
     name: string;
@@ -11,28 +12,33 @@ interface Props {
     onChange?: (values: number[]) => void;
     icon?: React.ReactNode;
     title?: string;
+    disabled?: boolean;
 }
 
-export const SetTags = ({
+const DEFAULT_ICON = <LogoIcon />;
+
+export const SetStats = ({
     name,
     className,
     value,
     defaultValue,
     onChange,
-    icon = <LogoIcon />,
-    title = 'Теги',
+    icon = DEFAULT_ICON,
+    title = 'Статы',
+    disabled = false,
 }: Props) => {
-    const { tags } = useTags();
-    console.log(tags)
+    const { stats, loading, error } = useStats();
 
-    const options = React.useMemo(
+    const options = React.useMemo<optionInterface[]>(
         () =>
-            (tags ?? []).map((tag) => ({
-                value: tag.id,
-                label: tag.name,
-            })),
-        [tags],
+            stats?.map((stat) => ({
+                value: stat.id,
+                label: stat.name,
+            })) ?? [],
+        [stats],
     );
+
+    const isEmpty = !loading && options.length === 0;
 
     return (
         <MultipleSelect
@@ -44,6 +50,7 @@ export const SetTags = ({
             icon={icon}
             title={title}
             className={className}
+            disabled={disabled || loading || !!error || isEmpty}
         />
     );
 };

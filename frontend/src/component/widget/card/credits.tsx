@@ -1,9 +1,9 @@
-import { cn } from '@/lib/func';
-import { User } from '@/model';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/func';
+import type { User } from '@/model';
 
 interface Props {
-    author?: User;
+    author?: User | null;
     onClick?: () => void;
     className?: string;
 }
@@ -11,20 +11,23 @@ interface Props {
 export const Credits = ({ author, onClick, className }: Props) => {
     if (!author) return null;
 
+    const name = author.name?.trim() || 'Аноним';
+
     return (
         <div
             className={cn(
-                'mt-4 flex w-fit items-center justify-end gap-2 text-sm text-smoke-muted',
+                'flex w-fit items-center gap-2 text-sm text-smoke-muted',
                 className,
             )}
         >
             Автор:{' '}
             <Link
-                onClick={onClick}
                 to={`/profile/${author.id}`}
-                className="cursor-pointer text-magic-light hover:underline"
+                onClick={onClick}
+                title={name}
+                className="truncate text-magic-light hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
             >
-                {author.name}
+                {name}
             </Link>
         </div>
     );

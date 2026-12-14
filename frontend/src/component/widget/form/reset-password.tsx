@@ -1,41 +1,49 @@
-import { Button, FormSectionTitle, TextInput } from '@/component/ui';
-import { cn } from '@/lib/func';
-import { useMyForm } from '@/lib/hook';
-import { resetPasswordSchema, type resetPasswordFormSchema } from '@/model';
-import { useState } from 'react';
+import * as React from 'react';
 import { FormProvider } from 'react-hook-form';
+import { Button, FormSectionTitle, TextInput } from '@/component/ui';
+import { cn, handleRequest, toast_ } from '@/lib/func';
+import { useMyForm } from '@/lib/hook';
+import { resetPasswordSchema } from '@/model';
 import { authService } from '@/service';
-import { handleRequest, toast_ } from '@/lib/func';
 
 interface Props {
     className?: string;
 }
 
 export const ResetPasswordForm = ({ className }: Props) => {
-    const [sent, setSent] = useState(false);
+    const [sent, setSent] = React.useState(false);
 
-    const { form, submitHandler } = useMyForm<resetPasswordFormSchema>(
+    const { form, submitHandler } = useMyForm(
         resetPasswordSchema,
-        async (data: resetPasswordFormSchema) => {
-            handleRequest<resetPasswordFormSchema, void>({
+        async (data) => {
+            await handleRequest({
+                data,
+                fetch: (d) => authService.resetPassword(d),
                 callback: () => {
-                    toast_("Ссылка отправлена");
+                    toast_('Ссылка отправлена');
                     setSent(true);
                 },
-                data,
-                fetch: () => authService.resetPassword(data),
             });
         },
-        (errors) => {
-            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-            toast_(first ?? "Ошибка при отправке ссылки");
+        {
+            defaultValues: { email: '' },
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Ошибка при отправке ссылки');
+            },
         },
     );
+
+    const { isSubmitting } = form.formState;
 
     if (sent) {
         return (
             <div className={cn('flex flex-col gap-6', className)}>
-                <div className="rounded-xl border border-dragon-magic/40 bg-dragon-magic/10 p-5">
+                <div
+                    role="status"
+                    className="rounded-xl border border-dragon-magic/40 bg-dragon-magic/10 p-5"
+                >
                     <p className="text-sm font-semibold text-text-primary">
                         Письмо отправлено
                     </p>
@@ -48,7 +56,10 @@ export const ResetPasswordForm = ({ className }: Props) => {
                 <Button
                     type="button"
                     variant="secondary"
-                    onClick={() => setSent(false)}
+                    onClick={() => {
+                        form.reset();
+                        setSent(false);
+                    }}
                 >
                     Отправить ещё раз
                 </Button>
@@ -68,16 +79,17 @@ export const ResetPasswordForm = ({ className }: Props) => {
                     <TextInput
                         name="email"
                         type="email"
+                        label="Email"
                         placeholder="you@example.com"
                         autoComplete="email"
+                        disabled={isSubmitting}
                     />
                 </section>
 
-                <Button type="submit" variant="secondary">
+                <Button type="submit" variant="secondary" loading={isSubmitting}>
                     Отправить ссылку
                 </Button>
             </form>
         </FormProvider>
     );
 };
-

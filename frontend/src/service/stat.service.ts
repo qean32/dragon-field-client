@@ -27,8 +27,10 @@ export interface UpdateStatInput {
     formula?: string | null;
 }
 
+const DEFAULT_TAKE = 20;
+
 export class StatService {
-    async create(data: CreateStatInput): Promise<Stat> {
+    create(data: CreateStatInput): Promise<Stat> {
         return CreateStat(
             data.name,
             data.description ?? '',
@@ -36,7 +38,7 @@ export class StatService {
         );
     }
 
-    async update(req: UpdateStatInput): Promise<Stat> {
+    update(req: UpdateStatInput): Promise<Stat> {
         return UpdateStat(
             req.id,
             req.name ?? null,
@@ -46,20 +48,20 @@ export class StatService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!id) {
-            throw new Error('delete: id is required');
+        if (!Number.isFinite(id) || id <= 0) {
+            throw new Error(`delete: invalid id (${id})`);
         }
         await DeleteStat(id);
     }
 
-    async get(id: number): Promise<Stat> {
+    get(id: number): Promise<Stat> {
         return GetStat(id);
     }
 
-    async list(filters: StatFilters = {}): Promise<StatListResult> {
+    list(filters: StatFilters = {}): Promise<StatListResult> {
         return GetStats(
             filters.skip ?? 0,
-            filters.take ?? 20,
+            filters.take ?? DEFAULT_TAKE,
             filters.search ?? null,
         );
     }

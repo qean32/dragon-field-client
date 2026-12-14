@@ -1,18 +1,23 @@
-import { TrashIcon } from "@/assets/icon";
-import type { Category, SubCategory } from "@/model";
-import { Button } from "../form";
+import { TrashIcon, PlusIcon } from '@/assets/icon';
+import type { Category, SubCategory } from '@/model';
+import { Button } from '../form';
+
+interface Props {
+    category: Category;
+    onDeleteCategory: (category: Category) => void;
+    onDeleteSub: (category: Category, sub: SubCategory) => void;
+    onCreateSub: (category: Category) => void;
+    /** Блокирует действия, пока идёт запрос. */
+    busy?: boolean;
+}
 
 export const CategoryCard = ({
     category,
     onDeleteCategory,
     onDeleteSub,
     onCreateSub,
-}: {
-    category: Category;
-    onDeleteCategory: (category: Category) => void;
-    onDeleteSub: (category: Category, sub: SubCategory) => void;
-    onCreateSub: (category: Category) => void;
-}) => {
+    busy = false,
+}: Props) => {
     const subs = category.subCategories ?? [];
 
     return (
@@ -20,8 +25,8 @@ export const CategoryCard = ({
             <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-platinum/5 blur-2xl opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
 
             <header className="relative flex items-center gap-3 border-b border-border-hover/60 px-5 py-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-dark-primary to-darkness border border-border-hover text-platinum">
-
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-gradient-to-br from-dark-primary to-darkness text-platinum">
+                    {/* TODO: иконка категории */}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -33,7 +38,10 @@ export const CategoryCard = ({
                             #{category.id}
                         </span>
                         <span className="text-text-secondary/60">·</span>
-                        <span>{subs.length} подкатегорий</span>
+                        <span>
+                            {subs.length}{' '}
+                            {pluralize(subs.length, 'подкатегория', 'подкатегории', 'подкатегорий')}
+                        </span>
                     </p>
                 </div>
 
@@ -41,6 +49,7 @@ export const CategoryCard = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => onDeleteCategory(category)}
+                    disabled={busy}
                     aria-label={`Удалить категорию ${category.name}`}
                     className="h-9 w-9 shrink-0 p-0 text-text-secondary hover:bg-red-500/10 hover:text-red-400"
                 >
@@ -51,16 +60,18 @@ export const CategoryCard = ({
                     variant="secondary"
                     size="sm"
                     onClick={() => onCreateSub(category)}
+                    disabled={busy}
                     aria-label={`Создать подкатегорию в ${category.name}`}
                     className="h-9 shrink-0 gap-1.5"
                 >
+                    <PlusIcon className="h-4 w-4 sm:hidden" />
                     <span className="hidden sm:inline">Добавить</span>
                 </Button>
             </header>
 
             <div className="relative p-2">
                 {subs.length === 0 ? (
-                    <p className="px-3 py-4 text-center text-xs text-text-secondary italic">
+                    <p className="px-3 py-4 text-center text-xs italic text-text-secondary">
                         Нет подкатегорий
                     </p>
                 ) : (
@@ -81,8 +92,9 @@ export const CategoryCard = ({
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => onDeleteSub(category, sub)}
+                                    disabled={busy}
                                     aria-label={`Удалить подкатегорию ${sub.name}`}
-                                    className="h-7 gap-1.5 px-2 text-xs text-text-secondary opacity-0 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus:opacity-100 group-hover/sub:opacity-100"
+                                    className="h-7 gap-1.5 px-2 text-xs text-text-secondary opacity-0 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus-visible:opacity-100 group-hover/sub:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100"
                                 >
                                     <span>Удалить</span>
                                 </Button>
@@ -94,3 +106,11 @@ export const CategoryCard = ({
         </article>
     );
 };
+
+function pluralize(n: number, one: string, few: string, many: string): string {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+}

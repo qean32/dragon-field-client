@@ -4,14 +4,14 @@ import {
     GetCards,
     UpdateCard,
     DeleteCard,
-} from "../../bindings/dfclient/pkg/service/cardservice";
-import {
+} from '../../bindings/dfclient/pkg/service/cardservice';
+import type {
     CardListResult,
     UpdateCardInput,
-} from "../../bindings/dfclient/pkg/service/index";
-import type { Card } from "../../bindings/dfclient/pkg/model/models";
-import { cardFormSchema } from "@/model";
-import { toUploadInput } from "@/lib/func";
+} from '../../bindings/dfclient/pkg/service/index';
+import type { Card } from '../../bindings/dfclient/pkg/model/models';
+import type { cardFormSchema } from '@/model';
+import { toUploadInput } from '@/lib/func';
 
 export interface CardFilters {
     skip?: number;
@@ -23,35 +23,37 @@ export interface CardFilters {
     tagIds?: number[];
 }
 
+const DEFAULT_TAKE = 20;
+
 export class CardService {
     async create(data: cardFormSchema): Promise<Card> {
         const label = data.label ? await toUploadInput(data.label) : null;
-        const gallery = data.gallery
+        const gallery = data.gallery?.length
             ? await Promise.all(data.gallery.map(toUploadInput))
             : null;
 
         return CreateCard({
             categoryId: data.categoryId,
-            subCategoryId: data.subCategoryId,
+            subCategoryId: data.subCategoryId ?? null,
             name: data.name,
-            subtitle: data.subtitle,
-            description: data.description,
+            subtitle: data.subtitle ?? null,
+            description: data.description ?? null,
             label,
             gallery,
             tagIds: data.tagIds ?? [],
             relatedIds: data.relatedIds ?? [],
-            attributes: data.attributes ?? "",
+            attributes: data.attributes ?? '',
         });
     }
 
-    async get(id: number): Promise<Card> {
+    get(id: number): Promise<Card> {
         return GetCard(id);
     }
 
-    async list(filters: CardFilters = {}): Promise<CardListResult> {
+    list(filters: CardFilters = {}): Promise<CardListResult> {
         return GetCards(
             filters.skip ?? 0,
-            filters.take ?? 20,
+            filters.take ?? DEFAULT_TAKE,
             filters.categoryId ?? null,
             filters.subCategoryId ?? null,
             filters.authorId ?? null,
@@ -60,7 +62,7 @@ export class CardService {
         );
     }
 
-    async update(req: UpdateCardInput): Promise<Card> {
+    update(req: UpdateCardInput): Promise<Card> {
         return UpdateCard({
             id: req.id,
             categoryId: req.categoryId ?? null,
@@ -73,13 +75,13 @@ export class CardService {
             galleryUrls: req.galleryUrls ?? [],
             tagIds: req.tagIds ?? [],
             relatedIds: req.relatedIds ?? [],
-            attributes: req.attributes ?? "",
+            attributes: req.attributes ?? '',
         });
     }
 
     async delete(id: number): Promise<void> {
-        if (!id) {
-            throw new Error("delete: id is required");
+        if (!Number.isFinite(id) || id <= 0) {
+            throw new Error(`delete: invalid id (${id})`);
         }
         await DeleteCard(id);
     }

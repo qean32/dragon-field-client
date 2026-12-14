@@ -1,97 +1,155 @@
-import React from "react";
-import { useBoolean } from "./use-boolean";
-import { handleRequest } from "../func";
+import React from 'react';
+import { handleRequest } from '../func';
+
+export type BaseParam = {
+    take: number;
+    skip?: number;
+};
 
 export type FilterParam = {
     search: string;
-    take: number;
-    skip: number;
     categoryId?: number | null;
     subCategoryId?: number | null;
     tagIds?: number[] | null;
 };
 
-type AttrType = {
-    fn: Function | any;
-    param: FilterParam;
-    arrayKey?: string;
+type UseDynamicPaginationOptions<
+    T,
+    P extends BaseParam,
+    R extends Record<string, unknown>,
+> = {
+    fn: (data: P & { skip: number; take: number }) => Promise<R>;
+    param: P;
+    arrayKey: keyof R;
+    resetKey?: string | number;
+    initialLoading?: boolean;
+    onSuccess?: (data: T[], total: number) => void;
+    onError?: (err: unknown) => void;
 };
 
-export const useDynamicPagination = <T,>({
+export const useDynamicPagination = <
+    T,
+    P extends BaseParam,
+    R extends Record<string, unknown> = Record<string, unknown>,
+>({
     fn,
     param,
-    arrayKey = "data",
-}: AttrType) => {
+    arrayKey,
+    resetKey,
+    initialLoading = true,
+    onSuccess,
+    onError,
+}: UseDynamicPaginationOptions<T, P, R>) => {
     const [page, setPage] = React.useState(0);
-
     const [result, setResult] = React.useState<T[]>([]);
-    const [_, setTotal] = React.useState(0);
+    const [total, setTotal] = React.useState(0);
+    const [end, setEnd] = React.useState(false);
+    const [error, setError] = React.useState(false);
+    const [loading, setLoading] = React.useState(initialLoading);
 
-    const { boolean: end, on: onEnd, off: offEnd } = useBoolean();
-    const { boolean: error, on: onError, off: offError } = useBoolean();
-    const { boolean: loading, on: onLoading, off: offLoading } = useBoolean(true);
+    const inFlightRef = React.useRef(false);
+    const fnRef = React.useRef(fn);
+    const onSuccessRef = React.useRef(onSuccess);
+    const onErrorRef = React.useRef(onError);
+    React.useEffect(() => {
+        fnRef.current = fn;
+        onSuccessRef.current = onSuccess;
+        onErrorRef.current = onError;
+    });
 
-    // Ключевые поля фильтра: при изменении любого из них сбрасываем пагинацию и перезапрашиваем
-    const filterDeps = [
-        param.search,
-        param.categoryId,
-        param.subCategoryId,
-        param.tagIds ? param.tagIds.join(",") : "",
-    ];
+    const derivedResetKey = React.useMemo(() => {
+        const { take: _t, skip: _s, ...rest } = param;
+        try {
+            return JSON.stringify(rest);
+        } catch {
+            return String(rest);
+        }
+    }, [param]);
+
+    const effectiveResetKey = resetKey ?? derivedResetKey;
 
     React.useEffect(() => {
-        offEnd();
-        offError();
-        setResult([]);
         setPage(0);
+        setResult([]);
         setTotal(0);
-    }, [...filterDeps]);
+        setEnd(false);
+        setError(false);
+        setLoading(initialLoading);
+    }, [effectiveResetKey, param.take]);
 
+    // Запрос
     React.useEffect(() => {
         let cancelled = false;
+        inFlightRef.current = true;
+        setLoading(true);
+        setError(false);
+
+        const skip = page * param.take;
 
         (async () => {
-            onLoading();
-            offError();
-
-            const skip = page * param.take;
-
             try {
                 const res = await handleRequest<
-                    typeof param,
-                    { data: T[]; total: number }
+                    P & { skip: number; take: number },
+                    R
                 >({
-                    data: { ...param, skip },
-                    fetch: fn,
+                    data: { ...param, skip, take: param.take },
+                    fetch: fnRef.current as any,
                 });
 
-                if (cancelled) return;
+                if (cancelled || !res) return;
 
-                if (res && res[arrayKey]) {
-                    setResult((prev) =>
-                        page === 0 ? res[arrayKey] : [...prev, ...res[arrayKey]]
-                    );
-                    setTotal(res.total);
-                    if (res.total <= skip + param.take) onEnd();
-                } else {
-                    onError();
+                const items = res[arrayKey];
+                if (!Array.isArray(items)) {
+                    setError(true);
+                    onErrorRef.current?.(new Error(`Missing array at key "${String(arrayKey)}"`));
+                    return;
                 }
-            } catch {
-                if (!cancelled) onError();
+
+                const totalFromRes = typeof res.total === 'number' ? res.total : 0;
+                setTotal(totalFromRes);
+                setResult((prev) => (page === 0 ? items : [...prev, ...items]));
+                onSuccessRef.current?.(items, totalFromRes);
+
+                if (totalFromRes <= skip + param.take) setEnd(true);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(true);
+                    onErrorRef.current?.(err);
+                }
             } finally {
-                if (!cancelled) offLoading();
+                if (!cancelled) {
+                    setLoading(false);
+                    inFlightRef.current = false;
+                }
             }
         })();
 
         return () => {
             cancelled = true;
+            inFlightRef.current = false;
         };
-    }, [page, ...filterDeps, param.take]);
+    }, [page, effectiveResetKey, param.take, arrayKey]);
 
     const next = React.useCallback(() => {
-        if (loading || end) return;
+        if (inFlightRef.current || end) return;
         setPage((p) => p + 1);
-    }, [loading, end]);
+    }, [end]);
 
-    return { result, next, loading, end, error };
+    const reset = React.useCallback(() => {
+        setPage(0);
+        setResult([]);
+        setTotal(0);
+        setEnd(false);
+        setError(false);
+    }, []);
+
+    return {
+        result,
+        total,
+        next,
+        reset,
+        loading,
+        end,
+        error,
+    };
 };

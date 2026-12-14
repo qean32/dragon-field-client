@@ -2,47 +2,48 @@
 @import './core.css';
 
 @theme {
-    /* === Якоря палитры (заданы пользователем) === */
+    /* === Якоря палитры === */
     --color-dragon: #8B1E1E;
-    /* основной акцентный оттенок */
     --color-platinum: #ECECEC;
-    /* основной цвет текста */
 
-    /* === Семья акцента (dragon) === */
+    /* === Семья акцента === */
     --color-dragon-dark: #5E1515;
-    /* затемнённый акцент */
     --color-dragon-hover: #B33232;
-    /* акцент при наведении */
-    --color-dragon-magic: #8B1E1E;
-    /* фокус-обводки, кольца, активные состояния */
-    --color-dragon-elevated: #B33232;
-    /* возвышенные поверхности акцентом */
+    --color-dragon-magic: var(--color-dragon);
+    --color-dragon-elevated: var(--color-dragon-hover);
     --color-dragon-pattern: #160A0A;
-    /* декоративный фон (страница авторизации) */
 
-    /* Текст на фоне акцента */
-    --color-dragon-text-primary: #ECECEC;
-    /* основной текст на акценте */
+    /* Текст на акценте */
+    --color-dragon-text-primary: var(--color-platinum);
     --color-dragon-text-secondary: #C9C9C9;
-    /* вторичный текст на акценте */
+    --color-dragon-text-muted: #8A8A8A;
 
     /* === Семья текста === */
-    --color-text-primary: #ECECEC;
+    --color-text-primary: var(--color-platinum);
     --color-text-secondary: #B8B8B8;
     --color-text-muted: #8A8A8A;
+    --color-smoke: #ECECEC;
+    --color-smoke-muted: #8A8A8A;
+    --color-smoke-dark: #B8B8B8;
+    --color-magic: #8B1E1E;
+    --color-magic-light: #B33232;
 
-    /* === Семья фонов (тёмная тема) === */
+    /* === Семья фонов === */
     --color-dark: #0A0A0A;
-    /* фон страницы */
     --color-dark-primary: #121212;
-    /* поверхности (карточки, модалки, выпадающие списки) */
     --color-darkness: #1A1A1A;
-    /* возвышенные поверхности / состояния наведения */
+    --color-dark-card: #1A1A1A;
+    --color-dark-sm: #262626;
+    --color-dark-hover: #2A2A2A;
 
     /* === Рамки === */
     --color-border: #262626;
-    --color-border-dragon: #8B1E1E;
+    --color-border-dragon: var(--color-dragon);
     --color-border-hover: #3A3A3A;
+
+    /* === Дополнительные === */
+    --color-dragon-soft: rgba(139, 30, 30, 0.1);
+    --color-foreground: var(--color-platinum);
 }
 
 @layer base {
@@ -51,12 +52,16 @@
         font-weight: 500;
 
         &::-webkit-scrollbar {
-            display: none !important;
+            display: none;
         }
     }
 
     label {
-        cursor: default !important;
+        cursor: default;
+    }
+
+    .checkbox-pop-label {
+        cursor: pointer !important;
     }
 
     html,
@@ -66,16 +71,12 @@
 
     body {
         background-color: var(--color-dark);
-        padding-left: 50px;
     }
 }
 
-.icon-btn-container {
-    &:hover>* {
-        fill: var(--color-dragon) !important;
-    }
+.icon-btn-container:hover>* {
+    fill: var(--color-dragon);
 }
-
 
 @keyframes fade-in {
     from {
@@ -89,4 +90,10 @@
 
 .animate-fade-in {
     animation: fade-in 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in {
+        animation: none;
+    }
 }

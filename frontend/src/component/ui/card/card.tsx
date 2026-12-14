@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { cn, getStaticUrl } from '@/lib/func';
 import type { Card as CardModel } from '@/model';
 
@@ -6,35 +6,40 @@ interface Props {
     data: CardModel;
     variant?: 'grid' | 'slider';
     className?: string;
+    priority?: boolean;
 }
 
-const SPARE = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfP8eVFZ36a-UAn2_4lvtMlNErRUxJCFzUj4guck433nXWKMptf5uavY&s=10';
+const PLACEHOLDER = '/placeholder.png';
 
-export const Card = ({ data, variant = 'grid', className }: Props) => {
-    const navigate = useNavigate();
-
+export const Card = ({ data, variant = 'grid', className, priority = false }: Props) => {
     const title = data.name;
     const subtitle = data.subtitle || data.subCategory?.name || data.category?.name;
-    const image = data.label || data.gallery?.[0] || SPARE;
+    const rawImage = data.label || data.gallery?.[0] || null;
+    const image = rawImage ? getStaticUrl(rawImage) : null;
 
     return (
-        <button
-            type="button"
-            onClick={() => navigate(`/card/${data.id}`)}
+        <Link
+            to={`/card/${data.id}`}
             className={cn(
                 'group flex flex-col cursor-pointer text-left',
                 variant === 'grid' && 'w-full',
                 variant === 'slider' && 'w-36 shrink-0 snap-start sm:w-40 xl:w-44 2xl:w-48',
                 className,
             )}
+            aria-label={title || undefined}
         >
-            <div className="relative mb-2 aspect-2/3 w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
+            <div className="relative mb-2 aspect-[2/3] w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
                 {image ? (
                     <img
-                        src={getStaticUrl(image)}
-                        alt={title}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-101"
+                        src={image}
+                        alt=""
+                        loading={priority ? 'eager' : 'lazy'}
+                        fetchPriority={priority ? 'high' : 'auto'}
+                        decoding="async"
+                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.01]"
+                        onError={(e) => {
+                            e.currentTarget.src = PLACEHOLDER;
+                        }}
                     />
                 ) : (
                     <div className="flex h-full w-full items-center justify-center text-sm text-smoke-muted bg-dark-primary">
@@ -43,7 +48,7 @@ export const Card = ({ data, variant = 'grid', className }: Props) => {
                 )}
             </div>
 
-            <div className="flex min-h-14 flex-col items-center">
+            <div className="flex min-h-14 flex-col items-start">
                 <h3 className="line-clamp-2 text-sm font-medium leading-tight text-smoke transition-colors group-hover:text-magic-light">
                     {title}
                 </h3>
@@ -53,6 +58,6 @@ export const Card = ({ data, variant = 'grid', className }: Props) => {
                     </p>
                 )}
             </div>
-        </button>
+        </Link>
     );
 };

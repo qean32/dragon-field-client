@@ -1,34 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Category } from "@/model";
-import { handleRequest } from "@/lib/func";
-import { categoryService } from "@/service";
+import * as React from 'react';
+import type { Category } from '@/model';
+import { handleRequest } from '@/lib/func';
+import { categoryService } from '@/service';
 
 export type CategoriesContextValue = {
     categories: Category[] | null;
-    setCategories: (u: Category[] | null) => void;
-    refetch: () => void;
+    setCategories: React.Dispatch<React.SetStateAction<Category[] | null>>;
+    refetch: () => Promise<void>;
+    loading: boolean;
 };
 
-export const CategoriesContext = createContext<CategoriesContextValue | null>(null);
+export const CategoriesContext = React.createContext<CategoriesContextValue | null>(null);
 
-export function CategoriesProvider({ children }: { children: ReactNode }) {
-    const [categories, setCategories] = useState<Category[] | null>(null);
+export function CategoriesProvider({ children }: { children: React.ReactNode }) {
+    const [categories, setCategories] = React.useState<Category[] | null>(null);
+    const [loading, setLoading] = React.useState(false);
 
-    const refetch = useCallback(() => {
-        handleRequest({
-            data: null,
-            fetch: categoryService.list,
-            callback: (data) => setCategories(data.categories),
-        });
+    const refetch = React.useCallback(async () => {
+        setLoading(true);
+        try {
+            await handleRequest({
+                data: null,
+                fetch: () => categoryService.list(),
+                callback: (data) => setCategories(data.categories ?? []),
+            });
+        } finally {
+            setLoading(false);
+        }
     }, []);
 
-    useEffect(() => {
-        refetch();
+    React.useEffect(() => {
+        void refetch();
     }, [refetch]);
 
-    const value = useMemo(
-        () => ({ categories, setCategories, refetch }),
-        [categories, refetch],
+    const value = React.useMemo(
+        () => ({ categories, setCategories, refetch, loading }),
+        [categories, refetch, loading],
     );
 
     return (
@@ -39,7 +46,7 @@ export function CategoriesProvider({ children }: { children: ReactNode }) {
 }
 
 export function useCategories(): CategoriesContextValue {
-    const ctx = useContext(CategoriesContext);
-    if (!ctx) throw new Error("useCategories must be used within <CategoriesProvider>");
+    const ctx = React.useContext(CategoriesContext);
+    if (!ctx) throw new Error('useCategories must be used within <CategoriesProvider>');
     return ctx;
 }

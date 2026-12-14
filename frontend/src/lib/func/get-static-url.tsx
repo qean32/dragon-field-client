@@ -1,6 +1,9 @@
+const STATIC_BASE_URL = import.meta.env.VITE_STATIC_URL ?? 'http://localhost:8080/';
+
 export const getStaticUrl = (img: string): string => {
-    if (img.includes("blob")) {
-        return img
+    if (!img) return '';
+    if (img.startsWith('blob:') || img.startsWith('data:') || /^https?:\/\//i.test(img)) {
+        return img;
     }
-    return "http://localhost:8080/" + img
-}
+    return STATIC_BASE_URL.replace(/\/+$/, '') + '/' + img.replace(/^\/+/, '');
+};

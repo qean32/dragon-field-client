@@ -13,12 +13,24 @@ type StatClient struct {
 }
 
 func NewStatClient(conn *grpc.ClientConn) *StatClient {
+	if conn == nil {
+		panic("NewStatClient: conn is nil")
+	}
 	return &StatClient{cc: stat.NewStatServiceClient(conn)}
 }
 
 func (c *StatClient) CreateStat(ctx context.Context, token string, req *stat.CreateStatRequest) (*stat.Stat, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("CreateStatRequest")
+	}
+	if req.GetName() == "" {
+		return nil, errRequired("name")
+	}
+	if req.GetFormula() == "" {
+		return nil, errRequired("formula")
 	}
 	return c.cc.CreateStat(WithAuth(ctx, token), req)
 }
@@ -38,6 +50,9 @@ func (c *StatClient) GetStats(ctx context.Context, token string, req *stat.GetSt
 }
 
 func (c *StatClient) UpdateStat(ctx context.Context, token string, req *stat.UpdateStatRequest) (*stat.Stat, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("UpdateStatRequest")
 	}
@@ -48,6 +63,9 @@ func (c *StatClient) UpdateStat(ctx context.Context, token string, req *stat.Upd
 }
 
 func (c *StatClient) DeleteStat(ctx context.Context, token string, id int32) error {
+	if token == "" {
+		return errRequired("token")
+	}
 	if id == 0 {
 		return errRequired("id")
 	}
@@ -56,8 +74,14 @@ func (c *StatClient) DeleteStat(ctx context.Context, token string, id int32) err
 }
 
 func (c *StatClient) CreateStatKit(ctx context.Context, token string, req *stat.CreateStatKitRequest) (*stat.StatKit, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("CreateStatKitRequest")
+	}
+	if req.GetName() == "" {
+		return nil, errRequired("name")
 	}
 	return c.cc.CreateStatKit(WithAuth(ctx, token), req)
 }
@@ -77,6 +101,9 @@ func (c *StatClient) GetStatKits(ctx context.Context, token string, req *stat.Ge
 }
 
 func (c *StatClient) UpdateStatKit(ctx context.Context, token string, req *stat.UpdateStatKitRequest) (*stat.StatKit, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("UpdateStatKitRequest")
 	}
@@ -87,6 +114,9 @@ func (c *StatClient) UpdateStatKit(ctx context.Context, token string, req *stat.
 }
 
 func (c *StatClient) DeleteStatKit(ctx context.Context, token string, id int32) error {
+	if token == "" {
+		return errRequired("token")
+	}
 	if id == 0 {
 		return errRequired("id")
 	}

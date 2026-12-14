@@ -24,7 +24,9 @@ func main() {
 	tokens := service.NewTokenService()
 
 	if access, refresh, err := tokens.Load(); err != nil {
-		log.Printf("load tokens: %v", err)
+		if !errors.Is(err, service.ErrTokenNotFound) && !errors.Is(err, service.ErrAccessEmpty) {
+			log.Printf("load tokens: %v", err)
+		}
 	} else {
 		log.Printf("tokens loaded: access=%v refresh=%v", access != "", refresh != "")
 	}
@@ -34,7 +36,7 @@ func main() {
 		log.Fatalf("grpc dial %s: %v", grpcAddr, err)
 	}
 	defer func() {
-		if err := conn.Close(); err != nil && !errors.Is(err, errors.ErrUnsupported) {
+		if err := conn.Close(); err != nil {
 			log.Printf("grpc close: %v", err)
 		}
 	}()
@@ -79,11 +81,12 @@ func main() {
 	go func() {
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
+		ctx := app.Context()
 		for {
 			select {
 			case <-ticker.C:
 				app.Event.Emit("time", time.Now().Format(time.RFC1123))
-			case <-app.Context().Done():
+			case <-ctx.Done():
 				return
 			}
 		}
@@ -93,5 +96,3 @@ func main() {
 		log.Fatal(err)
 	}
 }
-
-

@@ -1,9 +1,9 @@
-import { Layout } from "@/component/core";
-import { Title } from "@/component/ui/title";
-import { Button, StatKitCard, StatBadge } from "@/component/ui";
-import { statKitService, statService } from "@/service";
-import { useMemo } from "react";
-import { useMutationRequest } from "@/lib/hook";
+import { useCallback, useMemo } from 'react';
+import { Layout } from '@/component/core';
+import { Title } from '@/component/ui/title';
+import { Button, StatKitCard, StatBadge } from '@/component/ui';
+import { statKitService, statService } from '@/service';
+import { useMutationRequest } from '@/lib/hook';
 import {
     ConfirmModal,
     CreateStatKitModal,
@@ -11,104 +11,115 @@ import {
     NoFoundNotification,
     StatKitLoading,
     CreateStatModal,
-} from "@/component/widget";
-import { handleRequest, toast_ } from "@/lib/func";
-import { Stat, StatKit } from "@/model";
-import { useModal } from "@/store";
+} from '@/component/widget';
+import { handleRequest, toast_ } from '@/lib/func';
+import type { Stat, StatKit } from '@/model';
+import { useModal } from '@/store';
 
 export const StatKits = () => {
     const { open, close } = useModal();
 
     const [kits, loading, , { deleteItem, pushItem, updateItem }] =
         useMutationRequest<StatKit>(() =>
-            statKitService.list().then((r) => r.statKits ?? [])
+            statKitService.list().then((r) => r.statKits ?? []),
         );
 
     const isEmpty = useMemo(
         () => !loading && kits.length === 0,
-        [kits, loading]
+        [kits, loading],
     );
 
     const totalStats = useMemo(
         () => kits.reduce((acc, k) => acc + (k.stats?.length ?? 0), 0),
-        [kits]
+        [kits],
     );
 
-    const handleCreate = () => {
+    const handleCreate = useCallback(() => {
         open(CreateStatKitModal, {
             onSuccess: (created) => {
                 pushItem(created);
-                toast_("Набор статов создан");
-                close()
+                toast_('Набор статов создан');
+                close();
             },
-            onClose: () => { }
+            onClose: close,
         });
-    };
+    }, [open, close, pushItem]);
 
-    const handleUpdate = (kit: StatKit) => {
-        open(UpdateStatKitModal, {
-            statKitId: kit.id,
-            onSuccess: (updated) => {
-                updateItem(updated);
-                toast_("Набор статов обновлён");
-                close()
-            },
-            onClose: () => { }
-        });
-    };
+    const handleUpdate = useCallback(
+        (kit: StatKit) => {
+            open(UpdateStatKitModal, {
+                statKitId: kit.id,
+                onSuccess: (updated) => {
+                    updateItem(updated);
+                    toast_('Набор статов обновлён');
+                    close();
+                },
+                onClose: close,
+            });
+        },
+        [open, close, updateItem],
+    );
 
-    const handleDelete = (kit: StatKit) => {
-        open(ConfirmModal, {
-            title: `Удалить набор "${kit.name}"?`,
-            onConfirm: async () => {
-                await handleRequest({
-                    data: { id: kit.id },
-                    fetch: (d) => statKitService.delete(d.id),
-                    callback: () => {
-                        deleteItem(kit);
-                        toast_("Набор статов удалён");
-                    },
-                });
-                close()
-            },
-        });
-    };
+    const handleDelete = useCallback(
+        (kit: StatKit) => {
+            open(ConfirmModal, {
+                title: `Удалить набор "${kit.name}"?`,
+                onConfirm: async () => {
+                    await handleRequest({
+                        data: { id: kit.id },
+                        fetch: (d) => statKitService.delete(d.id),
+                        callback: () => {
+                            deleteItem(kit);
+                            toast_('Набор статов удалён');
+                        },
+                    });
+                    close();
+                },
+            });
+        },
+        [open, close, deleteItem],
+    );
 
-    const handleCreateStat = () => {
+    const handleCreateStat = useCallback(() => {
         open(CreateStatModal, {
             onSuccess: () => {
-                toast_("Стат создан");
-                close()
+                toast_('Стат создан');
+                close();
             },
+            onClose: close,
         });
-    };
+    }, [open, close]);
 
-    const handleDeleteStat = (kit: StatKit, stat: Stat) => {
-        open(ConfirmModal, {
-            title: `Удалить стат "${stat.name}" из набора "${kit.name}"?`,
-            onConfirm: async () => {
-                await handleRequest({
-                    data: { id: stat.id },
-                    fetch: (d) => statService.delete(d.id),
-                    callback: () => {
-                        updateItem({
-                            ...kit,
-                            stats:
-                                kit.stats?.filter((s) => s.id !== stat.id) ?? [],
-                        });
-                        toast_("Стат удалён");
-                    },
-                });
-                close()
-            },
-        });
-    };
+    const handleDeleteStat = useCallback(
+        (kit: StatKit, stat: Stat) => {
+            open(ConfirmModal, {
+                title: `Удалить стат "${stat.name}" из набора "${kit.name}"?`,
+                onConfirm: async () => {
+                    await handleRequest({
+                        data: { id: stat.id },
+                        fetch: (d) => statService.delete(d.id),
+                        callback: () => {
+                            updateItem({
+                                ...kit,
+                                stats:
+                                    kit.stats?.filter((s) => s.id !== stat.id) ??
+                                    [],
+                            });
+                            toast_('Стат удалён');
+                        },
+                    });
+                    close();
+                },
+            });
+        },
+        [open, close, updateItem],
+    );
 
     return (
         <Layout
             breadcrumbs={[
-                { label: "Главная", href: "/" },
-                { label: "Наборы статов", href: "/stat-kits" },
+                { label: 'Главная', href: '/' },
+                { label: 'Наборы статов', href: '/stat-kits' },
             ]}
         >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -126,7 +137,7 @@ export const StatKits = () => {
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button onClick={handleCreate}>Добавить набор</Button>
                     <Button variant="ghost" onClick={handleCreateStat}>
                         Создать стат

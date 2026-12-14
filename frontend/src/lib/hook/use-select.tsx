@@ -50,16 +50,19 @@ export const useSelect = ({
         });
     }, [open, closeMenu, offset, widthMultiplier]);
 
-    const panelProps = {
-        ref: panelRef,
-        style: {
-            position: 'fixed' as const,
-            top: pos.top,
-            left: pos.left,
-            width: pos.width,
-        },
-        'data-state': state,
-    };
+    const panelProps = React.useMemo(
+        () => ({
+            ref: panelRef,
+            style: {
+                position: 'fixed' as const,
+                top: pos.top,
+                left: pos.left,
+                width: pos.width,
+            },
+            'data-state': state,
+        }),
+        [panelRef, pos.top, pos.left, pos.width, state],
+    );
 
     return {
         open,

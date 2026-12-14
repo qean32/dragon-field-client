@@ -1,11 +1,10 @@
-import { AttachmentInput, Button, TextInput } from "@/component/ui";
-import { cn, toUploadInput } from "@/lib/func";
-import { useMyForm } from "@/lib/hook";
-import { commentFormSchema, commentSchema } from "@/model";
-import { FormProvider } from "react-hook-form";
-import { commentService } from "@/service";
-import { handleRequest, toast_ } from "@/lib/func";
-import type { Comment } from "@/model";
+import { FormProvider } from 'react-hook-form';
+import { AttachmentInput, Button, TextInput } from '@/component/ui';
+import { cn, handleRequest, toast_, toUploadInput } from '@/lib/func';
+import { useMyForm } from '@/lib/hook';
+import { commentSchema } from '@/model';
+import { commentService } from '@/service';
+import type { Comment } from '@/model';
 
 interface Props {
     cardId: number;
@@ -13,47 +12,66 @@ interface Props {
     onCreated?: (comment: Comment) => void;
 }
 
-export const CommentForm = ({
-    cardId,
-    className,
-    onCreated,
-}: Props) => {
-    const { form, submitHandler } = useMyForm<commentFormSchema>(
+export const CommentForm = ({ cardId, className, onCreated }: Props) => {
+    const { form, submitHandler } = useMyForm(
         commentSchema,
-        async (data: commentFormSchema) => {
-            const files = data.files
+        async (data) => {
+            const files = data.files?.length
                 ? await Promise.all(data.files.map(toUploadInput))
-                : null;
+                : [];
 
-            handleRequest<commentFormSchema, Comment>({
+            await handleRequest({
+                data: { cardId, message: data.message, files },
+                fetch: (d) => commentService.create(d),
                 callback: (comment) => {
-                    toast_("Комментарий добавлен");
+                    toast_('Комментарий добавлен');
                     form.reset();
                     onCreated?.(comment);
                 },
-                data: { cardId, message: data.message, files },
-                fetch: (d) => commentService.create(d),
             });
         },
-        (errors) => { console.log(errors) },
-        { cardId, message: "", files: [] },
+        {
+            defaultValues: { message: '', files: [] },
+            toastOnError: false,
+            onInvalid: (errors) => {
+                const first = Object.values(errors)[0]?.message;
+                toast_(typeof first === 'string' ? first : 'Проверьте комментарий');
+            },
+        },
     );
+
+    const { isSubmitting } = form.formState;
 
     return (
         <FormProvider {...form}>
             <form
                 onSubmit={submitHandler}
-                className={cn("flex w-full items-end gap-3", className)}
+                className={cn('flex w-full items-end gap-3', className)}
                 noValidate
             >
                 <div className="min-w-0 flex-1">
-                    <TextInput name="message" />
+                    <TextInput
+                        name="message"
+                        label="Комментарий"
+                        placeholder="Написать комментарий..."
+                        disabled={isSubmitting}
+                    />
                 </div>
 
-                <AttachmentInput name="files" max={5} accept="*/*" />
+                <AttachmentInput
+                    name="files"
+                    max={5}
+                    accept="*/*"
+                    disabled={isSubmitting}
+                />
 
-                <Button type="submit" variant="secondary" className="shrink-0">
-                    Отправить комментарий
+                <Button
+                    type="submit"
+                    variant="secondary"
+                    className="shrink-0"
+                    loading={isSubmitting}
+                >
+                    Отправить
                 </Button>
             </form>
         </FormProvider>

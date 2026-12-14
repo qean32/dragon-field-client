@@ -1,115 +1,125 @@
-import { Layout } from "@/component/core";
-import { Title } from "@/component/ui/title";
-import { Button, CategoryCard, StatBadge } from "@/component/ui";
-import { categoryService } from "@/service";
-import { useMemo } from "react";
-import type { Category, SubCategory } from "@/model";
-import { useMutationRequest } from "@/lib/hook";
+import { useCallback, useMemo } from 'react';
+import { Layout } from '@/component/core';
+import { Title } from '@/component/ui/title';
+import { Button, CategoryCard, StatBadge } from '@/component/ui';
+import { categoryService } from '@/service';
+import type { Category, SubCategory } from '@/model';
+import { useMutationRequest } from '@/lib/hook';
 import {
     CategoryLoading,
     ConfirmModal,
     CreateCategoryModal,
     CreateSubCategoryModal,
     NoFoundNotification,
-} from "@/component/widget";
-import { handleRequest, toast_ } from "@/lib/func";
-import { useModal } from "@/store";
+} from '@/component/widget';
+import { handleRequest, toast_ } from '@/lib/func';
+import { useModal } from '@/store';
 
 export const Categories = () => {
     const { open, close } = useModal();
 
     const [categories, loading, , { deleteItem, pushItem, updateItem }] =
         useMutationRequest<Category>(() =>
-            categoryService.list().then((r) => r.categories ?? [])
+            categoryService.list().then((r) => r.categories ?? []),
         );
 
     const isEmpty = useMemo(
         () => !loading && categories.length === 0,
-        [categories, loading]
+        [categories, loading],
     );
 
     const totalSubs = useMemo(
         () =>
             categories.reduce(
                 (acc, c) => acc + (c.subCategories?.length ?? 0),
-                0
+                0,
             ),
-        [categories]
+        [categories],
     );
 
-    const handleCreateCategory = () => {
+    const handleCreateCategory = useCallback(() => {
         open(CreateCategoryModal, {
             onSuccess: (created) => {
                 pushItem(created);
-                toast_("Категория создана");
-                close()
+                toast_('Категория создана');
+                close();
             },
-            onClose: () => { }
+            onClose: close,
         });
-    };
+    }, [open, close, pushItem]);
 
-    const handleCreateSubCategory = (category: Category) => {
-        open(CreateSubCategoryModal, {
-            categoryId: category.id,
-            categoryName: category.name,
-            onSuccess: (createdSub) => {
-                updateItem({
-                    ...category,
-                    subCategories: [
-                        ...(category.subCategories ?? []),
-                        createdSub,
-                    ],
-                });
-                close()
-            },
-            onClose: () => { }
-        });
-    };
+    const handleCreateSubCategory = useCallback(
+        (category: Category) => {
+            open(CreateSubCategoryModal, {
+                categoryId: category.id,
+                categoryName: category.name,
+                onSuccess: (createdSub) => {
+                    updateItem({
+                        ...category,
+                        subCategories: [
+                            ...(category.subCategories ?? []),
+                            createdSub,
+                        ],
+                    });
+                    close();
+                },
+                onClose: close,
+            });
+        },
+        [open, close, updateItem],
+    );
 
-    const handleDeleteCategory = (category: Category) => {
-        open(ConfirmModal, {
-            title: `Удалить категорию "${category.name}"?`,
-            onConfirm: async () => {
-                await handleRequest({
-                    data: { id: category.id },
-                    fetch: (d) => categoryService.delete(d.id),
-                    callback: () => {
-                        deleteItem(category);
-                        toast_("Категория удалена");
-                    },
-                });
-                close()
-            },
-        });
-    };
+    const handleDeleteCategory = useCallback(
+        (category: Category) => {
+            open(ConfirmModal, {
+                title: `Удалить категорию "${category.name}"?`,
+                onConfirm: async () => {
+                    await handleRequest({
+                        data: { id: category.id },
+                        fetch: (d) => categoryService.delete(d.id),
+                        callback: () => {
+                            deleteItem(category);
+                            toast_('Категория удалена');
+                        },
+                    });
+                    close();
+                },
+            });
+        },
+        [open, close, deleteItem],
+    );
 
-    const handleDeleteSubCategory = (category: Category, sub: SubCategory) => {
-        open(ConfirmModal, {
-            title: `Удалить подкатегорию "${sub.name}"?`,
-            onConfirm: async () => {
-                await handleRequest({
-                    data: { id: sub.id },
-                    fetch: (d) => categoryService.deleteSub(d.id),
-                    callback: () => {
-                        updateItem({
-                            ...category,
-                            subCategories:
-                                category.subCategories?.filter(
-                                    (sc) => sc.id !== sub.id
-                                ) ?? [],
-                        });
-                        toast_("Подкатегория удалена");
-                    },
-                });
-            },
-        });
-    };
+    const handleDeleteSubCategory = useCallback(
+        (category: Category, sub: SubCategory) => {
+            open(ConfirmModal, {
+                title: `Удалить подкатегорию "${sub.name}"?`,
+                onConfirm: async () => {
+                    await handleRequest({
+                        data: { id: sub.id },
+                        fetch: (d) => categoryService.deleteSub(d.id),
+                        callback: () => {
+                            updateItem({
+                                ...category,
+                                subCategories:
+                                    category.subCategories?.filter(
+                                        (sc) => sc.id !== sub.id,
+                                    ) ?? [],
+                            });
+                            toast_('Подкатегория удалена');
+                        },
+                    });
+                    close();
+                },
+            });
+        },
+        [open, close, updateItem],
+    );
 
     return (
         <Layout
             breadcrumbs={[
-                { label: "Главная", href: "/" },
-                { label: "Категории", href: "/categories" },
+                { label: 'Главная', href: '/' },
+                { label: 'Категории', href: '/categories' },
             ]}
         >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

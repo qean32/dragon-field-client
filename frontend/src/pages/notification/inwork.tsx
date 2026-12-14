@@ -1,30 +1,39 @@
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/func';
 
-export const Inwork = () => {
+interface Props {
+    className?: string;
+}
 
-    return (
-        <main className="fixed inset-0 flex flex-col items-center justify-center gap-8 bg-darkness px-6 text-center">
-            <div className="flex flex-col items-center gap-4">
-                <p className="font-bold uppercase tracking-tight text-7xl">
-                    В разработке
-                    <span className="text-dragon">!</span>
-                </p>
+export const Inwork = ({ className }: Props) => (
+    <main
+        className={cn(
+            'fixed inset-0 flex flex-col items-center justify-center gap-8 bg-darkness px-6 text-center',
+            className,
+        )}
+    >
+        <div className="flex flex-col items-center gap-4">
+            <h1 className="text-5xl font-bold uppercase tracking-tight sm:text-7xl">
+                В разработке
+                <span className="text-dragon">!</span>
+            </h1>
 
-                <p className="max-w-md text-sm text-dragon">
-                    Кажется этот раздел все еще разрабатывается
-                </p>
+            <p className="max-w-md text-sm text-text-secondary">
+                Кажется, этот раздел всё ещё разрабатывается
+            </p>
 
-                <Link to="/">
-                    На главную
-                </Link>
-            </div>
+            <Link
+                to="/"
+                className="text-sm text-magic-light underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+            >
+                На главную
+            </Link>
+        </div>
 
-            <img
-                src="/icon/no-find-data-1.svg"
-                alt=""
-                aria-hidden="true"
-                className="h-32 w-auto opacity-80 sm:h-40"
-            />
-        </main >
-    );
-};
+        <img
+            src="/icon/no-find-data-1.svg"
+            alt=""
+            className="h-32 w-auto opacity-80 sm:h-40"
+        />
+    </main>
+);

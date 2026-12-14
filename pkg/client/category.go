@@ -13,10 +13,16 @@ type CategoryClient struct {
 }
 
 func NewCategoryClient(conn *grpc.ClientConn) *CategoryClient {
+	if conn == nil {
+		panic("NewCategoryClient: conn is nil")
+	}
 	return &CategoryClient{cc: category.NewCategoryServiceClient(conn)}
 }
 
 func (c *CategoryClient) CreateCategory(ctx context.Context, token, name string) (*category.Category, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if name == "" {
 		return nil, errRequired("name")
 	}
@@ -31,6 +37,9 @@ func (c *CategoryClient) GetCategories(ctx context.Context, token string, req *c
 }
 
 func (c *CategoryClient) DeleteCategory(ctx context.Context, token string, id int32) error {
+	if token == "" {
+		return errRequired("token")
+	}
 	if id == 0 {
 		return errRequired("id")
 	}
@@ -39,6 +48,9 @@ func (c *CategoryClient) DeleteCategory(ctx context.Context, token string, id in
 }
 
 func (c *CategoryClient) CreateSubCategory(ctx context.Context, token string, req *category.CreateSubCategoryRequest) (*category.SubCategory, error) {
+	if token == "" {
+		return nil, errRequired("token")
+	}
 	if req == nil {
 		return nil, errNilRequest("CreateSubCategoryRequest")
 	}
@@ -46,12 +58,15 @@ func (c *CategoryClient) CreateSubCategory(ctx context.Context, token string, re
 		return nil, errRequired("name")
 	}
 	if req.GetCategoryId() == 0 {
-		return nil, errRequired("category_id")
+		return nil, errRequired("categoryId")
 	}
 	return c.cc.CreateSubCategory(WithAuth(ctx, token), req)
 }
 
 func (c *CategoryClient) DeleteSubCategory(ctx context.Context, token string, id int32) error {
+	if token == "" {
+		return errRequired("token")
+	}
 	if id == 0 {
 		return errRequired("id")
 	}

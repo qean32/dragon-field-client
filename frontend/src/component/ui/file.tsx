@@ -1,52 +1,68 @@
-import { getStaticUrl } from "@/lib/func";
+import { cn, getStaticUrl } from '@/lib/func';
 
 interface Props {
     url: string;
     className?: string;
+    fileName?: string;
 }
 
-const isImageUrl = (url: string) =>
-    /\.(png|jpe?g|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
+const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp|avif)(\?.*)?$/i;
 
-const getFileName = (url: string) => {
+const isImageUrl = (url: string) =>
+    url.startsWith('data:image/') || IMAGE_EXT_RE.test(url);
+
+const getFileName = (url: string): string => {
     try {
-        const clean = url.split("?")[0];
-        return decodeURIComponent(clean.split("/").pop() || "Файл");
+        const clean = url.split('?')[0];
+        const last = clean.split('/').pop() || '';
+        return decodeURIComponent(last) || 'Файл';
     } catch {
-        return "Файл";
+        return 'Файл';
     }
 };
 
-export const File = ({ url }: Props) => {
+export const FileLink = ({ url, className, fileName: fileNameProp }: Props) => {
     const fullUrl = getStaticUrl(url);
     const isImage = isImageUrl(url);
-    const fileName = getFileName(url);
+    const fileName = fileNameProp ?? getFileName(url);
 
     if (isImage) {
         return (
             <a
-                key={url}
                 href={fullUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-40 overflow-hidden rounded-lg bg-dark-card"
+                className={cn(
+                    'block w-40 overflow-hidden rounded-lg bg-dark-card',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                    className,
+                )}
             >
                 <img
                     src={fullUrl}
                     alt={fileName}
-                    className="aspect-4/3 h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover"
+                    onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                    }}
                 />
             </a>
         );
     }
+
     return (
         <a
-            key={url}
             href={fullUrl}
             target="_blank"
             rel="noopener noreferrer"
-            download
-            className="flex items-center gap-2 rounded-lg border border-white/10 bg-dark-card px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/5"
+            download={fileName}
+            className={cn(
+                'flex items-center gap-2 rounded-lg border border-white/10 bg-dark-card px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/5',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                className,
+            )}
         >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white/5">
                 <svg
@@ -59,6 +75,7 @@ export const File = ({ url }: Props) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     className="text-smoke-muted"
+                    aria-hidden="true"
                 >
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
@@ -67,4 +84,4 @@ export const File = ({ url }: Props) => {
             <span className="truncate text-sm text-smoke">{fileName}</span>
         </a>
     );
-}
+};

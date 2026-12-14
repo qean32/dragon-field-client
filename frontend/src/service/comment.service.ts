@@ -1,37 +1,27 @@
 import {
     CreateComment,
     DeleteComment,
-} from "../../bindings/dfclient/pkg/service/commentservice";
-import type {
-    CreateCommentInput,
-} from "../../bindings/dfclient/pkg/service/index";
-import { commentFormSchema } from "@/model";
-import { toUploadInput } from "@/lib/func";
-import { type Comment } from "@/model";
-
-export interface CommentFilters {
-    cardId: number;
-    skip?: number;
-    take?: number;
-    authorId?: number | null;
-}
+} from '../../bindings/dfclient/pkg/service/commentservice';
+import type { Comment } from '@/model';
+import type { commentFormSchema } from '@/model';
+import { toUploadInput } from '@/lib/func';
 
 export class CommentService {
-    async create(data: commentFormSchema): Promise<Comment> {
-        const files = data.files
+    async create(data: commentFormSchema & { cardId: number }): Promise<Comment> {
+        const files = data.files?.length
             ? await Promise.all(data.files.map(toUploadInput))
-            : null;
+            : [];
 
         return CreateComment({
             cardId: data.cardId,
             message: data.message,
             files,
-        } as CreateCommentInput);
+        });
     }
 
     async delete(id: number): Promise<void> {
-        if (!id) {
-            throw new Error("deleteComment: id is required");
+        if (!Number.isFinite(id) || id <= 0) {
+            throw new Error(`deleteComment: invalid id (${id})`);
         }
         await DeleteComment(id);
     }

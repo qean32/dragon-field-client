@@ -1,45 +1,35 @@
-import { cardFormSchema } from "@/model";
+import type { cardFormSchema } from '@/model';
 
-export const nameProject = "DragonField"
-export const slogan = "Поле дракона"
+export const nameProject = 'DragonField';
+export const slogan = 'Поле дракона';
 
 type KitType = {
     defaultValues?: Partial<cardFormSchema>;
-    aspect?: number
-}
+    aspect: number;
+};
 
 export const createCardKit: Record<string, KitType> = {
-    "character": {
+    character: {
         aspect: 4 / 5,
-        defaultValues: {
-            categoryId: 1
-        }
+        defaultValues: { categoryId: 1 },
     },
-    "entity": {
+    entity: {
         aspect: 1,
-        defaultValues: {
-            categoryId: 2
-        }
+        defaultValues: { categoryId: 2 },
     },
-    "item": {
+    item: {
         aspect: 1,
-        defaultValues: {
-            categoryId: 3
-        }
+        defaultValues: { categoryId: 3 },
     },
-    "mechanics": {
+    mechanics: {
         aspect: 4 / 3,
-        defaultValues: {
-            categoryId: 4
-        }
+        defaultValues: { categoryId: 4 },
     },
-    "map": {
+    map: {
         aspect: 4 / 3,
-        defaultValues: {
-            categoryId: 5
-        }
-    }
-}
+        defaultValues: { categoryId: 5 },
+    },
+};
 
 export const tip = [
     'Общайтесь с командой — хорошая коммуникация важна для успеха.',
@@ -52,4 +42,4 @@ export const tip = [
     'Не злоупотребляйте магией и мощными способностями — оставляйте их на важные моменты.',
     'Получайте удовольствие — игра создается для развлечения.',
     'Будьте терпеливы и уважайте других — командная игра важнее победы.',
-]
+] as const;

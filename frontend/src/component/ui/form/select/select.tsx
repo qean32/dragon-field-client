@@ -1,23 +1,30 @@
 import * as React from 'react';
+import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { Portal } from '@/component/core';
 import { Option, type optionInterface } from './option';
 import { useSelect } from '@/lib/hook';
-import { useFormContext } from 'react-hook-form';
 
 interface Props {
     icon: React.ReactNode;
     title: string;
     options: optionInterface[];
     className?: string;
-    value?: string;
+    value?: number | string | null;
     name: string;
-    defaultValue?: string;
+    defaultValue?: number | string | null;
     onChange?: (value: number) => void;
     anyLabel?: string;
+    disabled?: boolean;
 }
 
-const ANY_VALUE = 0;
+const ANY_VALUE = -1;
+
+const toNumber = (v: number | string | null | undefined, fallback = ANY_VALUE): number => {
+    if (v == null || v === '') return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+};
 
 export const Select = ({
     icon,
@@ -29,76 +36,73 @@ export const Select = ({
     defaultValue,
     onChange,
     anyLabel = 'Любой',
+    disabled = false,
 }: Props) => {
     const { setValue } = useFormContext();
 
     const isControlled = valueProp !== undefined;
 
-    const [innerValue, setInnerValue] = React.useState<number>(() => {
-        if (defaultValue == null || defaultValue === '') return ANY_VALUE;
-        const n = Number(defaultValue);
-        return Number.isFinite(n) ? n : ANY_VALUE;
-    });
+    const [innerValue, setInnerValue] = React.useState<number>(() =>
+        toNumber(defaultValue),
+    );
 
-    const normalizedProp =
-        valueProp == null || valueProp === ''
-            ? ANY_VALUE
-            : Number(valueProp);
-
-    const value = isControlled
-        ? Number.isFinite(normalizedProp)
-            ? normalizedProp
-            : ANY_VALUE
-        : innerValue;
-
+    const value = isControlled ? toNumber(valueProp) : innerValue;
     const isChanged = value !== ANY_VALUE;
 
-    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps } = useSelect();
+    const { open, state, triggerRef, toggleMenu, closeMenu, panelProps, pos } = useSelect();
 
-    const selectedOption = options.find((o) => Number(o.value) === value);
-    const selectedLabel =
-        value === ANY_VALUE ? anyLabel : selectedOption?.label ?? anyLabel;
+    const optionMap = React.useMemo(
+        () => new Map(options.map((o) => [Number(o.value), o])),
+        [options],
+    );
 
-    const handleSelect = (val: number) => {
-        if (!isControlled) {
-            setInnerValue(val);
-        }
-        onChange?.(val);
-        setValue(name, val === ANY_VALUE ? undefined : val, {
-            shouldValidate: true,
-            shouldDirty: true,
-        });
-        closeMenu();
-    };
+    const selectedLabel = React.useMemo(() => {
+        if (value === ANY_VALUE) return anyLabel;
+        return optionMap.get(value)?.label ?? anyLabel;
+    }, [value, optionMap, anyLabel]);
+
+    const handleSelect = React.useCallback(
+        (val: number) => {
+            if (!isControlled) setInnerValue(val);
+            onChange?.(val);
+            setValue(name, val === ANY_VALUE ? null : val, {
+                shouldValidate: true,
+                shouldDirty: true,
+            });
+            closeMenu();
+        },
+        [isControlled, onChange, setValue, name, closeMenu],
+    );
+
+    const panelId = React.useId();
+    const origin = pos.placement === 'top' ? 'origin-bottom' : 'origin-top';
 
     return (
         <div className={cn('flex w-full flex-col gap-2', className)}>
             <div className="flex items-center gap-2 pl-2 text-dragon-magic">
-                <span className="flex h-4 w-5 items-center justify-center">{icon}</span>
-                <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">
-                    {title}
+                <span className="flex h-4 w-5 items-center justify-center" aria-hidden="true">
+                    {icon}
                 </span>
+                <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">{title}</span>
             </div>
 
             <button
                 ref={triggerRef}
                 type="button"
                 onClick={toggleMenu}
+                disabled={disabled}
                 aria-haspopup="listbox"
                 aria-expanded={open}
+                aria-controls={open ? panelId : undefined}
                 className={cn(
                     'flex w-full min-w-0 items-center justify-between gap-2',
                     'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
                     'cursor-pointer transition-colors',
-                    // isChanged && 'outline-dragon outline',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
+                    disabled && 'cursor-not-allowed opacity-50',
                 )}
             >
-                <span
-                    className={cn(
-                        'truncate text-sm font-medium',
-                        isChanged && 'text-dragon',
-                    )}
-                >
+                <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
                     {selectedLabel}
                 </span>
                 <svg
@@ -110,6 +114,7 @@ export const Select = ({
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    aria-hidden="true"
                     className={cn(
                         'shrink-0 text-dragon-text-secondary transition-transform duration-200',
                         open && 'rotate-180',
@@ -123,30 +128,36 @@ export const Select = ({
                 <Portal>
                     <div
                         {...panelProps}
+                        id={panelId}
                         role="listbox"
                         className={cn(
-                            'z-50 flex flex-col gap-1 rounded-xl bg-dark-primary p-1.5',
+                            'z-50 flex max-h-[40vh] flex-col gap-1 overflow-y-auto rounded-xl bg-dark-primary p-1.5',
                             'shadow-[0_5px_6px_rgba(220,38,38,0.020)]',
-                            'transition-all duration-150 ease-out origin-top',
-                            state === 'open'
+                            'transition-all duration-150 ease-out',
+                            origin,
+                            state === 'open' || state === 'opening'
                                 ? 'scale-100 opacity-100 translate-y-0'
                                 : 'scale-95 opacity-0 -translate-y-1',
                         )}
                     >
                         <Option
-                            key={ANY_VALUE}
+                            value={ANY_VALUE}
                             label={anyLabel}
                             isActive={value === ANY_VALUE}
-                            onClick={() => handleSelect(ANY_VALUE)}
+                            onSelect={handleSelect}
                         />
-                        {options.map((opt) => (
-                            <Option
-                                key={opt.value}
-                                label={opt.label}
-                                isActive={Number(opt.value) === value}
-                                onClick={() => handleSelect(Number(opt.value))}
-                            />
-                        ))}
+                        {options.map((opt) => {
+                            const num = Number(opt.value);
+                            return (
+                                <Option
+                                    key={opt.value}
+                                    value={num}
+                                    label={opt.label}
+                                    isActive={num === value}
+                                    onSelect={handleSelect}
+                                />
+                            );
+                        })}
                     </div>
                 </Portal>
             )}

@@ -1,7 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const STEPS = [
+interface Step {
+    n: string;
+    title: string;
+    text: string;
+}
+
+const STEPS: readonly Step[] = [
     {
         n: '01',
         title: 'Создайте мир',
@@ -17,45 +23,55 @@ const STEPS = [
         title: 'Поделитесь',
         text: 'Опубликуйте мир, пригласите соавторов и ведите кампанию прямо на платформе.',
     },
-];
+] as const;
 
-interface Props { }
-
-export const HowItWorks: React.FC<Props> = () => {
+export const HowItWorks: React.FC = () => {
     const navigate = useNavigate();
 
+    const handleExamplesClick = React.useCallback(() => {
+        navigate('/catalog');
+    }, [navigate]);
+
     return (
-        <section className="flex w-full justify-center py-20">
-            <div className="w-8/12">
+        <section
+            className="flex w-full justify-center py-20"
+            aria-labelledby="how-it-works-heading"
+        >
+            <div className="w-full max-w-7xl px-4 sm:w-10/12 lg:w-8/12 lg:px-0">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="max-w-xl">
                         <p className="text-sm font-medium uppercase tracking-wider text-dragon-hover">
                             Процесс
                         </p>
-                        <p className="mt-2 text-5xl tracking-tight text-platinum">
+                        <h2
+                            id="how-it-works-heading"
+                            className="mt-2 text-4xl tracking-tight text-platinum sm:text-5xl"
+                        >
                             Как это <span className="font-bold text-dragon">работает</span>
-                        </p>
+                        </h2>
                     </div>
                     <button
                         type="button"
-                        onClick={() => navigate('/catalog')}
-                        className="text-sm font-medium text-text-secondary transition-colors hover:text-dragon-hover"
+                        onClick={handleExamplesClick}
+                        className="text-sm font-medium text-text-secondary transition-colors hover:text-dragon-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         Посмотреть примеры →
                     </button>
                 </div>
 
                 <div className="relative mt-12">
-                    {/* Соединительная линия (только на десктопе) */}
                     <div
                         className="absolute left-0 right-0 top-7 hidden h-px bg-linear-to-r from-transparent via-border-hover to-transparent md:block"
-                        aria-hidden
+                        aria-hidden="true"
                     />
 
-                    <div className="grid gap-10 md:grid-cols-3 md:gap-6">
+                    <ol className="grid gap-10 md:grid-cols-3 md:gap-6">
                         {STEPS.map((s, i) => (
-                            <article key={s.n} className="relative flex flex-col">
-                                <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-dark-primary text-xl font-bold text-dragon">
+                            <li key={s.n} className="relative flex flex-col">
+                                <div
+                                    className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-dark-primary text-xl font-bold text-dragon"
+                                    aria-hidden="true"
+                                >
                                     {s.n}
                                 </div>
 
@@ -69,14 +85,14 @@ export const HowItWorks: React.FC<Props> = () => {
                                 {i < STEPS.length - 1 && (
                                     <span
                                         className="absolute -right-5 top-4 hidden text-border-hover md:block"
-                                        aria-hidden
+                                        aria-hidden="true"
                                     >
                                         →
                                     </span>
                                 )}
-                            </article>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 </div>
             </div>
         </section>
