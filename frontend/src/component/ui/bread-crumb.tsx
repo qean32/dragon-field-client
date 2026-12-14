@@ -7,14 +7,6 @@ interface BreadcrumbItem {
     href?: string;
 }
 
-// Если используете react-router v6.4+ с handle на маршрутах,
-// можно брать label из handle:
-// {
-//   path: 'products/:id',
-//   handle: { breadcrumb: 'Товар' },
-//   element: <ProductPage />,
-// }
-
 export const BreadCrumbs = ({
     className,
     items: itemsProp,

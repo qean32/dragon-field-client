@@ -28,7 +28,7 @@ export const Tag = ({ children, className, onClick, onRemove, title }: Props) =>
                         onRemove();
                     }}
                     aria-label="Удалить тег"
-                    className="ml-0.5 shrink-0 rounded-full p-0.5 hover:bg-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="ml-0.5 shrink-0 rounded-full p-0.5 hover:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                     <svg
                         width="12"

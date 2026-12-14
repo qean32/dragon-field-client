@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { LogoIcon } from '@/assets/icon';
 import { Button } from '@/component/ui';
 
@@ -10,17 +10,6 @@ interface Props {
 
 export const ConfirmModal = ({ title, onConfirm, onClose }: Props) => {
     const titleId = useId();
-    const cancelRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        cancelRef.current?.focus();
-
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
 
     return (
         <div
@@ -38,7 +27,6 @@ export const ConfirmModal = ({ title, onConfirm, onClose }: Props) => {
             <LogoIcon />
             <div className="flex flex-wrap justify-end gap-2">
                 <Button
-                    ref={cancelRef}
                     variant="ghost"
                     type="button"
                     onClick={onClose}

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, TextArea, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
@@ -30,13 +29,6 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                     onClose?.();
                 },
             });
-        },
-        {
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
-            },
         },
     );
 
@@ -72,7 +64,6 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                         name="formula"
                         label="Формула расчёта"
                         placeholder="Например: base + level * 2"
-                        maxLength={2000}
                     />
                     <p className="text-sm text-smoke-muted">
                         Максимум — 2000 символов.

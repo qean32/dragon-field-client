@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -16,8 +15,8 @@ import { useMyForm } from '@/lib/hook';
 import { cardSchema } from '@/model';
 import { cardService } from '@/service';
 import { handleRequest, toast_, cn, toUploadInput, isFileUploadInput } from '@/lib/func';
-import type { Card, StatKit } from '@/model';
-import { modeEnum } from '@/pages';
+import type { StatKit } from '@/model';
+import { modeEnum } from '@/config';
 
 interface Props {
     defaultValues?: Partial<ReturnType<typeof cardSchema.parse>>;
@@ -94,15 +93,7 @@ export const CardForm = ({
                     navigate(isUpdate ? `/card/${cardId}` : '/catalog');
                 },
             });
-        },
-        {
-            defaultValues,
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
-            },
-        },
+        }
     );
 
     const { isSubmitting } = form.formState;

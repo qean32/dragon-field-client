@@ -29,14 +29,6 @@ export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: P
                 },
             });
         },
-        {
-            defaultValues: { name: '' },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка при создании подкатегории');
-            },
-        },
     );
 
     const { isSubmitting } = form.formState;

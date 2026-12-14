@@ -1,6 +1,6 @@
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { Button, Checkbox, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
+import { Button, Checkbox, GoogleButton, TextButton, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { registrationSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
@@ -92,13 +92,13 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
                         Зарегистрироваться
                     </Button>
                     <GoogleButton mode="register" />
-                    <HiddenButton
+                    <TextButton
                         onClick={onSwitch}
                         className="pt-1"
                         disabled={isSubmitting}
                     >
                         Уже есть аккаунт? Войти
-                    </HiddenButton>
+                    </TextButton>
                 </div>
             </form>
         </FormProvider>

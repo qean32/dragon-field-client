@@ -1,6 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { Button, FormSectionTitle, TextInput } from '@/component/ui';
-import { StatKitSelect } from '@/component/ui/form/select/set-stat-kit';
+import { Button, FormSectionTitle, StatKitSelect, TextInput } from '@/component/ui';
 import type { Category } from '@/model';
 import { categorySchema } from '@/model';
 import { useMyForm } from '@/lib/hook';
@@ -25,14 +24,6 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
                     onClose();
                 },
             });
-        },
-        {
-            defaultValues: { name: '' },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка при создании категории');
-            },
         },
     );
 

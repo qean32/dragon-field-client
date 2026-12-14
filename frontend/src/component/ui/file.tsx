@@ -34,7 +34,7 @@ export const FileLink = ({ url, className, fileName: fileNameProp }: Props) => {
                 rel="noopener noreferrer"
                 className={cn(
                     'block w-40 overflow-hidden rounded-lg bg-dark-card',
-                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                     className,
                 )}
             >
@@ -43,7 +43,7 @@ export const FileLink = ({ url, className, fileName: fileNameProp }: Props) => {
                     alt={fileName}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[4/3] w-full object-cover"
+                    className="aspect-4/3 w-full object-cover"
                     onError={(e) => {
                         e.currentTarget.style.display = 'none';
                     }}
@@ -60,7 +60,7 @@ export const FileLink = ({ url, className, fileName: fileNameProp }: Props) => {
             download={fileName}
             className={cn(
                 'flex items-center gap-2 rounded-lg border border-white/10 bg-dark-card px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/5',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                 className,
             )}
         >

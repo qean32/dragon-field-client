@@ -1,6 +1,10 @@
-export * from './skeleton/loading'
+export * from './background'
+
+export * from './skeleton'
+export * from './card'
+export * from './comment'
+export * from './main'
 export * from './modal'
 export * from './form'
 export * from './skeleton'
-export * from './background'
 export * from './notification'

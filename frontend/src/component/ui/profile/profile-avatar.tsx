@@ -59,7 +59,7 @@ export const ProfileAvatar = ({
             title={user?.name}
             className={cn(
                 'relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-dark-primary',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                 CONTAINER_SIZE[size],
                 className,
             )}

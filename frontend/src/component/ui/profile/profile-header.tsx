@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { HiddenButton } from '@/component/ui';
 import { Title } from '@/component/ui/title';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import type { User } from '@/model';
@@ -7,6 +6,7 @@ import { ProfileStats } from './profile-stats';
 import { ViewAuthor } from '@/component/core/protected';
 import { authService } from '@/service';
 import { useUser } from '@/store';
+import { TextButton } from '../form';
 
 interface Props {
     user: User;
@@ -93,12 +93,12 @@ export const ProfileHeader = ({ user, className, stats, onEdit }: Props) => {
 
                     <ViewAuthor payload_id={user.id}>
                         <div className="flex gap-3">
-                            <HiddenButton onClick={onEdit} disabled={!onEdit}>
+                            <TextButton onClick={onEdit} disabled={!onEdit}>
                                 Редактировать профиль
-                            </HiddenButton>
-                            <HiddenButton onClick={handleLogout} disabled={loggingOut}>
+                            </TextButton>
+                            <TextButton onClick={handleLogout} disabled={loggingOut}>
                                 {loggingOut ? 'Выход...' : 'Выход'}
-                            </HiddenButton>
+                            </TextButton>
                         </div>
                     </ViewAuthor>
                 </div>

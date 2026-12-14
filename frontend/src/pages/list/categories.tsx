@@ -6,7 +6,7 @@ import { categoryService } from '@/service';
 import type { Category, SubCategory } from '@/model';
 import { useMutationRequest } from '@/lib/hook';
 import {
-    CategoryLoading,
+    CategoriesLoading,
     ConfirmModal,
     CreateCategoryModal,
     CreateSubCategoryModal,
@@ -148,7 +148,7 @@ export const Categories = () => {
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {loading ? (
-                    <CategoryLoading />
+                    <CategoriesLoading />
                 ) : isEmpty ? (
                     <NoFoundNotification />
                 ) : (

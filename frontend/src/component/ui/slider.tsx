@@ -74,7 +74,7 @@ export const Slider = ({ title, children, className }: Props) => {
                             disabled={!canLeft}
                             className={cn(
                                 'flex h-9 w-9 items-center justify-center rounded-full border border-smoke-border bg-dark-card text-smoke transition-colors hover:bg-dark-hover',
-                                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                                 'disabled:pointer-events-none disabled:opacity-40',
                             )}
                         >
@@ -99,7 +99,7 @@ export const Slider = ({ title, children, className }: Props) => {
                             disabled={!canRight}
                             className={cn(
                                 'flex h-9 w-9 items-center justify-center rounded-full border border-smoke-border bg-dark-card text-smoke transition-colors hover:bg-dark-hover',
-                                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                                 'disabled:pointer-events-none disabled:opacity-40',
                             )}
                         >
@@ -123,7 +123,7 @@ export const Slider = ({ title, children, className }: Props) => {
 
             <div
                 ref={sliderRef}
-                className="flex w-full max-w-full snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                className="flex w-full max-w-full snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-width:none"
             >
                 {children}
             </div>

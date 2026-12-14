@@ -26,14 +26,6 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
                 },
             });
         },
-        {
-            defaultValues: { name: '' },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка при создании тега');
-            },
-        },
     );
 
     const { isSubmitting } = form.formState;

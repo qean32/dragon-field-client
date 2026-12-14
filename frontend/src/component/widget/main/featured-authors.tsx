@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Title } from '@/component/ui/title';
-import { HiddenButton } from '@/component/ui';
+import { TextButton } from '@/component/ui';
 
 interface Author {
     id: number;
@@ -39,7 +39,7 @@ export const FeaturedAuthors = () => {
                         </p>
                     </div>
                     <Link to="/community">
-                        <HiddenButton>Все авторы →</HiddenButton>
+                        <TextButton>Все авторы →</TextButton>
                     </Link>
                 </div>
 

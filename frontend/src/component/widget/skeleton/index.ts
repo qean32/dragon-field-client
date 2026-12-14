@@ -1,4 +1,5 @@
 export * from './skeleton'
+export * from './loading'
 export * from './skeleton-card'
 export * from './skeleton-line'
 export * from './skeleton-user'

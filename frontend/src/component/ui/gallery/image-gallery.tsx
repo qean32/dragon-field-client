@@ -31,7 +31,7 @@ export const ImageGallery = ({ images, alt = '', className, onImageClick }: Prop
 
     return (
         <div className={cn('flex flex-col gap-3', className)}>
-            <div className="relative h-80 w-full max-w-[60vh] overflow-hidden rounded-xl bg-dark-card sm:h-105 min-[90rem]:h-85 2xl:h-[27.5rem]">
+            <div className="relative h-80 w-full max-w-[60vh] overflow-hidden rounded-xl bg-dark-card sm:h-105 min-[90rem]:h-85 2xl:h-110">
                 <img
                     src={activeSrc}
                     alt={alt}
@@ -47,14 +47,14 @@ export const ImageGallery = ({ images, alt = '', className, onImageClick }: Prop
                         type="button"
                         onClick={() => onImageClick(activeSrc, safeIdx)}
                         aria-label="Открыть изображение"
-                        className="absolute inset-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+                        className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
                     />
                 )}
             </div>
 
             {images.length > 1 && (
                 <div
-                    className="flex gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                    className="flex gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-width:none"
                     role="tablist"
                     aria-label="Миниатюры"
                 >
@@ -68,7 +68,7 @@ export const ImageGallery = ({ images, alt = '', className, onImageClick }: Prop
                             onClick={() => setActiveIdx(idx)}
                             className={cn(
                                 'relative h-14 w-10 shrink-0 overflow-hidden rounded-md border-2 transition-colors sm:h-16 sm:w-12',
-                                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                                 safeIdx === idx
                                     ? 'border-magic'
                                     : 'border-transparent opacity-60 hover:opacity-100',

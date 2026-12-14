@@ -2,8 +2,8 @@ import * as React from 'react';
 import { Select } from '@/component/ui';
 import { statKitService } from '@/service';
 import { useGetRequest } from '@/lib/hook';
-import type { StatKitListResult } from '@/bindings/dfclient/pkg/service';
-import type { optionInterface } from './option';
+import { StatKitListResult } from '../../../../../bindings/dfclient/pkg/service';
+import { OptionItem } from '../select/option';
 
 interface Props {
     name?: string;
@@ -13,12 +13,9 @@ interface Props {
     defaultValue?: number | null;
     onChange?: (value: number) => void;
     disabled?: boolean;
-    /** Лимит загружаемых наборов. По умолчанию 1000. */
     take?: number;
     enabled?: boolean;
 }
-
-const STABLE_PARAMS = {} as const;
 
 export const StatKitSelect = ({
     name = 'statKitId',
@@ -38,7 +35,7 @@ export const StatKitSelect = ({
         enabled,
     });
 
-    const options = React.useMemo<optionInterface[]>(
+    const options = React.useMemo<OptionItem[]>(
         () =>
             data?.statKits?.map((k) => ({
                 value: k.id,

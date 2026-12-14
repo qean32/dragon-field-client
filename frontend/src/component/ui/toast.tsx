@@ -18,7 +18,7 @@ export const Toast = ({ t, message, className }: ToastProps) => (
         )}
     >
         <Logo size="icon-md" className="shrink-0" />
-        <p className="min-w-0 flex-1 break-words text-sm font-medium text-platinum">
+        <p className="min-w-0 flex-1 text-sm font-medium text-platinum">
             {message}
         </p>
     </div>

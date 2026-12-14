@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { MultipleSelect } from './multiple-select';
 import { LogoIcon } from '@/assets/icon';
 import { useStats } from '@/store';
-import type { optionInterface } from './option';
+import { MultipleSelect } from '../select';
+import { OptionItem } from '../select/option';
 
 interface Props {
     name: string;
@@ -29,7 +29,7 @@ export const SetStats = ({
 }: Props) => {
     const { stats, loading, error } = useStats();
 
-    const options = React.useMemo<optionInterface[]>(
+    const options = React.useMemo<OptionItem[]>(
         () =>
             stats?.map((stat) => ({
                 value: stat.id,

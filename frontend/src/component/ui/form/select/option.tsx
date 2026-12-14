@@ -43,7 +43,7 @@ export const Option = React.memo(
                         : 'text-dragon-text-secondary hover:text-dragon-text-primary',
                     isActive &&
                     (multiple
-                        ? 'outline outline-1 outline-dragon ring-1 ring-dragon-magic'
+                        ? 'outline-1 outline-dragon ring-1 ring-dragon-magic'
                         : 'bg-dragon-magic/20'),
                     disabled && 'cursor-not-allowed opacity-50',
                 )}

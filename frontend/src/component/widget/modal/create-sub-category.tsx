@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { SubCategoryForm } from '@/component/widget/form/modal/subcategory-form';
+import { SubCategoryForm } from '@/component/widget/form/modal/subcategory';
 import type { SubCategory } from '@/model';
 
 interface Props {

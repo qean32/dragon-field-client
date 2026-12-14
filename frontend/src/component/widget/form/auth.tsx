@@ -1,7 +1,6 @@
-import * as React from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { Button, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
+import { Button, GoogleButton, TextButton, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { authSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
@@ -32,14 +31,6 @@ export const AuthForm = ({ onSwitch }: Props) => {
                     navigate('/');
                 },
             });
-        },
-        {
-            defaultValues: { email: '', password: '' },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка входа');
-            },
         },
     );
 
@@ -73,13 +64,13 @@ export const AuthForm = ({ onSwitch }: Props) => {
                         Войти
                     </Button>
                     <GoogleButton />
-                    <HiddenButton
+                    <TextButton
                         onClick={onSwitch}
                         className="pt-1"
                         disabled={isSubmitting}
                     >
                         Нет аккаунта? Зарегистрироваться
-                    </HiddenButton>
+                    </TextButton>
                 </div>
             </form>
         </FormProvider>

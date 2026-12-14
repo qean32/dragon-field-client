@@ -1,8 +1,7 @@
-import * as React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import * as page from '@/pages';
-import { Sidebar } from '@/component/widget/sidebar';
 import { ProtectedRouteAuth } from '@/pages/protected-route';
+import { Sidebar } from './component/widget/sidebar';
 
 export const Router = () => (
     <BrowserRouter>

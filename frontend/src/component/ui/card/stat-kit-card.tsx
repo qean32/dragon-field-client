@@ -28,7 +28,7 @@ export const StatKitCard = ({
             <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-platinum/5 blur-2xl opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
 
             <header className="relative flex items-center gap-3 border-b border-border-hover/60 px-5 py-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-gradient-to-br from-dark-primary to-darkness text-platinum">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-linear-to-br from-dark-primary to-darkness text-platinum">
                     <span className="text-base font-bold" aria-hidden="true">
                         {initial}
                     </span>

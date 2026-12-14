@@ -19,7 +19,6 @@ export const Auth = () => {
                 <div className="grid">
                     <section
                         aria-hidden={!isLogin}
-                        inert={!isLogin ? '' : undefined}
                         className={cn(
                             'col-start-1 row-start-1 flex flex-col gap-4',
                             'transition-[opacity,transform] duration-300 ease-out',
@@ -39,7 +38,6 @@ export const Auth = () => {
 
                     <section
                         aria-hidden={isLogin}
-                        inert={isLogin ? '' : undefined}
                         className={cn(
                             'col-start-1 row-start-1 flex flex-col gap-4',
                             'transition-[opacity,transform] duration-300 ease-out',

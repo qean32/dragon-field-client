@@ -25,14 +25,6 @@ export const ChangePasswordForm = ({ className }: Props) => {
                 },
             });
         },
-        {
-            defaultValues: { password: '', confirmPassword: '' },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка смены пароля');
-            },
-        },
     );
 
     const { isSubmitting } = form.formState;

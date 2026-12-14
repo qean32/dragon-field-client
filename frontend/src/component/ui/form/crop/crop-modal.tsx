@@ -58,7 +58,7 @@ export const CropModal = ({
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="relative h-[60vh] min-h-[300px] w-full overflow-hidden rounded-lg bg-black">
+            <div className="relative h-[60vh] min-h-75 w-full overflow-hidden rounded-lg bg-black">
                 {src && (
                     <Cropper
                         image={src}

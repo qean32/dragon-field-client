@@ -9,7 +9,7 @@ export const ResetPassword = () => (
                 <h1 className="text-3xl font-extrabold tracking-tight text-platinum sm:text-4xl">
                     Сброс пароля
                 </h1>
-                <div className="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-dragon-magic to-transparent" />
+                <div className="mt-3 h-1 w-16 rounded-full bg-linear-to-r from-dragon-magic to-transparent" />
                 <p className="mt-4 text-sm text-text-secondary">
                     Укажите email, на который зарегистрирован аккаунт — мы пришлём ссылку для смены пароля.
                 </p>

@@ -18,7 +18,7 @@ export const TagCard = ({ tag, onDelete, busy = false }: Props) => {
         >
             <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-platinum/5 blur-2xl opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-gradient-to-br from-dark-primary to-darkness text-platinum">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-linear-to-br from-dark-primary to-darkness text-platinum">
                 <span className="text-sm font-bold" aria-hidden="true">
                     {initial}
                 </span>

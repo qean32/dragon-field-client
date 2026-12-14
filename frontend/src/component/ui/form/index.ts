@@ -2,12 +2,13 @@ export * from './button';
 export * from './input';
 export * from './checkbox';
 export * from './hidden-button';
-export * from './widget/google-button';
-export * from './widget/attributes-input';
 export * from './select';
 export * from './search';
 export * from './text-area';
-export * from './gallery/input-gallery';
-export * from './crop/crop-img-input';
 export * from './attachment-input';
 export * from './form-section-title';
+
+export * from './crop';
+export * from './gallery';
+export * from './widget';
+export * from './select';

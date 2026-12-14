@@ -49,8 +49,8 @@ export const Card = () => {
                     <Header data={card} />
 
                     <Stats
-                        rating={card.rating}
-                        votes={card.votes}
+                        rating={0}
+                        votes={0}
                         tags={card.tags ?? []}
                     />
 

@@ -20,11 +20,11 @@ export const GalleryCard = ({ image, alt, className }: Props) => {
             aria-label={`Открыть изображение: ${alt}`}
             className={cn(
                 'group w-36 shrink-0 snap-start cursor-pointer text-left sm:w-44 2xl:w-52',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                 className,
             )}
         >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-dark-card">
+            <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-dark-card">
                 <img
                     src={src}
                     alt={alt}

@@ -18,7 +18,7 @@ export const GalleryPreview = ({ previews, removing, onRemove, disabled = false 
                     <div
                         key={url}
                         className={cn(
-                            'group relative aspect-[4/3] overflow-hidden rounded-lg bg-dark-card',
+                            'group relative aspect-4/3 overflow-hidden rounded-lg bg-dark-card',
                             'animate-[fadeIn_0.25s_ease-out]',
                             isRemoving && 'animate-[fadeOut_0.2s_ease-in_forwards]',
                         )}
@@ -48,7 +48,7 @@ export const GalleryPreview = ({ previews, removing, onRemove, disabled = false 
                                 'absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white',
                                 'opacity-0 transition-all duration-200',
                                 'hover:scale-110 hover:bg-dragon',
-                                'focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                                'focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                                 'group-hover:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100',
                                 disabled && 'cursor-not-allowed',
                             )}

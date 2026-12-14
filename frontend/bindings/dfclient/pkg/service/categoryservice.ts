@@ -29,6 +29,9 @@ export function DeleteSubCategory(id: number): $CancellablePromise<void> {
     return $Call.ByID(712763489, id);
 }
 
+/**
+ * GetCategories — публичный метод: токен опционален.
+ */
 export function GetCategories(): $CancellablePromise<$models.CategoryListResult> {
     return $Call.ByID(1860907222);
 }

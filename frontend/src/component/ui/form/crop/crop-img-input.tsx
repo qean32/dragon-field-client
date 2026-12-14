@@ -2,7 +2,7 @@ import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useModal } from '@/store';
 import { CropModal } from './crop-modal';
-import { blobFile, cn, fileValueToPreview, getStaticUrl } from '@/lib/func';
+import { fileToDataUrl, cn, fileValueToPreview, getStaticUrl } from '@/lib/func';
 import type { FileValue } from '@/model';
 
 interface Props {
@@ -46,7 +46,7 @@ export const CropImgInput: React.FC<Props> = ({
             if (!f) return;
 
             try {
-                const dataUrl = await blobFile(f);
+                const dataUrl = await fileToDataUrl(f);
                 open(CropModal, {
                     src: dataUrl,
                     aspect,

@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/func';
 import { Title } from '../../ui/title';
-import { HiddenButton } from '../../ui/form';
+import { TextButton } from '../../ui/form';
 
 interface Props {
     title?: string;
@@ -84,20 +84,20 @@ export const Description = ({
                 {needsToggle && !expanded && (
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-dark to-transparent"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-dark to-transparent"
                     />
                 )}
             </div>
 
             {needsToggle && (
-                <HiddenButton
+                <TextButton
                     className="pt-2"
                     onClick={() => setExpanded((v) => !v)}
                     aria-expanded={expanded}
                     aria-controls={contentId}
                 >
                     {expanded ? 'Свернуть' : 'Читать полностью'}
-                </HiddenButton>
+                </TextButton>
             )}
         </section>
     );

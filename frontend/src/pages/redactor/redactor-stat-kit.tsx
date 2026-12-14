@@ -2,11 +2,11 @@ import * as React from 'react';
 import { useParams } from 'react-router-dom';
 import { Layout } from '@/component/core';
 import { NoFoundNotification } from '@/component/widget';
-import { StatKitForm } from '@/component/widget/form/modal/stat-kit-form';
+import { StatKitForm } from '@/component/widget/form/modal/stat-kit';
 import { useGetRequest } from '@/lib/hook';
 import type { StatKit } from '@/model';
 import { statKitService } from '@/service';
-import { modeEnum } from '@/lib/mode';
+import { modeEnum } from '@/config';
 
 interface ShellProps {
     mode: modeEnum;
@@ -29,7 +29,7 @@ const RedactorShell = ({ mode, children }: ShellProps) => (
                         ? 'Редактирование набора статов'
                         : 'Создание набора статов'}
                 </h1>
-                <div className="mt-1 h-1 w-16 rounded-full bg-gradient-to-r from-dragon-magic to-transparent" />
+                <div className="mt-1 h-1 w-16 rounded-full bg-linear-to-r from-dragon-magic to-transparent" />
             </header>
 
             <div className="rounded-2xl bg-dark-primary/60 p-5 shadow-2xl backdrop-blur-sm sm:p-7 2xl:p-9">

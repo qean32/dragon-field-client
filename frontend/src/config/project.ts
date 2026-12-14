@@ -8,6 +8,11 @@ type KitType = {
     aspect: number;
 };
 
+export enum modeEnum {
+    update = "update",
+    create = "create"
+}
+
 export const createCardKit: Record<string, KitType> = {
     character: {
         aspect: 4 / 5,

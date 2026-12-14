@@ -2,7 +2,7 @@ import * as React from 'react';
 import { FormProvider, useWatch } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { LogoIcon, ThreePointIcon } from '@/assets/icon';
-import { HiddenButton, Search, Select, SetTags, Title } from '@/component/ui';
+import { TextButton, Search, Select, SetTags, Title } from '@/component/ui';
 import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
 import { useMyForm, useDebouncedCallback } from '@/lib/hook';
 import { filterSchema } from '@/model';
@@ -14,9 +14,7 @@ interface Props {
 }
 
 export const FilterCatalog = ({ className, onChange }: Props) => {
-    const { form, clear } = useMyForm(filterSchema, async () => { }, {
-        toastOnError: false,
-    });
+    const { form, clear } = useMyForm(filterSchema, async () => { });
 
     const { categories } = useCategories();
 
@@ -58,9 +56,9 @@ export const FilterCatalog = ({ className, onChange }: Props) => {
                                 Фильтры
                             </Title>
                         </div>
-                        <HiddenButton onClick={() => clear()} className="shrink-0">
+                        <TextButton onClick={() => clear()} className="shrink-0">
                             Сбросить
-                        </HiddenButton>
+                        </TextButton>
                     </div>
 
                     <Search name="search" placeholder="Поиск..." />

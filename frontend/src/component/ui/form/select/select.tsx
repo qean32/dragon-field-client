@@ -2,13 +2,13 @@ import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { Portal } from '@/component/core';
-import { Option, type optionInterface } from './option';
+import { Option, type OptionItem } from './option';
 import { useSelect } from '@/lib/hook';
 
 interface Props {
     icon: React.ReactNode;
     title: string;
-    options: optionInterface[];
+    options: OptionItem[];
     className?: string;
     value?: number | string | null;
     name: string;
@@ -98,7 +98,7 @@ export const Select = ({
                     'flex w-full min-w-0 items-center justify-between gap-2',
                     'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
                     'cursor-pointer transition-colors',
-                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
                     disabled && 'cursor-not-allowed opacity-50',
                 )}
             >

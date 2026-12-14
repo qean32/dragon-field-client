@@ -1,6 +1,6 @@
 import { FileValue } from "@/model";
 import { FileUploadInput } from "../../../bindings/dfclient/pkg/service";
-import { blobFile } from "./blob-file";
+import { fileToDataUrl } from "./file-to-data-url";
 
 export const isFileUploadInput = (v: unknown): v is FileUploadInput => {
     if (!v || typeof v !== "object") return false;
@@ -18,7 +18,7 @@ export const isUrlLike = (s: string): boolean =>
     s.startsWith("/") || /^https?:\/\//i.test(s);
 
 export const fileToUploadInput = async (file: File): Promise<FileUploadInput> => {
-    const dataUrl = await blobFile(file);
+    const dataUrl = await fileToDataUrl(file);
     const base64 = dataUrl.split(",", 2)[1] ?? "";
     return { filename: file.name, mimeType: file.type, content: base64 };
 };
@@ -37,7 +37,7 @@ export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> => {
             try {
                 const res = await fetch(v.filename);
                 const blob = await res.blob();
-                const dataUrl = await blobFile(new File([blob], v.filename));
+                const dataUrl = await fileToDataUrl(new File([blob], v.filename));
                 const base64 = dataUrl.split(",", 2)[1] ?? "";
                 return { filename: v.filename, mimeType: v.mimeType, content: base64 };
             } catch (e) {

@@ -21,10 +21,16 @@ export function DeleteStat(id: number): $CancellablePromise<void> {
     return $Call.ByID(1293206941, id);
 }
 
+/**
+ * GetStat — публичный метод: токен опционален.
+ */
 export function GetStat(id: number): $CancellablePromise<model$0.Stat> {
     return $Call.ByID(625076650, id);
 }
 
+/**
+ * GetStats — публичный метод: токен опционален.
+ */
 export function GetStats(skip: number, take: number, search: string | null): $CancellablePromise<$models.StatListResult> {
     return $Call.ByID(2143494299, skip, take, search);
 }

@@ -44,7 +44,7 @@ export const GoogleButton = ({
                 'text-[13px] font-medium text-[#3c4043] sm:text-sm',
                 'cursor-pointer select-none transition-[color,box-shadow] duration-200',
                 'hover:shadow-sm mt-1',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]',
                 'disabled:opacity-45 disabled:cursor-not-allowed',
                 fullWidth && 'w-full',
                 className,

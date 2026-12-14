@@ -4,7 +4,7 @@ import { useMyForm } from '@/lib/hook';
 import { statKitSchema, type StatKit } from '@/model';
 import { statKitService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
-import { modeEnum } from '@/pages';
+import { modeEnum } from '@/config';
 
 interface Props {
     defaultValues?: Partial<ReturnType<typeof statKitSchema.parse>>;
@@ -55,14 +55,6 @@ export const StatKitForm = ({
                     onClose?.();
                 },
             });
-        },
-        {
-            defaultValues,
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
-            },
         },
     );
 

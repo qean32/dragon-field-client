@@ -28,7 +28,7 @@ export const SetTags = ({
 }: Props) => {
     const { tags, loading, error } = useTags();
 
-    const options = React.useMemo<optionInterface[]>(
+    const options = React.useMemo<OptionItem[]>(
         () =>
             (tags ?? []).map((tag) => ({
                 value: tag.id,

@@ -4,7 +4,6 @@ import { cn } from '@/lib/func';
 interface CheckboxProps extends Omit<React.ComponentProps<'input'>, 'type'> {
     title: React.ReactNode;
     className?: string;
-    /** Класс для кастомного чекбокса (span). */
     boxClassName?: string;
 }
 
@@ -40,7 +39,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
                         aria-hidden="true"
                         className={cn(
                             'checkbox-pop-label-span mt-0.5 shrink-0',
-                            'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-platinum',
+                            'peer-peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-platinum',
                             boxClassName,
                         )}
                     />

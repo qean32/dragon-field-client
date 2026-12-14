@@ -2,9 +2,8 @@ export * from "./auth"
 export * from "./registration"
 export * from './card';
 export * from './comment';
-export * from './modal/tag';
 export * from './reset-password';
 export * from './change-password';
-export * from './modal/category';
-export * from './modal/subcategory-form';
 export * from './filter-catalog';
+
+export * from './modal';

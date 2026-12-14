@@ -1,4 +1,4 @@
-import { TrashIcon, PlusIcon } from '@/assets/icon';
+import { TrashIcon } from '@/assets/icon';
 import type { Category, SubCategory } from '@/model';
 import { Button } from '../form';
 
@@ -7,7 +7,6 @@ interface Props {
     onDeleteCategory: (category: Category) => void;
     onDeleteSub: (category: Category, sub: SubCategory) => void;
     onCreateSub: (category: Category) => void;
-    /** Блокирует действия, пока идёт запрос. */
     busy?: boolean;
 }
 
@@ -25,8 +24,8 @@ export const CategoryCard = ({
             <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-platinum/5 blur-2xl opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
 
             <header className="relative flex items-center gap-3 border-b border-border-hover/60 px-5 py-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-gradient-to-br from-dark-primary to-darkness text-platinum">
-                    {/* TODO: иконка категории */}
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-hover bg-linear-to-br from-dark-primary to-darkness text-platinum">
+                    {category.name[0]}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -64,7 +63,6 @@ export const CategoryCard = ({
                     aria-label={`Создать подкатегорию в ${category.name}`}
                     className="h-9 shrink-0 gap-1.5"
                 >
-                    <PlusIcon className="h-4 w-4 sm:hidden" />
                     <span className="hidden sm:inline">Добавить</span>
                 </Button>
             </header>

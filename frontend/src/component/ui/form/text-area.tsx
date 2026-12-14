@@ -5,7 +5,7 @@ import { Title } from '../title';
 
 interface Props {
     className?: string;
-    title: string;
+    label: string;
     name: string;
     placeholder?: string;
     disabled?: boolean;
@@ -14,7 +14,7 @@ interface Props {
 
 export const TextArea: React.FC<Props> = ({
     className,
-    title,
+    label,
     name,
     placeholder = '...',
     disabled = false,
@@ -32,7 +32,7 @@ export const TextArea: React.FC<Props> = ({
     return (
         <div>
             <label htmlFor={id}>
-                <Title size="sm">{title}</Title>
+                <Title size="sm">{label}</Title>
             </label>
             <div className="relative mt-3">
                 <textarea

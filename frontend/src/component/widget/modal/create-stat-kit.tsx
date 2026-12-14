@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { StatKitForm } from '@/component/widget/form/modal/stat-kit-form';
-import { modeEnum } from '@/pages';
+import { StatKitForm } from '@/component/widget/form/modal/stat-kit';
 import type { StatKit } from '@/model';
+import { modeEnum } from '@/config';
 
 interface Props {
     onClose: () => void;

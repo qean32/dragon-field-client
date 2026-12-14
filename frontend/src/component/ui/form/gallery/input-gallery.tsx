@@ -31,14 +31,12 @@ export const GalleryInput: React.FC<Props> = ({
         inputRef,
         dragOver,
         removing,
-        reading,
         handleFiles,
         handleDrop,
         handleDragEnter,
         handleDragLeave,
         handleDragOver,
         remove,
-        clearError,
     } = useGallery({ name, max, accept, onChange, disabled });
 
     const errorId = React.useId();
@@ -58,7 +56,6 @@ export const GalleryInput: React.FC<Props> = ({
                 count={files.length}
                 max={max}
                 dragOver={dragOver}
-                reading={reading}
                 hasError={!!error}
                 disabled={disabled}
                 describedBy={error ? errorId : undefined}

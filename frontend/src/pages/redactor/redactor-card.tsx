@@ -2,12 +2,11 @@ import * as React from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Layout } from '@/component/core';
 import { CardForm, NoFoundNotification } from '@/component/widget';
-import { createCardKit } from '@/config';
+import { createCardKit, modeEnum } from '@/config';
 import { useGetRequest } from '@/lib/hook';
 import { cardService } from '@/service';
 import { isFileUploadInput, isDataUrl, isUrlLike } from '@/lib/func';
 import { useCategories, useStats } from '@/store';
-import { modeEnum } from '@/pages'; // ← импорт, не дублирование
 import type { Card, cardFormSchema, FileValue } from '@/model';
 
 const toDefaultUpload = (s: unknown): FileValue | null => {
@@ -52,7 +51,7 @@ const RedactorShell = ({ mode, children, breadcrumbLabel }: ShellProps) => (
                         ? 'Редактирование карточки'
                         : 'Создание карточки'}
                 </h1>
-                <div className="mt-1 h-1 w-16 rounded-full bg-gradient-to-r from-dragon-magic to-transparent" />
+                <div className="mt-1 h-1 w-16 rounded-full bg-linear-to-r from-dragon-magic to-transparent" />
             </header>
 
             <div className="rounded-2xl bg-dark-primary/60 p-5 shadow-2xl backdrop-blur-sm sm:p-7 2xl:p-9">

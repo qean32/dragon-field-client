@@ -29,13 +29,13 @@ export const NeedAuth = ({ className }: Props) => {
                     <Link
                         to="/auth"
                         state={{ from: location }}
-                        className="text-sm text-magic-light underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+                        className="text-sm text-magic-light underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
                     >
                         Авторизоваться
                     </Link>
                     <Link
                         to="/"
-                        className="text-sm text-text-secondary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+                        className="text-sm text-text-secondary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
                     >
                         На главную
                     </Link>

@@ -109,7 +109,7 @@ export const AttachmentInput = ({
                     aria-label="Прикрепить файлы"
                     className={cn(
                         'flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 transition-colors',
-                        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum',
                         isDisabled
                             ? 'cursor-not-allowed opacity-40'
                             : 'hover:border-white/30 hover:bg-white/5',
@@ -204,7 +204,7 @@ export const AttachmentInput = ({
                                 onClick={() => handleRemove(p.key)}
                                 disabled={disabled}
                                 aria-label={`Удалить файл ${p.name}`}
-                                className="ml-1 text-smoke-muted transition-colors hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+                                className="ml-1 text-smoke-muted transition-colors hover:text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
                             >
                                 <svg
                                     width="14"

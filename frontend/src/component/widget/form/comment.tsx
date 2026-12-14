@@ -30,14 +30,6 @@ export const CommentForm = ({ cardId, className, onCreated }: Props) => {
                 },
             });
         },
-        {
-            defaultValues: { message: '', files: [] },
-            toastOnError: false,
-            onInvalid: (errors) => {
-                const first = Object.values(errors)[0]?.message;
-                toast_(typeof first === 'string' ? first : 'Проверьте комментарий');
-            },
-        },
     );
 
     const { isSubmitting } = form.formState;

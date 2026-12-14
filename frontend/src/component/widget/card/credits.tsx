@@ -25,7 +25,7 @@ export const Credits = ({ author, onClick, className }: Props) => {
                 to={`/profile/${author.id}`}
                 onClick={onClick}
                 title={name}
-                className="truncate text-magic-light hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
+                className="truncate text-magic-light hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-platinum"
             >
                 {name}
             </Link>

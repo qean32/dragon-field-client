@@ -1,9 +1,9 @@
 import { useId } from 'react';
-import { StatKitForm } from '@/component/widget/form/modal/stat-kit-form';
+import { StatKitForm } from '@/component/widget/form/modal/stat-kit';
 import { useGetRequest } from '@/lib/hook';
-import { modeEnum } from '@/pages';
 import { statKitService } from '@/service';
 import type { StatKit } from '@/model';
+import { modeEnum } from '@/config';
 
 interface Props {
     statKitId: number;
