@@ -1,4 +1,4 @@
-import { useUser } from '@/store';
+import { useUser } from '@/store/user';
 import React from 'react'
 
 interface Props {

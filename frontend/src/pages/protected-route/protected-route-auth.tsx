@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { NeedAuth } from '@/pages';
-import { useUser } from '@/store';
+import { useUser } from '@/store/user';
 
 interface Props {
     children: React.ReactNode;

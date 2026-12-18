@@ -80,9 +80,9 @@ export const MultipleSelect = ({
         (next: number[]) => {
             onChange?.(next);
             if (valueProp !== undefined) return;
-            // В uncontrolled режиме форма обновится через useEffect
+            setValue(name, next, { shouldValidate: true, shouldDirty: true });
         },
-        [valueProp, onChange],
+        [valueProp, onChange, name, setValue],
     );
 
     const handleSelect = React.useCallback(
@@ -178,7 +178,7 @@ export const MultipleSelect = ({
 
                         <div
                             role="group"
-                            className="flex max-h-[40vh] flex-row flex-wrap gap-2 overflow-y-auto"
+                            className="flex max-h-[40vh] flex-row flex-wrap gap-2 overflow-y-auto p-1"
                         >
                             {!isEmpty ? (
                                 filteredOptions.map((opt) => (

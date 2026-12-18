@@ -11,8 +11,8 @@ import {
     LogoIcon,
 } from '@/assets/icon';
 import { useBack } from '@/lib/hook';
-import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
 import { ViewAdmin } from '@/component/core/protected';
+import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
 
 interface Props {
     className?: string;

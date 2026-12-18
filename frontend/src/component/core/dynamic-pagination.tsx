@@ -54,7 +54,7 @@ export const DynamicPagination = <T extends idType, P extends BaseParam = Filter
                 </div>
             )}
 
-            {loading && <Loading />}
+            {/* {loading && <Loading />} */}
 
             {isEmpty && !loading && !error && (
                 <NoFoundNotification message={emptyMessage} />

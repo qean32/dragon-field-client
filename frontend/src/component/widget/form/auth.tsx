@@ -5,7 +5,7 @@ import { useMyForm } from '@/lib/hook';
 import { authSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
 import { handleRequest, setToken, toast_ } from '@/lib/func';
-import { useUser } from '@/store';
+import { useUser } from '@/store/user';
 
 interface Props {
     onSwitch: () => void;

@@ -35,36 +35,18 @@ export const Option = React.memo(
                 onClick={handleClick}
                 title={!multiple ? label : undefined}
                 className={cn(
-                    'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors',
+                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors',
                     multiple && 'bg-darkness',
                     !multiple && 'hover:bg-darkness',
-                    isActive
-                        ? 'text-dragon-text-primary'
-                        : 'text-dragon-text-secondary hover:text-dragon-text-primary',
+                    isActive && 'text-dragon',
                     isActive &&
                     (multiple
-                        ? 'outline-1 outline-dragon ring-1 ring-dragon-magic'
+                        ? 'outline-1 outline-dragon text-dragon'
                         : 'bg-dragon-magic/20'),
                     disabled && 'cursor-not-allowed opacity-50',
                 )}
             >
-                <span className={cn('text-left', !multiple && 'truncate')}>{label}</span>
-                {isActive && (
-                    <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className="shrink-0 text-dragon"
-                    >
-                        <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                )}
+                {label}
             </button>
         );
     },

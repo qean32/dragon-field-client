@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Button, FileLink } from '@/component/ui';
-import { useUser } from '@/store';
+import { useUser } from '@/store/user';
 import type { Comment } from '@/model';
 import { cn } from '@/lib/func';
 

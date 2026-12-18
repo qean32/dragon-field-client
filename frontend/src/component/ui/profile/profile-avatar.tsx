@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/func';
-import { useUser } from '@/store';
+import { useUser } from '@/store/user';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 

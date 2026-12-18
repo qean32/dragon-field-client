@@ -29,12 +29,14 @@ class AppErrorBoundary extends React.Component<
     render() {
         if (this.state.error) {
             return (
-                <div role="alert" style={{ padding: 24 }}>
-                    <h1>Что-то пошло не так</h1>
-                    <pre style={{ whiteSpace: 'pre-wrap' }}>
-                        {this.state.error.message}
-                    </pre>
-                    <button onClick={() => location.reload()}>Перезагрузить</button>
+                <div className="flex items-center justify-center w-[100vh] h-screen">
+                    <div role="alert" style={{ padding: 24 }}>
+                        <h1>Что-то пошло не так</h1>
+                        <pre style={{ whiteSpace: 'pre-wrap' }}>
+                            {this.state.error.message}
+                        </pre>
+                        <button onClick={() => location.reload()}>Перезагрузить</button>
+                    </div>
                 </div>
             );
         }
