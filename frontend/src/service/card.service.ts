@@ -12,6 +12,7 @@ import type {
 import type { Card } from '../../bindings/dfclient/pkg/model/models';
 import type { cardFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
+import { BaseService, validateId } from './base.service';
 
 export interface CardFilters {
     skip?: number;
@@ -23,9 +24,7 @@ export interface CardFilters {
     tagIds?: number[];
 }
 
-const DEFAULT_TAKE = 20;
-
-export class CardService {
+export class CardService extends BaseService {
     async create(data: cardFormSchema): Promise<Card> {
         const label = data.label ? await toUploadInput(data.label) : null;
         const gallery = data.gallery?.length
@@ -47,13 +46,14 @@ export class CardService {
     }
 
     get(id: number): Promise<Card> {
+        validateId(id);
         return GetCard(id);
     }
 
     list(filters: CardFilters = {}): Promise<CardListResult> {
         return GetCards(
             filters.skip ?? 0,
-            filters.take ?? DEFAULT_TAKE,
+            filters.take ?? this.defaultTake,
             filters.categoryId ?? null,
             filters.subCategoryId ?? null,
             filters.authorId ?? null,
@@ -63,6 +63,7 @@ export class CardService {
     }
 
     update(req: UpdateCardInput): Promise<Card> {
+        validateId(req.id);
         return UpdateCard({
             id: req.id,
             categoryId: req.categoryId ?? null,
@@ -80,9 +81,7 @@ export class CardService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`delete: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteCard(id);
     }
 }

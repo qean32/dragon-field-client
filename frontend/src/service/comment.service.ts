@@ -5,8 +5,9 @@ import {
 import type { Comment } from '@/model';
 import type { commentFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
+import { BaseService, validateId } from './base.service';
 
-export class CommentService {
+export class CommentService extends BaseService {
     async create(data: commentFormSchema & { cardId: number }): Promise<Comment> {
         const files = data.files?.length
             ? await Promise.all(data.files.map(toUploadInput))
@@ -20,9 +21,7 @@ export class CommentService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`deleteComment: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteComment(id);
     }
 }

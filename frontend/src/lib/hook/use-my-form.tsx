@@ -1,39 +1,39 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as reactHookForm from "react-hook-form";
-import z from "zod";
-import React from "react";
-import { toast_ } from "@/lib/func";
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as reactHookForm from 'react-hook-form';
+import z from 'zod';
+import React from 'react';
+import { toast_ } from '@/lib/func';
 
-interface UseMyFormOpts<T> {
-    defaultValues?: T;
-    onInvalid?: (errors: any) => void;
+interface UseMyFormOpts<T extends z.ZodTypeAny> {
+    defaultValues?: z.infer<T>;
+    onInvalid?: (errors: reactHookForm.FieldErrors<any>) => void;
     toastOnError?: boolean;
 }
 
 export const useMyForm = <T extends z.ZodTypeAny>(
     schema: T,
-    submitCallBack: (data: any) => void,
-    opts?: UseMyFormOpts<z.infer<T>>,
+    submitCallBack: (data: z.infer<T>) => void,
+    opts?: UseMyFormOpts<T>,
 ) => {
-    const uf: any = reactHookForm.useForm;
-    const form = uf({
+    const form = reactHookForm.useForm({
         mode: 'onChange',
-        resolver: (zodResolver as any)(schema),
-        defaultValues: opts?.defaultValues,
+        resolver: zodResolver(schema as unknown as z.ZodType<any, any, any>) as unknown as reactHookForm.Resolver,
+        defaultValues: (opts?.defaultValues ?? {}) as unknown as reactHookForm.FieldValues,
     });
 
-    const onSubmit = (data: any) => {
-        submitCallBack(data);
+    const onSubmit = (data: unknown) => {
+        submitCallBack(data as z.infer<T>);
     };
 
     const onError = React.useCallback(
-        (errors: any) => {
-            Object.keys(errors).forEach((key) => {
-                form.resetField(key);
+        (errors: unknown) => {
+            const errs = errors as reactHookForm.FieldErrors<any>;
+            Object.keys(errs).forEach((key) => {
+                form.resetField(key as string);
             });
-            console.log(errors);
+            console.log(errs);
 
-            opts?.onInvalid?.(errors);
+            opts?.onInvalid?.(errs);
             if (opts?.toastOnError !== false) {
                 toast_('Поля заполнены некорректно');
             }

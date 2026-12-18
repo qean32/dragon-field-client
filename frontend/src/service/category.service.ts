@@ -7,8 +7,9 @@ import {
 } from '../../bindings/dfclient/pkg/service/categoryservice';
 import type { Category, SubCategory } from '../../bindings/dfclient/pkg/model/models';
 import type { CategoryListResult } from '../../bindings/dfclient/pkg/service';
+import { BaseService, validateId } from './base.service';
 
-export class CategoryService {
+export class CategoryService extends BaseService {
     create(name: string): Promise<Category> {
         return CreateCategory(name);
     }
@@ -18,20 +19,17 @@ export class CategoryService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`delete: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteCategory(id);
     }
 
     createSub(categoryId: number, name: string): Promise<SubCategory> {
+        validateId(categoryId);
         return CreateSubCategory(categoryId, name);
     }
 
     async deleteSub(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`deleteSub: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteSubCategory(id);
     }
 }

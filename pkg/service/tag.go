@@ -1,6 +1,8 @@
 package service
 
 import (
+	"context"
+
 	"google.golang.org/grpc"
 
 	tag "dfclient/gen/api/tag"
@@ -21,19 +23,13 @@ func NewTagService(conn *grpc.ClientConn, tokens *TokenService) *TagService {
 }
 
 func (s *TagService) CreateTag(name string) (model.Tag, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.Tag{}, err
-	}
-
-	ctx, cancel := s.ctx()
-	defer cancel()
-
-	res, err := s.client.CreateTag(ctx, token, name)
-	if err != nil {
-		return model.Tag{}, toErrDTO(err)
-	}
-	return tagToModel(res), nil
+	return s.execT(true, func(ctx context.Context, token string) (model.Tag, error) {
+		res, err := s.client.CreateTag(ctx, token, name)
+		if err != nil {
+			return model.Tag{}, err
+		}
+		return tagToModel(res), nil
+	})
 }
 
 type TagListResult struct {
@@ -41,37 +37,30 @@ type TagListResult struct {
 }
 
 func (s *TagService) GetTags(search *string) (TagListResult, error) {
-	token := s.accessTokenOptional()
-	ctx, cancel := s.ctx()
-	defer cancel()
+	return s.execT(false, func(ctx context.Context, token string) (TagListResult, error) {
+		req := &tag.GetTagsRequest{}
+		if search != nil && *search != "" {
+			req.Search = search
+		}
 
-	req := &tag.GetTagsRequest{}
-	if search != nil && *search != "" {
-		req.Search = search
-	}
+		res, err := s.client.GetTags(ctx, token, req)
+		if err != nil {
+			return TagListResult{Tags: make([]model.Tag, 0)}, err
+		}
 
-	res, err := s.client.GetTags(ctx, token, req)
-	if err != nil {
-		return TagListResult{Tags: make([]model.Tag, 0)}, toErrDTO(err)
-	}
-
-	data := res.GetData()
-	out := TagListResult{
-		Tags: make([]model.Tag, 0, len(data)),
-	}
-	for _, t := range data {
-		out.Tags = append(out.Tags, tagToModel(t))
-	}
-	return out, nil
+		data := res.GetData()
+		out := TagListResult{
+			Tags: make([]model.Tag, 0, len(data)),
+		}
+		for _, t := range data {
+			out.Tags = append(out.Tags, tagToModel(t))
+		}
+		return out, nil
+	})
 }
 
 func (s *TagService) DeleteTag(id int32) error {
-	token, err := s.accessToken()
-	if err != nil {
-		return err
-	}
-
-	ctx, cancel := s.ctx()
-	defer cancel()
-	return toErrDTO(s.client.DeleteTag(ctx, token, id))
+	return s.exec(true, func(ctx context.Context, token string) error {
+		return s.client.DeleteTag(ctx, token, id)
+	})
 }

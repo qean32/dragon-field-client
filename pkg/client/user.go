@@ -20,18 +20,18 @@ func NewUserClient(conn *grpc.ClientConn) *UserClient {
 }
 
 func (c *UserClient) UpdateUser(ctx context.Context, token string, req *user.UpdateUserRequest) (*user.PublicUser, error) {
-	if token == "" {
-		return nil, errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return nil, err
 	}
-	if req == nil {
-		return nil, errNilRequest("UpdateUserRequest")
+	if err := requireNonNilRequest(req, "UpdateUserRequest"); err != nil {
+		return nil, err
 	}
 	return c.cc.UpdateUser(WithAuth(ctx, token), req)
 }
 
 func (c *UserClient) GetUser(ctx context.Context, token string, id int32) (*user.PublicUser, error) {
-	if id == 0 {
-		return nil, errRequired("id")
+	if err := requirePositiveID(id, "id"); err != nil {
+		return nil, err
 	}
 	return c.cc.GetUser(WithAuth(ctx, token), &user.GetUserRequest{Id: id})
 }

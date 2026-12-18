@@ -5,8 +5,9 @@ import {
 } from '../../bindings/dfclient/pkg/service/tagservice';
 import type { Tag } from '../../bindings/dfclient/pkg/model/models';
 import type { TagListResult } from '../../bindings/dfclient/pkg/service';
+import { BaseService, validateId } from './base.service';
 
-export class TagService {
+export class TagService extends BaseService {
     create(name: string): Promise<Tag> {
         return CreateTag(name);
     }
@@ -16,9 +17,7 @@ export class TagService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`delete: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteTag(id);
     }
 }

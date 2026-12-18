@@ -20,27 +20,27 @@ func NewCommentClient(conn *grpc.ClientConn) *CommentClient {
 }
 
 func (c *CommentClient) CreateComment(ctx context.Context, token string, req *comment.CreateCommentRequest) (*comment.Comment, error) {
-	if token == "" {
-		return nil, errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return nil, err
 	}
-	if req == nil {
-		return nil, errNilRequest("CreateCommentRequest")
+	if err := requireNonNilRequest(req, "CreateCommentRequest"); err != nil {
+		return nil, err
 	}
-	if req.GetCardId() == 0 {
-		return nil, errRequired("cardId")
+	if err := requirePositiveID(req.GetCardId(), "cardId"); err != nil {
+		return nil, err
 	}
-	if req.GetMessage() == "" {
-		return nil, errRequired("message")
+	if err := requireNonEmpty(req.GetMessage(), "message"); err != nil {
+		return nil, err
 	}
 	return c.cc.CreateComment(WithAuth(ctx, token), req)
 }
 
 func (c *CommentClient) DeleteComment(ctx context.Context, token string, id int32) error {
-	if token == "" {
-		return errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return err
 	}
-	if id == 0 {
-		return errRequired("id")
+	if err := requirePositiveID(id, "id"); err != nil {
+		return err
 	}
 	_, err := c.cc.DeleteComment(WithAuth(ctx, token), &comment.DeleteCommentRequest{Id: id})
 	return err

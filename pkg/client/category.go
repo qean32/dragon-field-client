@@ -20,11 +20,11 @@ func NewCategoryClient(conn *grpc.ClientConn) *CategoryClient {
 }
 
 func (c *CategoryClient) CreateCategory(ctx context.Context, token, name string) (*category.Category, error) {
-	if token == "" {
-		return nil, errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return nil, err
 	}
-	if name == "" {
-		return nil, errRequired("name")
+	if err := requireNonEmpty(name, "name"); err != nil {
+		return nil, err
 	}
 	return c.cc.CreateCategory(WithAuth(ctx, token), &category.CreateCategoryRequest{Name: name})
 }
@@ -37,38 +37,38 @@ func (c *CategoryClient) GetCategories(ctx context.Context, token string, req *c
 }
 
 func (c *CategoryClient) DeleteCategory(ctx context.Context, token string, id int32) error {
-	if token == "" {
-		return errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return err
 	}
-	if id == 0 {
-		return errRequired("id")
+	if err := requirePositiveID(id, "id"); err != nil {
+		return err
 	}
 	_, err := c.cc.DeleteCategory(WithAuth(ctx, token), &category.DeleteCategoryRequest{Id: id})
 	return err
 }
 
 func (c *CategoryClient) CreateSubCategory(ctx context.Context, token string, req *category.CreateSubCategoryRequest) (*category.SubCategory, error) {
-	if token == "" {
-		return nil, errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return nil, err
 	}
-	if req == nil {
-		return nil, errNilRequest("CreateSubCategoryRequest")
+	if err := requireNonNilRequest(req, "CreateSubCategoryRequest"); err != nil {
+		return nil, err
 	}
-	if req.GetName() == "" {
-		return nil, errRequired("name")
+	if err := requireNonEmpty(req.GetName(), "name"); err != nil {
+		return nil, err
 	}
-	if req.GetCategoryId() == 0 {
-		return nil, errRequired("categoryId")
+	if err := requirePositiveID(req.GetCategoryId(), "categoryId"); err != nil {
+		return nil, err
 	}
 	return c.cc.CreateSubCategory(WithAuth(ctx, token), req)
 }
 
 func (c *CategoryClient) DeleteSubCategory(ctx context.Context, token string, id int32) error {
-	if token == "" {
-		return errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return err
 	}
-	if id == 0 {
-		return errRequired("id")
+	if err := requirePositiveID(id, "id"); err != nil {
+		return err
 	}
 	_, err := c.cc.DeleteSubCategory(WithAuth(ctx, token), &category.DeleteSubCategoryRequest{Id: id})
 	return err

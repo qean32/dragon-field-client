@@ -1,32 +1,35 @@
-import { toast_ } from '@/lib/func';
+import { toast_ } from './toast';
 import { authService } from '@/service';
 
-type ParsedError = { code: string; message: string };
+export interface ParsedError {
+    code: string;
+    message: string;
+}
 
 const WAILS_ERROR_RE = /^([A-Za-z]\w*):\s*([\s\S]*)$/;
 
-function parseWailsError(e: unknown): ParsedError {
+export function parseWailsError(e: unknown): ParsedError {
     const raw = e instanceof Error ? e.message : String(e);
     const m = raw.match(WAILS_ERROR_RE);
     if (m) return { code: m[1], message: m[2] };
     return { code: 'Unknown', message: raw };
 }
 
-type ArgsType<T, R> = {
-    fetch: (data: T) => Promise<R>;
+export interface HandleRequestOptions<T, R> {
     data: T;
+    fetch: (data: T) => Promise<R>;
     callback?: (data: R) => void;
     errcallback?: (error: ParsedError) => void;
     signal?: AbortSignal;
-};
+}
 
-export const handleRequest = async <T, R>({
+export async function handleRequest<T, R>({
     data,
     fetch,
     callback,
     errcallback,
     signal,
-}: ArgsType<T, R>): Promise<R | undefined> => {
+}: HandleRequestOptions<T, R>): Promise<R | undefined> {
     const run = async (retried: boolean): Promise<R | undefined> => {
         if (signal?.aborted) return undefined;
 
@@ -57,4 +60,4 @@ export const handleRequest = async <T, R>({
     };
 
     return run(false);
-};
+}

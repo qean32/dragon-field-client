@@ -20,11 +20,11 @@ func NewTagClient(conn *grpc.ClientConn) *TagClient {
 }
 
 func (c *TagClient) CreateTag(ctx context.Context, token, name string) (*tag.Tag, error) {
-	if token == "" {
-		return nil, errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return nil, err
 	}
-	if name == "" {
-		return nil, errRequired("name")
+	if err := requireNonEmpty(name, "name"); err != nil {
+		return nil, err
 	}
 	return c.cc.CreateTag(WithAuth(ctx, token), &tag.CreateTagRequest{Name: name})
 }
@@ -37,11 +37,11 @@ func (c *TagClient) GetTags(ctx context.Context, token string, req *tag.GetTagsR
 }
 
 func (c *TagClient) DeleteTag(ctx context.Context, token string, id int32) error {
-	if token == "" {
-		return errRequired("token")
+	if err := requireNonEmpty(token, "token"); err != nil {
+		return err
 	}
-	if id == 0 {
-		return errRequired("id")
+	if err := requirePositiveID(id, "id"); err != nil {
+		return err
 	}
 	_, err := c.cc.DeleteTag(WithAuth(ctx, token), &tag.DeleteTagRequest{Id: id})
 	return err

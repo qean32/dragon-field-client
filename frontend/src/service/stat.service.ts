@@ -7,6 +7,7 @@ import {
 } from '../../bindings/dfclient/pkg/service/statservice';
 import type { StatListResult } from '../../bindings/dfclient/pkg/service/index';
 import type { Stat } from '@/model';
+import { BaseService, validateId } from './base.service';
 
 export interface StatFilters {
     skip?: number;
@@ -27,9 +28,7 @@ export interface UpdateStatInput {
     formula?: string | null;
 }
 
-const DEFAULT_TAKE = 20;
-
-export class StatService {
+export class StatService extends BaseService {
     create(data: CreateStatInput): Promise<Stat> {
         return CreateStat(
             data.name,
@@ -39,6 +38,7 @@ export class StatService {
     }
 
     update(req: UpdateStatInput): Promise<Stat> {
+        validateId(req.id);
         return UpdateStat(
             req.id,
             req.name ?? null,
@@ -48,20 +48,19 @@ export class StatService {
     }
 
     async delete(id: number): Promise<void> {
-        if (!Number.isFinite(id) || id <= 0) {
-            throw new Error(`delete: invalid id (${id})`);
-        }
+        validateId(id);
         await DeleteStat(id);
     }
 
     get(id: number): Promise<Stat> {
+        validateId(id);
         return GetStat(id);
     }
 
     list(filters: StatFilters = {}): Promise<StatListResult> {
         return GetStats(
             filters.skip ?? 0,
-            filters.take ?? DEFAULT_TAKE,
+            filters.take ?? this.defaultTake,
             filters.search ?? null,
         );
     }
