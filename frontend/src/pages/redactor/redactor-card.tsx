@@ -7,7 +7,7 @@ import { useGetRequest } from '@/lib/hook';
 import { cardService } from '@/service';
 import { isFileUploadInput, isDataUrl, isUrlLike } from '@/lib/func';
 import { useCategories, useStats } from '@/store';
-import type { Card, cardFormSchema, FileValue } from '@/model';
+import type { Card, FileValue } from '@/model';
 
 const toDefaultUpload = (s: unknown): FileValue | null => {
     if (!s) return null;
@@ -62,17 +62,14 @@ const RedactorShell = ({ mode, children, breadcrumbLabel }: ShellProps) => (
 );
 
 const UpdateCard = ({ id, category }: { id: number; category: string }) => {
-    const { data: card, loading } = useGetRequest<{ id: number }, Card, { id: number }>({
-        buildData: (p) => ({ id: p.id }),
+    const { result: card, loading } = useGetRequest<{ id: number }, Card>({
         fetch: (d) => cardService.get(d.id),
         params: { id },
-        depsKey: id,
-        enabled: !!id,
     });
 
     const { statKits } = useStats();
 
-    const defaultValues = React.useMemo<Partial<cardFormSchema> | undefined>(() => {
+    const defaultValues = React.useMemo(() => {
         if (!card) return undefined;
         return {
             categoryId: card.categoryId,
@@ -119,12 +116,13 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 
 const CreateCard = ({ category }: { category: string }) => {
     const { categories } = useCategories();
-    const statKit = categories?.find((item) => item.id === Number(category))?.statKit;
+    const statKit = categories?.find((item) => item.name === category)?.statKit;
 
     return (
         <RedactorShell mode={modeEnum.create} breadcrumbLabel={category}>
             <CardForm
                 statKit={statKit}
+                defaultValues={createCardKit[category]}
                 {...(createCardKit[category] ?? {})}
                 mode={modeEnum.create}
             />

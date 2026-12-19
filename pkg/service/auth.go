@@ -15,7 +15,6 @@ import (
 type AuthService struct {
 	baseService
 	client *client.AuthClient
-	tokens *TokenService
 }
 
 type AuthResult struct {
@@ -25,7 +24,13 @@ type AuthResult struct {
 }
 
 func NewAuthService(conn *grpc.ClientConn, tokens *TokenService) *AuthService {
-	return &AuthService{client: client.NewAuthClient(conn), tokens: tokens}
+	if tokens == nil {
+		panic("service.NewAuthService: tokens is nil")
+	}
+	return &AuthService{
+		baseService: baseService{tokens: tokens}, // <-- ключевая строка
+		client:      client.NewAuthClient(conn),
+	}
 }
 
 func (s *AuthService) Registration(name, email, password string) (AuthResult, error) {
@@ -39,7 +44,7 @@ func (s *AuthService) Registration(name, email, password string) (AuthResult, er
 }
 
 func (s *AuthService) Auth(email, password string) (AuthResult, error) {
-	return s.execT(true, func(ctx context.Context, token string) (AuthResult, error) {
+	return s.execT(false, func(ctx context.Context, token string) (AuthResult, error) {
 		res, err := s.client.Auth(ctx, email, password)
 		if err != nil {
 			return AuthResult{}, err

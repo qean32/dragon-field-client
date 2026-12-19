@@ -11,14 +11,10 @@ import { useGetRequest } from '@/lib/hook';
 export const Card = () => {
     const { id } = useParams();
     const cardId = Number(id);
-    const hasValidId = !!id && Number.isFinite(cardId) && cardId > 0;
 
-    const { data: card, loading } = useGetRequest<{ id: number }, CardModel, { id: number }>({
-        buildData: (p) => ({ id: p.id }),
+    const { result: card, loading } = useGetRequest<{ id: number }, CardModel>({
         fetch: (d) => cardService.get(d.id),
         params: { id: cardId },
-        depsKey: id,
-        enabled: hasValidId,
     });
 
     if (loading) {

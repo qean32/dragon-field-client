@@ -1,117 +1,55 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { handleRequest } from '../func';
+import { useBoolean } from './use-boolean';
 
 type ParsedError = { code: string; message: string };
 
-type UseGetRequestOptions<T, R, P = void> = {
-    buildData: (params: P) => T;
-    fetch: (data: T) => Promise<R>;
-    params: P;
-    enabled?: boolean;
-    depsKey?: string | number;
-    onSuccess?: (data: R) => void;
-    onError?: (err: ParsedError) => void;
-    onSettled?: () => void;
-    resetOnLoad?: boolean;
+type UseGetRequestOptions<Param, Response> = {
+    fetch: (data: Param) => Promise<Response>;
+    params: Param;
+    onSuccess?: (data: Response) => void;
+    errcallback?: (err: ParsedError) => void;
 };
 
 type UseGetRequestResult<R> = {
     loading: boolean;
-    error: ParsedError | null;
-    data: R | null;
+    error: boolean;
+    result: R | null;
     refetch: () => void;
 };
 
-export const useGetRequest = <T, R, P = void>(
-    opts: UseGetRequestOptions<T, R, P>,
-): UseGetRequestResult<R> => {
+export const useGetRequest = <Param, Response>(
+    opts: UseGetRequestOptions<Param, Response>,
+): UseGetRequestResult<Response> => {
     const {
-        buildData,
         fetch,
-        params,
-        enabled = true,
-        depsKey,
-        onSuccess,
-        onError,
-        onSettled,
-        resetOnLoad = false,
+        params
     } = opts;
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<ParsedError | null>(null);
-    const [data, setData] = useState<R | null>(null);
-    const [tick, setTick] = useState(0);
-
-    const fetchRef = useRef(fetch);
-    const buildRef = useRef(buildData);
-    const paramsRef = useRef(params);
-    const onSuccessRef = useRef(onSuccess);
-    const onErrorRef = useRef(onError);
-    const onSettledRef = useRef(onSettled);
+    const { boolean: loading, on: onLoading, off: offLoading } = useBoolean(true);
+    const { boolean: error, on: onError } = useBoolean();
+    const [result, setResult] = useState<Response | null>(null);
+    const { boolean: tick, swap: refetch } = useBoolean()
 
     useEffect(() => {
-        fetchRef.current = fetch;
-        buildRef.current = buildData;
-        paramsRef.current = params;
-        onSuccessRef.current = onSuccess;
-        onErrorRef.current = onError;
-        onSettledRef.current = onSettled;
-    });
-
-    const refetch = useCallback(() => setTick((t) => t + 1), []);
-
-    const paramsKey = depsKey ?? safeStringify(params);
-
-    useEffect(() => {
-        if (!enabled) {
-            setLoading(false);
-            return;
-        }
-
-        const controller = new AbortController();
-        let cancelled = false;
-
         (async () => {
-            setLoading(true);
-            setError(null);
-            if (resetOnLoad) setData(null);
+            onLoading();
+            onError();
 
-            const result = await handleRequest<T, R>({
-                data: buildRef.current(paramsRef.current),
-                fetch: (d) => fetchRef.current(d),
-                signal: controller.signal,
-                callback: (r) => {
-                    if (cancelled) return;
-                    setData(r);
-                    onSuccessRef.current?.(r);
-                },
-                errcallback: (err) => {
-                    if (cancelled) return;
-                    setError(err);
-                    onErrorRef.current?.(err);
-                },
+            const result = await handleRequest<Param, Response>({
+                data: params,
+                fetch: (d) => fetch(d),
             });
 
-            if (cancelled) return;
-            setLoading(false);
-            onSettledRef.current?.();
-            void result;
+            if (result) {
+                setResult(result)
+            }
         })();
 
         return () => {
-            cancelled = true;
-            controller.abort();
-            setLoading(false);
+            offLoading();
         };
-    }, [enabled, paramsKey, tick, resetOnLoad]);
+    }, [tick]);
 
-    return { loading, error, data, refetch };
+    return { loading, error, result, refetch };
 };
-
-function safeStringify(value: unknown): string {
-    try {
-        return JSON.stringify(value) ?? String(value);
-    } catch {
-        return String(value);
-    }
-}

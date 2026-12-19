@@ -1,36 +1,60 @@
 import { FormProvider } from 'react-hook-form';
-import { Button, FormSectionTitle, TextArea, TextInput } from '@/component/ui';
+import { Button, FormSectionTitle, TextInput, TextArea } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { statSchema, type Stat } from '@/model';
+import { statFormSchema, statSchema, type Stat } from '@/model';
 import { statService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
+import { modeEnum } from '@/config';
 
 interface Props {
+    defaultValues?: statFormSchema;
     className?: string;
+    mode?: modeEnum;
+    statId?: number;
+    onSuccess?: (stat: Stat) => void;
     onClose?: () => void;
-    onSuccess?: (created: Stat) => void;
 }
 
-export const StatForm = ({ className, onClose, onSuccess }: Props) => {
-    const { form, submitHandler } = useMyForm(
-        statSchema,
-        async (data) => {
+export const StatForm = ({
+    className,
+    defaultValues,
+    statId,
+    mode = modeEnum.create,
+    onSuccess,
+    onClose,
+}: Props) => {
+    const isUpdate = mode === modeEnum.update;
+
+    const { form, submitHandler } = useMyForm<statFormSchema>({
+        schema: statSchema,
+        submitCallBack: async (data) => {
+            if (isUpdate && statId == null) {
+                toast_('Не указан id стата');
+                return;
+            }
+
+            const payload = {
+                name: data.name,
+                description: data.description ?? '',
+                formula: data.formula ?? '',
+            };
+
+            const fetchFn = isUpdate
+                ? () => statService.update({ id: statId!, ...payload })
+                : () => statService.create(payload);
+
             await handleRequest({
                 data,
-                fetch: (d) =>
-                    statService.create({
-                        name: d.name,
-                        description: d.description ?? '',
-                        formula: d.formula ?? '',
-                    }),
-                callback: (created) => {
-                    toast_('Стат создан');
-                    onSuccess?.(created);
+                fetch: fetchFn,
+                callback: (stat) => {
+                    toast_(isUpdate ? 'Стат обновлён' : 'Стат создан');
+                    onSuccess?.(stat);
                     onClose?.();
                 },
             });
         },
-    );
+        defaultValues,
+    });
 
     const { isSubmitting } = form.formState;
 
@@ -48,25 +72,25 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                         label="Название стата"
                         placeholder="Например, Сила"
                     />
-                </section>
-
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Описание</FormSectionTitle>
                     <TextArea
                         name="description"
-                        label="Что делает стат (необязательно)"
+                        label="Описание"
+                        placeholder="Что делает этот стат"
+                        rows={3}
                     />
                 </section>
 
                 <section className="flex flex-col gap-4">
                     <FormSectionTitle>Формула</FormSectionTitle>
-                    <TextArea
+                    <TextInput
                         name="formula"
-                        label="Формула расчёта"
-                        placeholder="Например: base + level * 2"
+                        label="Формула (необязательно)"
+                        placeholder="Например: Сила * 2 + Ловкость"
                     />
                     <p className="text-sm text-smoke-muted">
-                        Максимум — 2000 символов.
+                        Если формула не задана — стат заполняется вручную при
+                        создании карточки. Если задана — значение вычисляется
+                        автоматически из других статов набора.
                     </p>
                 </section>
 
@@ -82,7 +106,7 @@ export const StatForm = ({ className, onClose, onSuccess }: Props) => {
                         </Button>
                     )}
                     <Button type="submit" variant="secondary" loading={isSubmitting}>
-                        Создать стат
+                        {isUpdate ? 'Обновить стат' : 'Создать стат'}
                     </Button>
                 </div>
             </form>

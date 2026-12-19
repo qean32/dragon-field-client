@@ -19,8 +19,10 @@ export const Categories = () => {
     const { open, close } = useModal();
 
     const { items: categories, loading, actions: { deleteItem, pushItem, updateItem } } =
-        useMutationRequest<Category>(() =>
-            categoryService.list().then((r) => r.categories ?? []),
+        useMutationRequest<undefined, { categories: Category[] | null }, Category>(
+            () => categoryService.list(),
+            'categories',
+            { items: [] },
         );
 
     const isEmpty = useMemo(

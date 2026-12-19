@@ -2,7 +2,7 @@ import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Button, GoogleButton, TextButton, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { authSchema } from '@/model';
+import { authFormSchema, authSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
 import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useUser } from '@/store/user';
@@ -15,9 +15,9 @@ export const AuthForm = ({ onSwitch }: Props) => {
     const { setUser } = useUser();
     const navigate = useNavigate();
 
-    const { form, submitHandler } = useMyForm(
-        authSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<authFormSchema>({
+        schema: authSchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: authService.auth,
@@ -32,7 +32,7 @@ export const AuthForm = ({ onSwitch }: Props) => {
                 },
             });
         },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

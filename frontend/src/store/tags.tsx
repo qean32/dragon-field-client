@@ -1,52 +1,36 @@
-import * as React from 'react';
+import { create } from 'zustand';
 import type { Tag } from '@/model';
 import { handleRequest } from '@/lib/func';
 import { tagService } from '@/service';
 
-export type TagsContextValue = {
+interface TagsState {
     tags: Tag[] | null;
+    loading: boolean;
     setTags: React.Dispatch<React.SetStateAction<Tag[] | null>>;
     refetch: () => Promise<void>;
-    loading: boolean;
-};
+}
 
-export const TagsContext = React.createContext<TagsContextValue | null>(null);
+export const useTagsStore = create<TagsState>((set) => ({
+    tags: null,
+    loading: false,
 
-export function TagsProvider({ children }: { children: React.ReactNode }) {
-    const [tags, setTags] = React.useState<Tag[] | null>(null);
-    const [loading, setLoading] = React.useState(false);
+    setTags: (updater) =>
+        set((state) => ({
+            tags: typeof updater === 'function' ? updater(state.tags) : updater,
+        })),
 
-    const refetch = React.useCallback(async () => {
-        setLoading(true);
+    refetch: async () => {
+        set({ loading: true });
         try {
             await handleRequest({
                 data: null,
                 fetch: () => tagService.list(),
-                callback: (data) => setTags(data.tags ?? []),
+                callback: (data) => set({ tags: data.tags ?? [] }),
             });
         } finally {
-            setLoading(false);
+            set({ loading: false });
         }
-    }, []);
+    },
+}));
 
-    React.useEffect(() => {
-        void refetch();
-    }, [refetch]);
-
-    const value = React.useMemo(
-        () => ({ tags, setTags, refetch, loading }),
-        [tags, refetch, loading],
-    );
-
-    return (
-        <TagsContext.Provider value={value}>
-            {children}
-        </TagsContext.Provider>
-    );
-}
-
-export function useTags(): TagsContextValue {
-    const ctx = React.useContext(TagsContext);
-    if (!ctx) throw new Error('useTags must be used within <TagsProvider>');
-    return ctx;
-}
+export const useTags = () => useTagsStore();

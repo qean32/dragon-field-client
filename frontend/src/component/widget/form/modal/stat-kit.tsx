@@ -1,13 +1,13 @@
 import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, SetStats, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { statKitSchema, type StatKit } from '@/model';
+import { statKitFormSchema, statKitSchema, type StatKit } from '@/model';
 import { statKitService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
 
 interface Props {
-    defaultValues?: Partial<ReturnType<typeof statKitSchema.parse>>;
+    defaultValues?: statKitFormSchema;
     className?: string;
     mode?: modeEnum;
     statKitId?: number;
@@ -25,9 +25,9 @@ export const StatKitForm = ({
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
 
-    const { form, submitHandler } = useMyForm(
-        statKitSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<statKitFormSchema>({
+        schema: statKitSchema,
+        submitCallBack: async (data) => {
             if (isUpdate && statKitId == null) {
                 toast_('Не указан id набора');
                 return;
@@ -56,7 +56,8 @@ export const StatKitForm = ({
                 },
             });
         },
-    );
+        defaultValues,
+    });
 
     const { isSubmitting } = form.formState;
 

@@ -21,16 +21,10 @@ export function DeleteCard(id: number): $CancellablePromise<void> {
     return $Call.ByID(2246723097, id);
 }
 
-/**
- * GetCard — публичный метод: токен опционален.
- */
 export function GetCard(id: number): $CancellablePromise<model$0.Card> {
     return $Call.ByID(144678702, id);
 }
 
-/**
- * GetCards — публичный метод: токен опционален.
- */
 export function GetCards(skip: number, take: number, categoryId: number | null, subCategoryId: number | null, authorId: number | null, search: string | null, tagIds: number[] | null): $CancellablePromise<$models.CardListResult> {
     return $Call.ByID(4031242087, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
 }

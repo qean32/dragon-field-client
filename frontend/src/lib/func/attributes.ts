@@ -17,7 +17,9 @@ export const parseAttributes = (raw: string | null | undefined): AttributesMap =
 
 export const stringifyAttributes = (attrs: AttributesMap): string => {
     const cleaned = Object.fromEntries(
-        Object.entries(attrs).filter(([, v]) => v !== null && v !== undefined && v !== ('' as any)),
+        Object.entries(attrs).filter(
+            ([, v]) => v !== undefined && v !== ('' as any),
+        ),
     );
     return JSON.stringify(cleaned);
 };

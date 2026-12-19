@@ -4,7 +4,7 @@ import { useMyForm } from '@/lib/hook';
 import { categorySchema } from '@/model';
 import { categoryService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
-import type { SubCategory } from '@/model';
+import type { SubCategory, subCategoryFormSchema } from '@/model';
 
 const subCategorySchema = categorySchema.pick({ name: true });
 
@@ -16,9 +16,9 @@ interface Props {
 }
 
 export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: Props) => {
-    const { form, submitHandler } = useMyForm(
-        subCategorySchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<subCategoryFormSchema>({
+        schema: subCategorySchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: (d) => categoryService.createSub(categoryId, d.name),
@@ -29,7 +29,7 @@ export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: P
                 },
             });
         },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

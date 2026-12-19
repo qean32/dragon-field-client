@@ -15,11 +15,11 @@ import { useMyForm } from '@/lib/hook';
 import { cardSchema } from '@/model';
 import { cardService } from '@/service';
 import { handleRequest, toast_, cn, toUploadInput, isFileUploadInput } from '@/lib/func';
-import type { StatKit } from '@/model';
+import type { cardFormSchema, StatKit } from '@/model';
 import { modeEnum } from '@/config';
 
 interface Props {
-    defaultValues?: Partial<ReturnType<typeof cardSchema.parse>>;
+    defaultValues?: cardFormSchema;
     aspect?: number;
     className?: string;
     mode?: modeEnum;
@@ -38,9 +38,9 @@ export const CardForm = ({
     const navigate = useNavigate();
     const isUpdate = mode === modeEnum.update;
 
-    const { form, submitHandler } = useMyForm(
-        cardSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<cardFormSchema>({
+        schema: cardSchema,
+        submitCallBack: async (data) => {
             if (isUpdate && cardId == null) {
                 toast_('Не указан id карточки');
                 return;
@@ -88,8 +88,10 @@ export const CardForm = ({
                     navigate(isUpdate ? `/card/${cardId}` : '/catalog');
                 },
             });
-        }
-    );
+        },
+        defaultValues,
+    });
+    console.log(defaultValues)
 
     const { isSubmitting } = form.formState;
 

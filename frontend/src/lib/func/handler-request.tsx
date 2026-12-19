@@ -16,11 +16,10 @@ export function parseWailsError(e: unknown): ParsedError {
 }
 
 export interface HandleRequestOptions<T, R> {
-    data: T;
+    data: T | undefined;
     fetch: (data: T) => Promise<R>;
     callback?: (data: R) => void;
     errcallback?: (error: ParsedError) => void;
-    signal?: AbortSignal;
 }
 
 export async function handleRequest<T, R>({
@@ -28,19 +27,18 @@ export async function handleRequest<T, R>({
     fetch,
     callback,
     errcallback,
-    signal,
 }: HandleRequestOptions<T, R>): Promise<R | undefined> {
     const run = async (retried: boolean): Promise<R | undefined> => {
-        if (signal?.aborted) return undefined;
 
         try {
+            // @ts-ignore
             const response = await fetch(data);
             callback?.(response);
             return response;
         } catch (err) {
             const parsed = parseWailsError(err);
 
-            if (parsed.code === 'Unauthenticated' && !retried && !signal?.aborted) {
+            if (parsed.code === 'Unauthenticated' && !retried) {
                 try {
                     await authService.refresh();
                 } catch (refreshErr) {
@@ -52,7 +50,6 @@ export async function handleRequest<T, R>({
                 return run(true);
             }
 
-            console.error('error:', parsed.code, parsed.message);
             errcallback?.(parsed);
             toast_(parsed.message);
             return undefined;

@@ -28,20 +28,18 @@ export const StatKitSelect = ({
     take = 1000,
     enabled = true,
 }: Props) => {
-    const { data, loading, error } = useGetRequest<unknown, StatKitListResult, void>({
-        buildData: () => ({}),
-        fetch: () => statKitService.list({ take }),
-        params: undefined,
-        enabled,
+    const { result, loading, error } = useGetRequest<{ take: number }, StatKitListResult>({
+        fetch: (params) => statKitService.list(params),
+        params: { take },
     });
 
     const options = React.useMemo<OptionItem[]>(
         () =>
-            data?.statKits?.map((k) => ({
+            result?.statKits?.map((k) => ({
                 value: k.id,
                 label: k.name,
             })) ?? [],
-        [data],
+        [result],
     );
 
     const anyLabel = loading

@@ -26,7 +26,7 @@ export const GalleryInput: React.FC<Props> = ({
 }) => {
     const {
         files,
-        previews,
+        entries,
         error,
         inputRef,
         dragOver,
@@ -69,7 +69,7 @@ export const GalleryInput: React.FC<Props> = ({
             />
 
             <GalleryPreview
-                previews={previews}
+                entries={entries}
                 removing={removing}
                 onRemove={remove}
                 disabled={disabled}

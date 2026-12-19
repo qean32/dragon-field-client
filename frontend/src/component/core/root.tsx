@@ -1,12 +1,7 @@
+import { useBootstrap } from '@/store';
 import React from 'react';
 import { Toaster } from 'react-hot-toast';
-import {
-    CategoriesProvider,
-    StatsProvider,
-    TagsProvider,
-    UserProvider,
-} from '@/store';
-import { ModalProvider } from '@/store/modal';
+import { ModalHost } from './';
 
 interface RootProps {
     children: React.ReactNode;
@@ -44,24 +39,20 @@ class AppErrorBoundary extends React.Component<
     }
 }
 
-export const Root: React.FC<RootProps> = ({ children }) => {
-    const content = (
-        <UserProvider>
-            <StatsProvider>
-                <CategoriesProvider>
-                    <TagsProvider>
-                        <ModalProvider>
-                            {children}
-                            <Toaster
-                                position="bottom-right"
-                                toastOptions={{ duration: 4000 }}
-                            />
-                        </ModalProvider>
-                    </TagsProvider>
-                </CategoriesProvider>
-            </StatsProvider>
-        </UserProvider>
+const AppShell: React.FC<RootProps> = ({ children }) => {
+    useBootstrap();
+
+    return (
+        <>
+            {children}
+            <ModalHost />
+            <Toaster position="bottom-right" toastOptions={{ duration: 4000 }} />
+        </>
     );
+};
+
+export const Root: React.FC<RootProps> = ({ children }) => {
+    const content = <AppShell>{children}</AppShell>;
 
     return (
         <AppErrorBoundary>

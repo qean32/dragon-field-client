@@ -74,10 +74,11 @@ export const Catalog = () => {
 
                 <div className="flex min-w-0 flex-1 flex-col">
                     <DynamicPagination<CardModel, CardFilters, CardListResult>
-                        fn={cardService.list}
+                        fatchFn={cardService.list}
                         param={param}
                         className="grid grid-cols-2 gap-4 transition duration-1000 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
                         arrayKey="cards"
+                        totalKey="total"
                         ErrorNotification={renderError}
                         Loading={CatalogLoading}
                         renderItem={renderCard}

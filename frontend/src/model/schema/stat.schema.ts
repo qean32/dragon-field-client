@@ -1,26 +1,24 @@
-import z from "zod";
+import z from 'zod';
 
 export const statName = z
     .string({
         error: (issue) =>
-            issue.input === undefined ? "Название стата обязательно" : undefined,
+            issue.input === undefined ? 'Название стата обязательно' : undefined,
     })
-    .min(2, { message: "Минимальная длина - 2" })
-    .max(100, { message: "Максимальная длина - 100" });
+    .min(2, { message: 'Минимальная длина - 2' })
+    .max(100, { message: 'Максимальная длина - 100' });
 
 export const statDescription = z
     .string()
-    .max(1000, { message: "Максимальная длина - 1000" })
+    .max(1000, { message: 'Максимальная длина - 1000' })
     .optional()
-    .default("");
+    .default('');
 
 export const statFormula = z
-    .string({
-        error: (issue) =>
-            issue.input === undefined ? "Формула обязательна" : undefined,
-    })
-    .min(1, { message: "Формула не может быть пустой" })
-    .max(2000, { message: "Максимальная длина - 2000" });
+    .string()
+    .max(2000, { message: 'Максимальная длина - 2000' })
+    .optional()
+    .default('');
 
 export const statSchema = z.object({
     name: statName,
@@ -32,15 +30,17 @@ export const statKitSchema = z.object({
     name: z
         .string({
             error: (issue) =>
-                issue.input === undefined ? "Название набора обязательно" : undefined,
+                issue.input === undefined
+                    ? 'Название набора обязательно'
+                    : undefined,
         })
-        .min(2, { message: "Минимальная длина - 2" })
-        .max(100, { message: "Максимальная длина - 100" }),
+        .min(2, { message: 'Минимальная длина - 2' })
+        .max(100, { message: 'Максимальная длина - 100' }),
     statIds: z
         .array(z.number().int().positive())
         .default([])
         .refine((ids) => new Set(ids).size === ids.length, {
-            message: "Статы не должны повторяться",
+            message: 'Статы не должны повторяться',
         }),
 });
 

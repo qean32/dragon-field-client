@@ -80,22 +80,6 @@ export const CropModal = ({
                 )}
             </div>
 
-            <div className="flex items-center gap-3">
-                <label className="flex flex-1 items-center gap-2 text-xs text-text-secondary">
-                    <span>Масштаб</span>
-                    <input
-                        type="range"
-                        min={1}
-                        max={maxZoom}
-                        step={0.01}
-                        value={zoom}
-                        onChange={(e) => setZoom(Number(e.target.value))}
-                        className="flex-1"
-                        aria-label="Масштаб изображения"
-                    />
-                </label>
-            </div>
-
             <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={onCancel} disabled={busy}>
                     Отмена

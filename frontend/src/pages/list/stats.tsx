@@ -11,6 +11,7 @@ import {
     NoFoundNotification,
     StatKitLoading,
     CreateStatModal,
+    UpdateStatModal,
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
 import type { Stat, StatKit } from '@/model';
@@ -20,8 +21,10 @@ export const StatKits = () => {
     const { open, close } = useModal();
 
     const { items: kits, loading, actions: { deleteItem, pushItem, updateItem } } =
-        useMutationRequest<StatKit>(() =>
-            statKitService.list().then((r) => r.statKits ?? []),
+        useMutationRequest<undefined, { statKits: StatKit[] | null }, StatKit>(
+            statKitService.list,
+            'statKits',
+            { items: [] },
         );
 
     const isEmpty = useMemo(
@@ -115,6 +118,27 @@ export const StatKits = () => {
         [open, close, updateItem],
     );
 
+    const handleUpdateStat = useCallback(
+        (kit: StatKit, stat: Stat) => {
+            open(UpdateStatModal, {
+                statId: stat.id,
+                onSuccess: (updated) => {
+                    updateItem({
+                        ...kit,
+                        stats:
+                            kit.stats?.map((s) =>
+                                s.id === updated.id ? updated : s,
+                            ) ?? [],
+                    });
+                    toast_('Стат обновлён');
+                    close();
+                },
+                onClose: close,
+            });
+        },
+        [open, close, updateItem],
+    );
+
     return (
         <Layout
             breadcrumbs={[
@@ -157,6 +181,7 @@ export const StatKits = () => {
                         <StatKitCard
                             key={kit.id}
                             kit={kit}
+                            onUpdateStat={handleUpdateStat}
                             onUpdate={handleUpdate}
                             onDelete={handleDelete}
                             onDeleteStat={handleDeleteStat}

@@ -1,9 +1,5 @@
 import React from 'react';
 
-/**
- * Возвращает отложенное (debounced) значение.
- * Полезно для поисковых полей и других сценариев с частыми изменениями.
- */
 export function useDebounce<T>(value: T, delay: number = 400): T {
     const [debouncedValue, setDebouncedValue] = React.useState<T>(value);
 
@@ -18,10 +14,6 @@ export function useDebounce<T>(value: T, delay: number = 400): T {
     return debouncedValue;
 }
 
-/**
- * Возвращает debounced-версию колбэка.
- * Вызов откладывается на delay мс после последнего вызова.
- */
 export function useDebouncedCallback<T extends (...args: any[]) => any>(
     callback: T,
     delay: number = 400,

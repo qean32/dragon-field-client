@@ -13,16 +13,10 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-/**
- * GetUser — публичный метод: токен опционален.
- */
 export function GetUser(id: number): $CancellablePromise<model$0.User> {
     return $Call.ByID(2859208548, id);
 }
 
-/**
- * GetUsers — публичный метод: токен опционален.
- */
 export function GetUsers(skip: number, take: number, search: string | null): $CancellablePromise<$models.UserListResult> {
     return $Call.ByID(1595654453, skip, take, search);
 }

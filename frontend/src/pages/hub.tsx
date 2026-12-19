@@ -44,8 +44,19 @@ const pickIcon = (name: string) =>
     ICON_BY_NAME[name.trim().toLowerCase()] ?? DEFAULT_ICON;
 
 export const Hub = () => {
-    const { items: categories = [], loading } = useMutationRequest<Category>(() =>
-        categoryService.list().then((r) => r.categories ?? []),
+    const { items: categories = [], loading } = useMutationRequest<
+        undefined,
+        { categories: Category[] },
+        Category
+    >(
+        () =>
+            categoryService
+                .list()
+                .then((r) => ({ categories: r.categories ?? [] })),
+        'categories',
+        {
+            items: [],
+        },
     );
 
     const items = React.useMemo<HubItem[]>(() => {

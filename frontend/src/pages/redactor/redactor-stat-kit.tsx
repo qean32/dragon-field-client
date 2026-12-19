@@ -40,12 +40,9 @@ const RedactorShell = ({ mode, children }: ShellProps) => (
 );
 
 const UpdateStatKit = ({ id }: { id: number }) => {
-    const { data: kit, loading } = useGetRequest<{ id: number }, StatKit, { id: number }>({
-        buildData: (p) => ({ id: p.id }),
+    const { result: kit, loading } = useGetRequest<{ id: number }, StatKit>({
         fetch: (d) => statKitService.get(d.id),
         params: { id },
-        depsKey: id,
-        enabled: !!id,
     });
 
     if (loading) {

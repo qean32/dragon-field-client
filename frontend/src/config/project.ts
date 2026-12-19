@@ -1,10 +1,8 @@
-import type { cardFormSchema } from '@/model';
-
 export const nameProject = 'DragonField';
 export const slogan = 'Поле дракона';
 
 type KitType = {
-    defaultValues?: Partial<cardFormSchema>;
+    defaultValues?: any;
     aspect: number;
 };
 

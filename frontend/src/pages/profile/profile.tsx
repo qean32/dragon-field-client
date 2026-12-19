@@ -8,14 +8,10 @@ import { userService } from '@/service';
 export const Profile = () => {
     const { id } = useParams();
     const userId = Number(id);
-    const hasValidId = !!id && Number.isFinite(userId);
 
-    const { data: user, error } = useGetRequest<{ id: number }, User, { id: number }>({
-        buildData: (p) => ({ id: p.id }),
+    const { result: user, error } = useGetRequest<{ id: number }, User>({
         fetch: (d) => userService.get(d.id),
         params: { id: userId },
-        depsKey: id,
-        enabled: hasValidId,
     });
 
     return (

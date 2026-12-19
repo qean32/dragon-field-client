@@ -18,15 +18,9 @@ export const UpdateStatKitModal = ({
 }: Props) => {
     const titleId = useId();
 
-    const { data: kit, loading } = useGetRequest<
-        { id: number },
-        StatKit,
-        { id: number }
-    >({
-        buildData: (p) => ({ id: p.id }),
+    const { result: kit, loading } = useGetRequest<{ id: number }, StatKit>({
         fetch: (d) => statKitService.get(d.id),
         params: { id: statKitId },
-        enabled: !!statKitId,
     });
 
     if (loading || !kit) {

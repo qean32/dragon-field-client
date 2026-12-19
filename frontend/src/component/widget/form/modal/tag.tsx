@@ -4,7 +4,7 @@ import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
 import { tagsSchema } from '@/model';
 import { tagService } from '@/service';
-import type { Tag } from '@/model';
+import type { Tag, tagsFormSchema } from '@/model';
 
 interface Props {
     className?: string;
@@ -13,9 +13,9 @@ interface Props {
 }
 
 export const TagForm = ({ className, onClose, onSuccess }: Props) => {
-    const { form, submitHandler } = useMyForm(
-        tagsSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<tagsFormSchema>({
+        schema: tagsSchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: (d) => tagService.create(d.name),
@@ -26,7 +26,7 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
                 },
             });
         },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

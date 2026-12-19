@@ -53,15 +53,14 @@ export const SidebarItem = ({
                         {content}
                     </a>
                 ) : (
-                    <button
-                        type="button"
+                    <div
                         onClick={onClick}
                         aria-label={label}
                         aria-current={active ? 'page' : undefined}
                         className={className}
                     >
                         {content}
-                    </button>
+                    </div>
                 )}
             </HintTrigger>
             <HintContent>{label}</HintContent>

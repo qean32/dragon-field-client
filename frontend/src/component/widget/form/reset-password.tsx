@@ -3,7 +3,7 @@ import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, TextInput } from '@/component/ui';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
-import { resetPasswordSchema } from '@/model';
+import { resetPasswordFormSchema, resetPasswordSchema } from '@/model';
 import { authService } from '@/service';
 
 interface Props {
@@ -13,9 +13,9 @@ interface Props {
 export const ResetPasswordForm = ({ className }: Props) => {
     const [sent, setSent] = React.useState(false);
 
-    const { form, submitHandler } = useMyForm(
-        resetPasswordSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<resetPasswordFormSchema>({
+        schema: resetPasswordSchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: (d) => authService.resetPassword(d),
@@ -25,15 +25,7 @@ export const ResetPasswordForm = ({ className }: Props) => {
                 },
             });
         },
-        {
-            defaultValues: { email: '' },
-            toastOnError: false,
-            onInvalid: (errors: any) => {
-                const first = (Object.values(errors as any)[0] as any)?.message;
-                toast_(typeof first === 'string' ? first : 'Ошибка при отправке ссылки');
-            },
-        },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

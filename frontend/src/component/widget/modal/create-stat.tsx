@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import { StatForm } from '@/component/widget/form/modal/stat';
 import type { Stat } from '@/model';
+import { modeEnum } from '@/config';
+import { StatForm } from '../form';
 
 interface Props {
     onClose: () => void;
@@ -17,13 +18,14 @@ export const CreateStatModal = ({ onClose, onSuccess }: Props) => {
             aria-labelledby={titleId}
             className="flex flex-col gap-4"
         >
-            <h2
-                id={titleId}
-                className="font-display text-lg sm:text-xl"
-            >
+            <h2 id={titleId} className="font-display text-lg sm:text-xl">
                 Новый стат
             </h2>
-            <StatForm onClose={onClose} onSuccess={onSuccess} />
+            <StatForm
+                mode={modeEnum.create}
+                onSuccess={onSuccess}
+                onClose={onClose}
+            />
         </div>
     );
 };

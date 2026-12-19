@@ -1,6 +1,6 @@
 import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, StatKitSelect, TextInput } from '@/component/ui';
-import type { Category } from '@/model';
+import type { cardFormSchema, Category } from '@/model';
 import { categorySchema } from '@/model';
 import { useMyForm } from '@/lib/hook';
 import { categoryService } from '@/service';
@@ -12,9 +12,9 @@ interface Props {
 }
 
 export const CategoryForm = ({ onClose, onSuccess }: Props) => {
-    const { form, submitHandler } = useMyForm(
-        categorySchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<cardFormSchema>({
+        schema: categorySchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: (d) => categoryService.create(d.name),
@@ -25,7 +25,7 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
                 },
             });
         },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

@@ -1,43 +1,55 @@
 import type * as React from 'react';
 import { Fragment } from 'react';
 import { cn } from '@/lib/func';
-import { useDynamicPagination, type FilterParam, type BaseParam } from '@/lib/hook';
+import { useDynamicPagination, type BaseParam } from '@/lib/hook';
 import type { idType } from '@/model';
 import { Button } from '../ui';
 import { NoFoundNotification } from '../widget';
 
-interface Props<T extends idType, P extends BaseParam = FilterParam, R extends object = Record<string, unknown>> {
+interface Props<
+    ItemType extends idType,
+    ParamsType extends object,
+    ResultType extends object,
+> {
     className?: string;
-    renderItem: (item: T) => React.ReactNode;
-    fn: (param: P & { skip: number; take: number }) => Promise<R>;
-    param: P;
-    arrayKey: keyof R;
+
+    renderItem: (item: ItemType) => React.ReactNode;
+    fatchFn: (param: ParamsType & BaseParam) => Promise<ResultType>;
+    param: ParamsType & BaseParam;
+
+    arrayKey: keyof ResultType & string;
+    totalKey?: keyof ResultType & string;
+
     Loading: React.ComponentType;
     ErrorNotification: React.ComponentType<{ error?: unknown }>;
-    emptyMessage?: string;
-    nextLabel?: string;
-    /** Показывать «конец списка». По умолчанию false. */
-    showEnd?: boolean;
     EndNotification?: React.ComponentType;
 }
 
-export const DynamicPagination = <T extends idType, P extends BaseParam = FilterParam, R extends object = Record<string, unknown>>({
+export const DynamicPagination = <
+    ItemType extends idType,
+    ParamsType extends object,
+    ResultType extends object,
+>({
     className,
     renderItem,
-    fn,
+    fatchFn,
     param,
-    Loading,
     ErrorNotification,
     arrayKey,
-    emptyMessage = 'Ничего не найдено!',
-    nextLabel = 'Дальше',
-    showEnd = false,
+    totalKey = "total" as keyof ResultType & string,
     EndNotification,
-}: Props<T, P, R>) => {
-    const { result, loading, end, next, error } = useDynamicPagination<T, P, R>({
-        fn,
-        param: param as P & { take: number },
+}: Props<ItemType, ParamsType, ResultType>) => {
+    const { result, loading, end, next, error } = useDynamicPagination<
+        ItemType,
+        ParamsType & BaseParam,
+        ResultType,
+        typeof arrayKey,
+        typeof totalKey
+    >({
+        fn: fatchFn,
+        param,
         arrayKey,
+        totalKey,
     });
 
     const items = result ?? [];
@@ -54,15 +66,13 @@ export const DynamicPagination = <T extends idType, P extends BaseParam = Filter
                 </div>
             )}
 
-            {/* {loading && <Loading />} */}
-
             {isEmpty && !loading && !error && (
-                <NoFoundNotification message={emptyMessage} />
+                <NoFoundNotification message={"Ничего не найденно!"} />
             )}
 
             {error && <ErrorNotification error={error} />}
 
-            {showEnd && end && !isEmpty && EndNotification && <EndNotification />}
+            {end && !isEmpty && EndNotification && <EndNotification />}
 
             {showNext && (
                 <Button
@@ -73,7 +83,7 @@ export const DynamicPagination = <T extends idType, P extends BaseParam = Filter
                     onClick={next}
                     disabled={loading}
                 >
-                    {loading ? 'Загрузка…' : nextLabel}
+                    Дальше
                 </Button>
             )}
         </div>

@@ -6,6 +6,7 @@ interface Props {
     kit: StatKit;
     onUpdate: (kit: StatKit) => void;
     onDelete: (kit: StatKit) => void;
+    onUpdateStat: (kit: StatKit, stat: Stat) => void;
     onDeleteStat: (kit: StatKit, stat: Stat) => void;
     busy?: boolean;
 }
@@ -14,6 +15,7 @@ export const StatKitCard = ({
     kit,
     onUpdate,
     onDelete,
+    onUpdateStat,
     onDeleteStat,
     busy = false,
 }: Props) => {
@@ -98,17 +100,29 @@ export const StatKitCard = ({
                                     </span>
                                 </div>
 
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => onDeleteStat(kit, stat)}
-                                    disabled={busy}
-                                    aria-label={`Удалить стат ${stat.name}`}
-                                    className="h-7 gap-1.5 px-2 text-xs text-text-secondary opacity-0 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus-visible:opacity-100 group-hover/sub:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100"
-                                >
-                                    <TrashIcon aria-hidden="true" />
-                                    <span>Удалить</span>
-                                </Button>
+                                <div className="flex items-center gap-1 opacity-0 transition-all duration-200 focus-within:opacity-100 group-hover/sub:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onUpdateStat(kit, stat)}
+                                        disabled={busy}
+                                        aria-label={`Редактировать стат ${stat.name}`}
+                                        className="h-7 gap-1.5 px-2 text-xs text-text-secondary hover:text-platinum"
+                                    >
+                                        <EditIcon aria-hidden="true" />
+                                    </Button>
+
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onDeleteStat(kit, stat)}
+                                        disabled={busy}
+                                        aria-label={`Удалить стат ${stat.name}`}
+                                        className="h-7 gap-1.5 px-2 text-xs text-text-secondary hover:bg-red-500/10 hover:text-red-400"
+                                    >
+                                        <TrashIcon aria-hidden="true" />
+                                    </Button>
+                                </div>
                             </li>
                         ))}
                     </ul>

@@ -17,9 +17,12 @@ import { useModal } from '@/store';
 export const Tags = () => {
     const { open, close } = useModal();
 
-    const { items: tags, loading, actions: { deleteItem, pushItem } } = useMutationRequest<Tag>(
-        () => tagService.list().then((r) => r.tags ?? []),
-    );
+    const { items: tags, loading, actions: { deleteItem, pushItem } } =
+        useMutationRequest<undefined, { tags: Tag[] | null }, Tag>(
+            () => tagService.list(),
+            'tags',
+            { items: [] },
+        );
 
     const [rawSearch, setRawSearch] = React.useState('');
     const search = useDebounce(rawSearch, 300);

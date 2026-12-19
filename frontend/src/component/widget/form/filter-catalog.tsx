@@ -5,7 +5,7 @@ import { LogoIcon, ThreePointIcon } from '@/assets/icon';
 import { TextButton, Search, Select, SetTags, Title } from '@/component/ui';
 import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
 import { useMyForm, useDebouncedCallback } from '@/lib/hook';
-import { filterSchema } from '@/model';
+import { filterFormSchema, filterSchema } from '@/model';
 import { useCategories } from '@/store';
 
 interface Props {
@@ -14,13 +14,16 @@ interface Props {
 }
 
 export const FilterCatalog = ({ className, onChange }: Props) => {
-    const { form, clear } = useMyForm(filterSchema, async () => { });
+    const { form, clear } = useMyForm<filterFormSchema>({
+        schema: filterSchema,
+        submitCallBack: async () => { },
+    });
 
     const { categories } = useCategories();
 
     const values = useWatch({ control: form.control }) as ReturnType<typeof filterSchema.parse>;
 
-    const debouncedOnChange = useDebouncedCallback(onChange ?? (() => {}), 400);
+    const debouncedOnChange = useDebouncedCallback(onChange ?? (() => { }), 400);
 
     React.useEffect(() => {
         debouncedOnChange?.(values);

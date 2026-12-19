@@ -2,7 +2,7 @@ import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Button, Checkbox, GoogleButton, TextButton, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { registrationSchema } from '@/model';
+import { registrationFormSchema, registrationSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
 import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useUser } from '@/store/user';
@@ -15,9 +15,9 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
     const { setUser } = useUser();
     const navigate = useNavigate();
 
-    const { form, submitHandler } = useMyForm(
-        registrationSchema,
-        async (data) => {
+    const { form, submitHandler } = useMyForm<registrationFormSchema>({
+        schema: registrationSchema,
+        submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: authService.registration,
@@ -32,20 +32,7 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
                 },
             });
         },
-        {
-            defaultValues: {
-                email: '',
-                name: '',
-                password: '',
-                terms: false,
-            },
-            toastOnError: false,
-            onInvalid: (errors: any) => {
-                const first = (Object.values(errors as any)[0] as any)?.message;
-                toast_(typeof first === 'string' ? first : 'Проверьте поля формы');
-            },
-        },
-    );
+    });
 
     const { isSubmitting } = form.formState;
 

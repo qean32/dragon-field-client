@@ -9,10 +9,11 @@ interface Options {
     accept?: string;
 }
 
-interface PreviewEntry {
+export interface PreviewEntry {
     id: string;
     url: string;
     isObjectUrl: boolean;
+    file?: File;
 }
 
 let uid = 0;
@@ -32,29 +33,39 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
     const [removing, setRemoving] = React.useState<Set<string>>(new Set());
     const [error, setError] = React.useState<string | null>(null);
 
-    const entriesRef = React.useRef<PreviewEntry[]>([]);
     const ownedUrls = React.useRef<Set<string>>(new Set());
+    // Кэш: File -> id/url, чтобы не пересоздавать объектные URL при каждом рендере
+    const fileCache = React.useRef<WeakMap<File, PreviewEntry>>(new WeakMap());
+    // Кэш для серверных значений (не File): ключ — сам объект FileValue
+    const valueCache = React.useRef<Map<FileValue, PreviewEntry>>(new Map());
 
     const entries = React.useMemo<PreviewEntry[]>(() => {
-        const prev = entriesRef.current;
-        const next: PreviewEntry[] = files.map((v, i) => {
-            const existing = prev[i];
-            if (existing && v instanceof File && existing.id && (existing as any)._file === v) {
-                return existing;
+        return files.map((v) => {
+            if (v instanceof File) {
+                const cached = fileCache.current.get(v);
+                if (cached) return cached;
+
+                const url = fileValueToPreview(v) ?? '';
+                const isObjectUrl = url.startsWith('blob:');
+                if (isObjectUrl) ownedUrls.current.add(url);
+                const entry: PreviewEntry = { id: nextId(), url, isObjectUrl, file: v };
+                fileCache.current.set(v, entry);
+                return entry;
             }
+
+            const cached = valueCache.current.get(v);
+            if (cached) return cached;
+
             const url = fileValueToPreview(v) ?? '';
-            const isObjectUrl = typeof url === 'string' && url.startsWith('blob:');
-            if (isObjectUrl) ownedUrls.current.add(url);
-            const entry: PreviewEntry = { id: nextId(), url, isObjectUrl };
-            if (v instanceof File) (entry as any)._file = v;
+            const entry: PreviewEntry = { id: nextId(), url, isObjectUrl: false };
+            valueCache.current.set(v, entry);
             return entry;
         });
-        entriesRef.current = next;
-        return next;
     }, [files]);
 
     const previews = React.useMemo(() => entries.map((e) => e.url), [entries]);
 
+    // Чистим object URL, которые больше не используются
     React.useEffect(() => {
         const alive = new Set(entries.map((e) => e.url));
         for (const url of ownedUrls.current) {
@@ -69,7 +80,8 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
         return () => {
             for (const url of ownedUrls.current) URL.revokeObjectURL(url);
             ownedUrls.current.clear();
-            entriesRef.current = [];
+            fileCache.current = new WeakMap();
+            valueCache.current.clear();
         };
     }, []);
 
@@ -136,6 +148,7 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
         [applyFiles],
     );
 
+    // Удаление по id (не по url!)
     const remove = React.useCallback(
         (id: string) => {
             const index = entries.findIndex((e) => e.id === id);
