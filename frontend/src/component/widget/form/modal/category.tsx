@@ -45,7 +45,7 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
                     <StatKitSelect name="statKitId" />
                 </section>
 
-                <div className="mt-auto flex flex-col gap-2">
+                <div className="mt-auto flex gap-2 justify-end">
                     <Button variant="ghost" type="button" onClick={onClose} disabled={isSubmitting}>
                         Отмена
                     </Button>

@@ -178,7 +178,7 @@ export const MultipleSelect = ({
 
                         <div
                             role="group"
-                            className="flex max-h-[40vh] flex-row flex-wrap gap-2 overflow-y-auto p-1"
+                            className="flex max-h-[30vh] flex-row flex-wrap gap-2 overflow-y-auto p-1"
                         >
                             {!isEmpty ? (
                                 filteredOptions.map((opt) => (

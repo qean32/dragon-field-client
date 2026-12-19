@@ -53,7 +53,7 @@ export class CardService extends BaseService {
     list(filters: CardFilters = {}): Promise<CardListResult> {
         return GetCards(
             filters.skip ?? 0,
-            filters.take ?? this.defaultTake,
+            filters.take ?? 20,
             filters.categoryId ?? null,
             filters.subCategoryId ?? null,
             filters.authorId ?? null,

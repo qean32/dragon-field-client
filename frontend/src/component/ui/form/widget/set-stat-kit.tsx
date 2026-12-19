@@ -1,9 +1,7 @@
 import * as React from 'react';
 import { Select } from '@/component/ui';
-import { statKitService } from '@/service';
-import { useGetRequest } from '@/lib/hook';
-import { StatKitListResult } from '../../../../../bindings/dfclient/pkg/service';
 import { OptionItem } from '../select/option';
+import { useStats } from '@/store';
 
 interface Props {
     name?: string;
@@ -28,25 +26,16 @@ export const StatKitSelect = ({
     take = 1000,
     enabled = true,
 }: Props) => {
-    const { result, loading, error } = useGetRequest<{ take: number }, StatKitListResult>({
-        fetch: (params) => statKitService.list(params),
-        params: { take },
-    });
+    const { statKits } = useStats();
 
     const options = React.useMemo<OptionItem[]>(
         () =>
-            result?.statKits?.map((k) => ({
+            statKits?.map((k) => ({
                 value: k.id,
                 label: k.name,
             })) ?? [],
-        [result],
+        [statKits],
     );
-
-    const anyLabel = loading
-        ? 'Загрузка...'
-        : error
-            ? 'Ошибка загрузки'
-            : 'Без набора';
 
     return (
         <Select
@@ -72,9 +61,7 @@ export const StatKitSelect = ({
             value={value}
             defaultValue={defaultValue}
             onChange={onChange}
-            anyLabel={anyLabel}
             className={className}
-            disabled={disabled || loading || !!error}
         />
     );
 };

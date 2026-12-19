@@ -60,7 +60,7 @@ export class StatService extends BaseService {
     list(filters: StatFilters = {}): Promise<StatListResult> {
         return GetStats(
             filters.skip ?? 0,
-            filters.take ?? this.defaultTake,
+            filters.take ?? 20,
             filters.search ?? null,
         );
     }

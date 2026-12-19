@@ -23,10 +23,11 @@ export const useGetRequest = <Param, Response>(
 ): UseGetRequestResult<Response> => {
     const {
         fetch,
-        params
+        params,
+        onSuccess
     } = opts;
 
-    const { boolean: loading, on: onLoading, off: offLoading } = useBoolean(true);
+    const { boolean: loading, on: onLoading, off: offLoading } = useBoolean();
     const { boolean: error, on: onError } = useBoolean();
     const [result, setResult] = useState<Response | null>(null);
     const { boolean: tick, swap: refetch } = useBoolean()
@@ -43,12 +44,12 @@ export const useGetRequest = <Param, Response>(
 
             if (result) {
                 setResult(result)
+                if (onSuccess) {
+                    onSuccess(result)
+                }
             }
-        })();
-
-        return () => {
             offLoading();
-        };
+        })()
     }, [tick]);
 
     return { loading, error, result, refetch };

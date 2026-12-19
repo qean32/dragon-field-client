@@ -20,13 +20,13 @@ export const Categories = () => {
 
     const { items: categories, loading, actions: { deleteItem, pushItem, updateItem } } =
         useMutationRequest<undefined, { categories: Category[] | null }, Category>(
-            () => categoryService.list(),
+            categoryService.list,
             'categories',
             { items: [] },
         );
 
     const isEmpty = useMemo(
-        () => !loading && categories.length === 0,
+        () => false,
         [categories, loading],
     );
 

@@ -45,7 +45,7 @@ export function useMutationRequest<Param, Response extends Record<string, any>, 
         fetch: fatchFn,
         onSuccess: (result: Response) => {
             const raw = result[dataKey] as unknown as ItemType[] | null | undefined;
-            setItems((prev) => [...prev, ...(raw ?? [])]);
+            setItems(raw ?? []);
         },
         params,
         errcallback: onError,

@@ -53,7 +53,7 @@ export class StatKitService extends BaseService {
     list(filters: StatKitFilters = {}): Promise<StatKitListResult> {
         return GetStatKits(
             filters.skip ?? 0,
-            filters.take ?? this.defaultTake,
+            filters.take ?? 20,
             filters.search ?? null,
         );
     }
