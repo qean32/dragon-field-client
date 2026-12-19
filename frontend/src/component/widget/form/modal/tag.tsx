@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormSectionTitle, Button, TextInput } from '@/component/ui';
+import { FormSectionTitle, TextInput, FormActions } from '@/component/ui';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
 import { tagsSchema } from '@/model';
@@ -28,8 +28,6 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
         },
     });
 
-    const { isSubmitting } = form.formState;
-
     return (
         <FormProvider {...form}>
             <form onSubmit={submitHandler} className={cn('flex flex-col gap-8', className)} noValidate>
@@ -44,19 +42,7 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
                     />
                 </section>
 
-                <div className="flex flex-wrap justify-end gap-2">
-                    <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
-                        Отмена
-                    </Button>
-                    <Button type="submit" variant="secondary" loading={isSubmitting}>
-                        Создать тег
-                    </Button>
-                </div>
+                <FormActions />
             </form>
         </FormProvider>
     );

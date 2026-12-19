@@ -28,14 +28,6 @@ export const Router = () => (
                 }
                 path="/redactor-card/:category"
             />
-            <Route
-                element={
-                    <ProtectedRouteAuth>
-                        <page.RedactorStatKit />
-                    </ProtectedRouteAuth>
-                }
-                path="/redactor-statkit/:id?"
-            />
 
             {/* profile */}
             <Route element={<page.Profile />} path="/profile/:id" />

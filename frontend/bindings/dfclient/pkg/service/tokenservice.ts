@@ -5,14 +5,6 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
-/**
- * AccessOptional возвращает access-токен или пустую строку, если его нет.
- * Используется для публичных методов (Get*).
- */
-export function AccessOptional(): $CancellablePromise<string> {
-    return $Call.ByID(1090896107);
-}
-
 export function Delete(): $CancellablePromise<void> {
     return $Call.ByID(2345791626);
 }

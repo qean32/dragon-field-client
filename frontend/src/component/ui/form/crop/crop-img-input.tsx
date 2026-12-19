@@ -75,7 +75,6 @@ export const CropImgInput: React.FC<Props> = ({
                 style={{ aspectRatio: aspect }}
                 className={cn(
                     'group relative flex w-60 max-w-full cursor-pointer overflow-hidden rounded-xl bg-dark-card transition-all duration-200',
-                    'hover:ring-2 hover:ring-dragon-magic/60',
                     'focus-within:ring-2 focus-within:ring-dragon-magic/60',
                     disabled && 'pointer-events-none opacity-60',
                     labelClass,

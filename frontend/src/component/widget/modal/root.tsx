@@ -112,7 +112,7 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
                 aria-modal="true"
                 className={cn(
                     'relative z-10 flex w-full flex-col rounded-lg bg-dark p-4 shadow-2xl sm:p-6',
-                    'max-h-[calc(100dvh-2rem)] min-h-100 overflow-y-auto',
+                    'max-h-[calc(100dvh-2rem)] min-h-120 overflow-y-auto',
                     'transition-all duration-300 max-w-[90vh]',
                     state === stateModal.open
                         ? 'opacity-100 translate-y-0 scale-100'

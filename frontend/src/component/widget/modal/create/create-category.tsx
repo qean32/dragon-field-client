@@ -15,7 +15,7 @@ export const CreateCategoryModal = ({ onClose, onSuccess }: Props) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="flex flex-col gap-4"
+            className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
             <h2
                 id={titleId}
@@ -23,7 +23,10 @@ export const CreateCategoryModal = ({ onClose, onSuccess }: Props) => {
             >
                 Новая категория
             </h2>
-            <CategoryForm onClose={onClose} onSuccess={onSuccess} />
+            <CategoryForm
+                onClose={onClose}
+                onSuccess={onSuccess}
+            />
         </div>
     );
 };

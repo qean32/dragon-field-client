@@ -79,7 +79,6 @@ export const CardForm = ({
                     });
                 }
                 : (d: typeof data) => cardService.create(d);
-
             await handleRequest({
                 data,
                 fetch: fetchFn,
@@ -91,8 +90,6 @@ export const CardForm = ({
         },
         defaultValues,
     });
-    console.log(defaultValues)
-
     const { isSubmitting } = form.formState;
 
     return (

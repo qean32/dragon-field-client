@@ -7,6 +7,7 @@ export * from './search';
 export * from './text-area';
 export * from './attachment-input';
 export * from './form-section-title';
+export * from './form-actions';
 
 export * from './crop';
 export * from './gallery';

@@ -3,23 +3,30 @@ import { useGetRequest } from '@/lib/hook';
 import { statService } from '@/service';
 import type { Stat } from '@/model';
 import { modeEnum } from '@/config';
-import { StatForm } from '../form';
+import { StatForm } from '../../form';
+
+type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
 interface Props {
-    statId: number;
+    mode: Mode;
     onClose: () => void;
-    onSuccess?: (updated: Stat) => void;
+    onSuccess?: (stat: Stat) => void;
+    statId?: number
 }
 
-export const UpdateStatModal = ({ statId, onClose, onSuccess }: Props) => {
+export const RedactorStatModal = (props: Props) => {
+    const { mode, onClose, onSuccess } = props;
     const titleId = useId();
+
+    const statId = mode === modeEnum.update ? props.statId : undefined;
 
     const { result: stat, loading } = useGetRequest<{ id: number }, Stat>({
         fetch: (d) => statService.get(d.id),
-        params: { id: statId },
+        params: { id: statId! },
+        enabled: mode === modeEnum.update
     });
 
-    if (loading || !stat) {
+    if (mode === modeEnum.update && (loading || !stat)) {
         return (
             <div
                 role="status"
@@ -39,16 +46,22 @@ export const UpdateStatModal = ({ statId, onClose, onSuccess }: Props) => {
             className="flex flex-col gap-4"
         >
             <h2 id={titleId} className="font-display text-lg sm:text-xl">
-                Редактирование стата
+                {mode === modeEnum.update
+                    ? 'Редактирование стата'
+                    : 'Новый стат'}
             </h2>
             <StatForm
-                mode={modeEnum.update}
-                statId={stat.id}
-                defaultValues={{
-                    name: stat.name,
-                    description: stat.description ?? '',
-                    formula: stat.formula ?? '',
-                }}
+                mode={mode}
+                statId={statId}
+                defaultValues={
+                    mode === modeEnum.update && stat
+                        ? {
+                            name: stat.name,
+                            description: stat.description ?? '',
+                            formula: stat.formula ?? '',
+                        }
+                        : undefined
+                }
                 onSuccess={onSuccess}
                 onClose={onClose}
             />

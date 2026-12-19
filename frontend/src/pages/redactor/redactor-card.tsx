@@ -117,12 +117,13 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 const CreateCard = ({ category }: { category: string }) => {
     const { categories } = useCategories();
     const statKit = categories?.find((item) => item.name === category)?.statKit;
+    console.log(categories?.find(item => item.name === category)?.id)
 
     return (
         <RedactorShell mode={modeEnum.create} breadcrumbLabel={category}>
             <CardForm
                 statKit={statKit}
-                defaultValues={createCardKit[category]}
+                defaultValues={{ categoryId: categories?.find(item => item.name === category)?.id }}
                 {...(createCardKit[category] ?? {})}
                 mode={modeEnum.create}
             />

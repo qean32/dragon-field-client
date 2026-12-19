@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { Button, TextInput } from '@/component/ui';
+import { FormActions, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { categorySchema } from '@/model';
 import { categoryService } from '@/service';
@@ -31,8 +31,6 @@ export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: P
         },
     });
 
-    const { isSubmitting } = form.formState;
-
     return (
         <FormProvider {...form}>
             <form
@@ -48,25 +46,7 @@ export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: P
                     maxLength={60}
                 />
 
-                <div className="mt-auto flex flex-col gap-2">
-                    <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
-                        Отмена
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="secondary"
-                        size="md"
-                        fullWidth
-                        loading={isSubmitting}
-                    >
-                        Создать подкатегорию
-                    </Button>
-                </div>
+                <FormActions />
             </form>
         </FormProvider>
     );

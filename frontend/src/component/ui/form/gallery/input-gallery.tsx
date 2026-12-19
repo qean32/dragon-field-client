@@ -33,7 +33,6 @@ export const GalleryInput: React.FC<Props> = ({
         removing,
         handleFiles,
         handleDrop,
-        handleDragEnter,
         handleDragLeave,
         handleDragOver,
         remove,
@@ -58,9 +57,6 @@ export const GalleryInput: React.FC<Props> = ({
                 dragOver={dragOver}
                 hasError={!!error}
                 disabled={disabled}
-                describedBy={error ? errorId : undefined}
-                labelledBy={title ? titleId : undefined}
-                onDragEnter={(e) => handleDragEnter(e as unknown as React.DragEvent<HTMLDivElement>)}
                 onDragOver={(e) => handleDragOver(e as unknown as React.DragEvent<HTMLDivElement>)}
                 onDragLeave={(e) => handleDragLeave(e as unknown as React.DragEvent<HTMLDivElement>)}
                 onDrop={(e) => handleDrop(e as unknown as React.DragEvent<HTMLDivElement>)}

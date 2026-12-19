@@ -6,16 +6,15 @@ import { statKitService, statService } from '@/service';
 import { useMutationRequest } from '@/lib/hook';
 import {
     ConfirmModal,
-    CreateStatKitModal,
-    UpdateStatKitModal,
     NoFoundNotification,
     StatKitLoading,
-    CreateStatModal,
-    UpdateStatModal,
+    RedactorStatModal,
+    RedactorStatKitModal,
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
 import type { Stat, StatKit } from '@/model';
 import { useModal } from '@/store';
+import { modeEnum } from '@/config';
 
 export const StatKits = () => {
     const { open, close } = useModal();
@@ -38,7 +37,8 @@ export const StatKits = () => {
     );
 
     const handleCreate = useCallback(() => {
-        open(CreateStatKitModal, {
+        open(RedactorStatKitModal, {
+            mode: modeEnum.create,
             onSuccess: (created) => {
                 pushItem(created);
                 toast_('Набор статов создан');
@@ -50,8 +50,9 @@ export const StatKits = () => {
 
     const handleUpdate = useCallback(
         (kit: StatKit) => {
-            open(UpdateStatKitModal, {
+            open(RedactorStatKitModal, {
                 statKitId: kit.id,
+                mode: modeEnum.update,
                 onSuccess: (updated) => {
                     updateItem(updated);
                     toast_('Набор статов обновлён');
@@ -84,7 +85,8 @@ export const StatKits = () => {
     );
 
     const handleCreateStat = useCallback(() => {
-        open(CreateStatModal, {
+        open(RedactorStatModal, {
+            mode: modeEnum.create,
             onSuccess: () => {
                 toast_('Стат создан');
                 close();
@@ -120,7 +122,8 @@ export const StatKits = () => {
 
     const handleUpdateStat = useCallback(
         (kit: StatKit, stat: Stat) => {
-            open(UpdateStatModal, {
+            open(RedactorStatModal, {
+                mode: modeEnum.update,
                 statId: stat.id,
                 onSuccess: (updated) => {
                     updateItem({

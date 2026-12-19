@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { Button, FormSectionTitle, SetStats, TextInput } from '@/component/ui';
+import { FormActions, FormSectionTitle, SetStats, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { statKitFormSchema, statKitSchema, type StatKit } from '@/model';
 import { statKitService } from '@/service';
@@ -59,8 +59,6 @@ export const StatKitForm = ({
         defaultValues,
     });
 
-    const { isSubmitting } = form.formState;
-
     return (
         <FormProvider {...form}>
             <form
@@ -85,21 +83,7 @@ export const StatKitForm = ({
                     </p>
                 </section>
 
-                <div className="flex flex-wrap justify-end gap-2">
-                    {onClose && (
-                        <Button
-                            variant="ghost"
-                            type="button"
-                            onClick={onClose}
-                            disabled={isSubmitting}
-                        >
-                            Отмена
-                        </Button>
-                    )}
-                    <Button type="submit" variant="secondary" loading={isSubmitting}>
-                        {isUpdate ? 'Обновить набор' : 'Создать набор'}
-                    </Button>
-                </div>
+                <FormActions submitLabel={isUpdate ? 'Обновить набор' : 'Создать набор'} />
             </form>
         </FormProvider>
     );

@@ -7,6 +7,7 @@ type ParsedError = { code: string; message: string };
 type UseGetRequestOptions<Param, Response> = {
     fetch: (data: Param) => Promise<Response>;
     params: Param;
+    enabled?: boolean;
     onSuccess?: (data: Response) => void;
     errcallback?: (err: ParsedError) => void;
 };
@@ -24,15 +25,18 @@ export const useGetRequest = <Param, Response>(
     const {
         fetch,
         params,
-        onSuccess
+        enabled = true,
+        onSuccess,
     } = opts;
 
     const { boolean: loading, on: onLoading, off: offLoading } = useBoolean();
     const { boolean: error, on: onError } = useBoolean();
     const [result, setResult] = useState<Response | null>(null);
-    const { boolean: tick, swap: refetch } = useBoolean()
+    const { boolean: tick, swap: refetch } = useBoolean();
 
     useEffect(() => {
+        if (!enabled) return;
+
         (async () => {
             onLoading();
             onError();
@@ -43,14 +47,14 @@ export const useGetRequest = <Param, Response>(
             });
 
             if (result) {
-                setResult(result)
+                setResult(result);
                 if (onSuccess) {
-                    onSuccess(result)
+                    onSuccess(result);
                 }
             }
             offLoading();
-        })()
-    }, [tick]);
+        })();
+    }, [tick, enabled]);
 
     return { loading, error, result, refetch };
 };
