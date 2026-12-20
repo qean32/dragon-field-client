@@ -18,7 +18,7 @@ export const Layout = ({
     maxWidth = "max-w-[1600px]",
 }: LayoutProps) => (
     <div
-        className="min-h-dvh bg-dark p-4 font-sans text-smoke sm:p-6 lg:p-8 2xl:p-10"
+        className="min-h-dvh bg-dark p-4 font-sans text-smoke sm:p-6 lg:p-8 2xl:p-10 sm:pl-20"
         style={{ paddingTop: 20 }}
     >
         {/* <Background /> */}

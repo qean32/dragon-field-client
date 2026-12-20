@@ -7,7 +7,7 @@ interface Props {
     count: number;
     max: number;
     dragOver: boolean;
-    disabled: boolean
+    disabled: boolean;
     hasError: boolean;
     onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
     onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;

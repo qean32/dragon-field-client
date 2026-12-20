@@ -30,6 +30,9 @@ export const CommentForm = ({ cardId, className, onCreated }: Props) => {
                 },
             });
         },
+        defaultValues: {
+            cardId
+        }
     });
 
     const { isSubmitting } = form.formState;
@@ -44,6 +47,7 @@ export const CommentForm = ({ cardId, className, onCreated }: Props) => {
                 <div className="min-w-0 flex-1">
                     <TextInput
                         name="message"
+                        noError
                         label="Комментарий"
                         placeholder="Написать комментарий..."
                         disabled={isSubmitting}

@@ -5,28 +5,15 @@ import { CardForm, NoFoundNotification } from '@/component/widget';
 import { createCardKit, modeEnum } from '@/config';
 import { useGetRequest } from '@/lib/hook';
 import { cardService } from '@/service';
-import { isFileUploadInput, isDataUrl, isUrlLike } from '@/lib/func';
+import { isFileUploadInput } from '@/lib/func';
 import { useCategories, useStats } from '@/store';
 import type { Card, FileValue } from '@/model';
 
 const toDefaultUpload = (s: unknown): FileValue | null => {
     if (!s) return null;
     if (isFileUploadInput(s)) return s;
-    if (typeof s !== 'string') return null;
-
-    if (isDataUrl(s)) {
-        const [meta, content] = s.split(',', 2);
-        const semi = meta.indexOf(';');
-        const mimeType = semi === -1 ? meta.slice(5) : meta.slice(5, semi);
-        return { filename: 'image', mimeType, content };
-    }
-
-    if (isUrlLike(s)) {
-        const filename = s.split('/').pop() || s;
-        return { filename, mimeType: 'image/*', content: null };
-    }
-
-    return { filename: 'image', mimeType: 'image/png', content: s };
+    if (typeof s === 'string') return s;
+    return null;
 };
 
 interface ShellProps {
@@ -117,7 +104,6 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 const CreateCard = ({ category }: { category: string }) => {
     const { categories } = useCategories();
     const statKit = categories?.find((item) => item.name === category)?.statKit;
-    console.log(categories?.find(item => item.name === category)?.id)
 
     return (
         <RedactorShell mode={modeEnum.create} breadcrumbLabel={category}>

@@ -48,20 +48,33 @@ export const CardForm = ({
 
             const fetchFn = isUpdate
                 ? async (d: typeof data) => {
-                    const label = d.label ? await toUploadInput(d.label) : null;
+                    const labelRaw = d.label ? await toUploadInput(d.label) : null;
+                    const label = typeof labelRaw === 'string' ? null : labelRaw;
 
                     const newFiles: File[] = [];
                     const existingUrls: string[] = [];
 
                     (d.gallery ?? []).forEach((v) => {
-                        if (v instanceof File) newFiles.push(v);
-                        else if (isFileUploadInput(v)) existingUrls.push(v.filename);
-                        else if (typeof v === 'string') existingUrls.push(v);
+                        if (v instanceof File) {
+                            newFiles.push(v);
+                        } else if (typeof v === 'string') {
+                            existingUrls.push(v);
+                        } else if (isFileUploadInput(v)) {
+                            if (v.content == null) {
+                                existingUrls.push(v.filename);
+                            } else {
+                                newFiles.push(new File([v.content], v.filename, { type: v.mimeType }));
+                            }
+                        }
                     });
 
                     const uploadedFiles = newFiles.length
                         ? await Promise.all(newFiles.map(toUploadInput))
                         : [];
+
+                    const gallery = uploadedFiles.filter(
+                        (v): v is Exclude<typeof v, string> => typeof v !== 'string',
+                    );
 
                     return cardService.update({
                         id: cardId!,
@@ -71,7 +84,7 @@ export const CardForm = ({
                         subtitle: d.subtitle,
                         description: d.description,
                         label,
-                        gallery: uploadedFiles,
+                        gallery,
                         galleryUrls: existingUrls,
                         tagIds: d.tagIds ?? [],
                         relatedIds: d.relatedIds ?? [],

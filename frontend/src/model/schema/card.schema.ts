@@ -2,7 +2,7 @@ import z from "zod";
 import { FileUploadInput } from "../../../bindings/dfclient/pkg/service";
 import { description, name, subtitle, tags } from "./core";
 
-export type FileValue = File | FileUploadInput;
+export type FileValue = File | FileUploadInput | string;
 
 export const fileUploadInputSchema = z.object({
     filename: z.string().min(1),
@@ -13,6 +13,7 @@ export const fileUploadInputSchema = z.object({
 export const fileValueSchema = z.union([
     z.instanceof(File),
     fileUploadInputSchema,
+    z.string().min(1),
 ]);
 
 export const cardSchema = z.object({

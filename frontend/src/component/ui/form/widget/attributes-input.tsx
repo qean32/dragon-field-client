@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import type { StatKit } from '@/model';
+import type { StatKit, Stat } from '@/model';
 import type { cardFormSchema } from '@/model';
 import { cn } from '@/lib/func';
 import {
@@ -16,6 +16,11 @@ interface Props {
     disabled?: boolean;
 }
 
+const isCalculatedStat = (stat: Stat): boolean => {
+    const f = stat.formula;
+    return typeof f === 'string' && f.trim() !== '' && f.trim() !== 'null';
+};
+
 export const AttributesInput = ({ name, statKit, className, disabled = false }: Props) => {
     const { setValue, getValues, control } = useFormContext<cardFormSchema>();
     const raw = useWatch({ control, name }) as string | undefined;
@@ -26,8 +31,8 @@ export const AttributesInput = ({ name, statKit, className, disabled = false }: 
     const computed = React.useMemo(() => {
         const result: Record<string, number | null> = {};
         for (const stat of stats) {
-            if (stat.formula) {
-                result[stat.name] = evaluateFormula(stat.formula, current);
+            if (isCalculatedStat(stat)) {
+                result[stat.name] = evaluateFormula(stat.formula!, current);
             }
         }
         return result;
@@ -35,7 +40,6 @@ export const AttributesInput = ({ name, statKit, className, disabled = false }: 
 
     const statsKey = React.useMemo(() => stats.map((s) => s.id).join(','), [stats]);
 
-    // Пересчитываем формулы при изменении ручных значений (raw) или списка статов
     React.useEffect(() => {
         if (!stats.length) return;
         const parsed = parseAttributes(getValues(name));
@@ -43,9 +47,8 @@ export const AttributesInput = ({ name, statKit, className, disabled = false }: 
         let changed = false;
 
         for (const stat of stats) {
-            if (!stat.formula) continue;
-            const value = evaluateFormula(stat.formula, parsed);
-            // Если формула вычислилась — записываем; если нет — очищаем (null)
+            if (!isCalculatedStat(stat)) continue;
+            const value = evaluateFormula(stat.formula!, parsed);
             if (next[stat.name] !== value) {
                 next[stat.name] = value;
                 changed = true;
@@ -89,9 +92,8 @@ export const AttributesInput = ({ name, statKit, className, disabled = false }: 
     return (
         <div className={cn('flex flex-col gap-4', className)}>
             {stats.map((stat) => {
-                const isCalculated = !!stat.formula;
+                const isCalculated = isCalculatedStat(stat);
                 const rawValue = current[stat.name] ?? null;
-                // Для формульных — берём вычисленное, для ручных — из формы
                 const value = isCalculated ? computed[stat.name] : rawValue;
                 const displayValue =
                     value === null || value === undefined ? '' : String(value);

@@ -12,25 +12,20 @@ export enum modeEnum {
 }
 
 export const createCardKit: Record<string, KitType> = {
-    character: {
+    "Персонаж": {
         aspect: 4 / 5,
-        defaultValues: { categoryId: 1 },
     },
-    entity: {
+    "Вид": {
         aspect: 1,
-        defaultValues: { categoryId: 2 },
     },
-    item: {
+    "Предмет": {
         aspect: 1,
-        defaultValues: { categoryId: 3 },
     },
-    mechanics: {
+    "Механика": {
         aspect: 4 / 3,
-        defaultValues: { categoryId: 4 },
     },
-    map: {
+    "Карта": {
         aspect: 4 / 3,
-        defaultValues: { categoryId: 5 },
     },
 };
 

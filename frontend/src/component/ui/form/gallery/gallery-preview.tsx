@@ -10,7 +10,6 @@ interface Props {
 
 export const GalleryPreview = ({ entries, removing, onRemove, disabled = false }: Props) => {
     if (entries.length === 0) return null;
-    console.log(entries)
 
     return (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 2xl:grid-cols-6">

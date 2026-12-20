@@ -23,7 +23,11 @@ export const fileToUploadInput = async (file: File): Promise<FileUploadInput> =>
     return { filename: file.name, mimeType: file.type, content: base64 };
 };
 
-export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> => {
+export const toUploadInput = async (v: FileValue): Promise<FileUploadInput | string> => {
+    if (typeof v === "string") {
+        return v;
+    }
+
     if (v instanceof File) {
         return fileToUploadInput(v);
     }
@@ -52,12 +56,18 @@ export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> => {
     return v;
 };
 
-const STATIC_PREFIX = '/uploads';
+const STATIC_PREFIX = "/uploads";
 
 export const fileValueToPreview = (v: FileValue | null | undefined): string | null => {
     if (!v) return null;
 
     if (v instanceof File) return URL.createObjectURL(v);
+
+    if (typeof v === "string") {
+        if (isDataUrl(v)) return v;
+        if (isUrlLike(v)) return v;
+        return `${STATIC_PREFIX}/${v}`;
+    }
 
     if (isFileUploadInput(v)) {
         if (v.content) {
@@ -66,12 +76,6 @@ export const fileValueToPreview = (v: FileValue | null | undefined): string | nu
         }
         if (isUrlLike(v.filename)) return v.filename;
         return `${STATIC_PREFIX}/${v.filename}`;
-    }
-
-    if (typeof v === "string") {
-        if (isDataUrl(v)) return v;
-        if (isUrlLike(v)) return v;
-        return `data:image/png;base64,${v}`;
     }
 
     return null;

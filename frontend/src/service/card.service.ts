@@ -9,6 +9,7 @@ import type {
     CardListResult,
     UpdateCardInput,
 } from '../../bindings/dfclient/pkg/service/index';
+import type { FileUploadInput } from '../../bindings/dfclient/pkg/service/index';
 import type { Card } from '../../bindings/dfclient/pkg/model/models';
 import type { cardFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
@@ -24,11 +25,18 @@ export interface CardFilters {
     tagIds?: number[];
 }
 
+const toUpload = async (v: Parameters<typeof toUploadInput>[0]): Promise<FileUploadInput | null> => {
+    const res = await toUploadInput(v);
+    return typeof res === 'string' ? null : res;
+};
+
 export class CardService extends BaseService {
     async create(data: cardFormSchema): Promise<Card> {
-        const label = data.label ? await toUploadInput(data.label) : null;
+        const label = data.label ? await toUpload(data.label) : null;
         const gallery = data.gallery?.length
-            ? await Promise.all(data.gallery.map(toUploadInput))
+            ? (await Promise.all(data.gallery.map(toUpload))).filter(
+                (v): v is FileUploadInput => v != null,
+            )
             : null;
 
         return CreateCard({

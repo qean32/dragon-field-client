@@ -26,7 +26,6 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
     const inputRef = React.useRef<HTMLInputElement>(null);
 
     const raw = watch(name);
-    console.log(raw)
     const files = React.useMemo(() => raw ?? [], [raw]);
 
     const [dragOver, setDragOver] = React.useState(false);
@@ -35,9 +34,7 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
     const [error, setError] = React.useState<string | null>(null);
 
     const ownedUrls = React.useRef<Set<string>>(new Set());
-    // Кэш: File -> id/url, чтобы не пересоздавать объектные URL при каждом рендере
     const fileCache = React.useRef<WeakMap<File, PreviewEntry>>(new WeakMap());
-    // Кэш для серверных значений (не File): ключ — сам объект FileValue
     const valueCache = React.useRef<Map<FileValue, PreviewEntry>>(new Map());
 
     const entries = React.useMemo<PreviewEntry[]>(() => {
@@ -63,11 +60,9 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
             return entry;
         });
     }, [files]);
-    console.log(entries)
 
     const previews = React.useMemo(() => entries.map((e) => e.url), [entries]);
 
-    // Чистим object URL, которые больше не используются
     React.useEffect(() => {
         const alive = new Set(entries.map((e) => e.url));
         for (const url of ownedUrls.current) {
@@ -150,7 +145,6 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
         [applyFiles],
     );
 
-    // Удаление по id (не по url!)
     const remove = React.useCallback(
         (id: string) => {
             const index = entries.findIndex((e) => e.id === id);

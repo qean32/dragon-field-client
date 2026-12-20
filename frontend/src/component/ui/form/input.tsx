@@ -5,10 +5,11 @@ import { cn } from '@/lib/func';
 interface Props extends Omit<React.ComponentProps<'input'>, 'title'> {
     label?: string;
     name: string;
+    noError: boolean
 }
 
 export const TextInput = React.forwardRef<HTMLInputElement, Props>(
-    ({ className, label, name, id: idProp, placeholder, ...rest }, ref) => {
+    ({ className, label, name, id: idProp, placeholder, noError, ...rest }, ref) => {
         const autoId = React.useId();
         const id = idProp ?? autoId;
         const { register, control } = useFormContext();
@@ -57,7 +58,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, Props>(
                     )}
                 />
 
-                <div className="min-h-5">
+                {!noError && <div className="min-h-5">
                     <p
                         id={`${id}-error`}
                         className="text-xs text-dragon"
@@ -65,7 +66,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, Props>(
                     >
                         {textError ?? '\u00A0'}
                     </p>
-                </div>
+                </div>}
             </div>
         );
     },
