@@ -16,41 +16,41 @@ func NewCardClient(conn *grpc.ClientConn) *CardClient {
 	return &CardClient{cc: card.NewCardServiceClient(conn)}
 }
 
-func (c *CardClient) CreateCard(ctx context.Context, token string, req *card.CreateCardRequest) (*card.Card, error) {
+func (c *CardClient) Create(ctx context.Context, token string, req *card.CreateRequest) (*card.Card, error) {
 	if req == nil {
-		return nil, errNilRequest("CreateCardRequest")
+		return nil, errNilRequest("CreateRequest")
 	}
-	return c.cc.CreateCard(WithAuth(ctx, token), req)
+	return c.cc.Create(WithAuth(ctx, token), req)
 }
 
-func (c *CardClient) GetCard(ctx context.Context, id int32) (*card.Card, error) {
+func (c *CardClient) Get(ctx context.Context, id int32) (*card.Card, error) {
 	if id == 0 {
 		return nil, errRequired("id")
 	}
-	return c.cc.GetCard(ctx, &card.GetCardRequest{Id: id})
+	return c.cc.Get(ctx, &card.GetRequest{Id: id})
 }
 
-func (c *CardClient) GetCards(ctx context.Context, token string, req *card.GetCardsRequest) (*card.GetCardsResponse, error) {
+func (c *CardClient) GetList(ctx context.Context, token string, req *card.GetListRequest) (*card.GetListResponse, error) {
 	if req == nil {
-		req = &card.GetCardsRequest{}
+		req = &card.GetListRequest{}
 	}
-	return c.cc.GetCards(ctx, req)
+	return c.cc.GetList(ctx, req)
 }
 
-func (c *CardClient) UpdateCard(ctx context.Context, token string, req *card.UpdateCardRequest) (*card.Card, error) {
+func (c *CardClient) Update(ctx context.Context, token string, req *card.UpdateRequest) (*card.Card, error) {
 	if req == nil {
-		return nil, errNilRequest("UpdateCardRequest")
+		return nil, errNilRequest("UpdateRequest")
 	}
 	if req.GetId() == 0 {
 		return nil, errRequired("id")
 	}
-	return c.cc.UpdateCard(WithAuth(ctx, token), req)
+	return c.cc.Update(WithAuth(ctx, token), req)
 }
 
-func (c *CardClient) DeleteCard(ctx context.Context, token string, id int32) error {
+func (c *CardClient) Delete(ctx context.Context, token string, id int32) error {
 	if id == 0 {
 		return errRequired("id")
 	}
-	_, err := c.cc.DeleteCard(WithAuth(ctx, token), &card.DeleteCardRequest{Id: id})
+	_, err := c.cc.Delete(WithAuth(ctx, token), &card.DeleteRequest{Id: id})
 	return err
 }

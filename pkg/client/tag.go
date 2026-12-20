@@ -16,24 +16,24 @@ func NewTagClient(conn *grpc.ClientConn) *TagClient {
 	return &TagClient{cc: tag.NewTagServiceClient(conn)}
 }
 
-func (c *TagClient) CreateTag(ctx context.Context, token, name string) (*tag.Tag, error) {
+func (c *TagClient) Create(ctx context.Context, token, name string) (*tag.Tag, error) {
 	if name == "" {
 		return nil, errRequired("name")
 	}
-	return c.cc.CreateTag(WithAuth(ctx, token), &tag.CreateTagRequest{Name: name})
+	return c.cc.Create(WithAuth(ctx, token), &tag.CreateRequest{Name: name})
 }
 
-func (c *TagClient) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
+func (c *TagClient) GetList(ctx context.Context, req *tag.GetListRequest) (*tag.GetListResponse, error) {
 	if req == nil {
-		req = &tag.GetTagsRequest{}
+		req = &tag.GetListRequest{}
 	}
-	return c.cc.GetTags(ctx, req)
+	return c.cc.GetList(ctx, req)
 }
 
-func (c *TagClient) DeleteTag(ctx context.Context, token string, id int32) error {
+func (c *TagClient) Delete(ctx context.Context, token string, id int32) error {
 	if id == 0 {
 		return errRequired("id")
 	}
-	_, err := c.cc.DeleteTag(WithAuth(ctx, token), &tag.DeleteTagRequest{Id: id})
+	_, err := c.cc.Delete(WithAuth(ctx, token), &tag.DeleteRequest{Id: id})
 	return err
 }

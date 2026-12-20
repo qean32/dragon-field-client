@@ -27,7 +27,7 @@ func (s *TagService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *TagService) CreateTag(name string) (model.Tag, error) {
+func (s *TagService) Create(name string) (model.Tag, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Tag{}, err
@@ -36,42 +36,38 @@ func (s *TagService) CreateTag(name string) (model.Tag, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.CreateTag(ctx, token, name)
+	res, err := s.client.Create(ctx, token, name)
 	if err != nil {
 		return model.Tag{}, toErrDTO(err)
 	}
 	return tagToModel(res), nil
 }
 
-type TagListResult struct {
-	Tags []model.Tag `json:"tags"`
-}
-
-func (s *TagService) GetTags(search *string) (TagListResult, error) {
+func (s *TagService) GetList(search *string) (ListResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	req := &tag.GetTagsRequest{}
+	req := &tag.GetListRequest{}
 	if search != nil && *search != "" {
 		req.Search = search
 	}
 
-	res, err := s.client.GetTags(ctx, req)
+	res, err := s.client.GetList(ctx, req)
 	if err != nil {
-		return TagListResult{Tags: make([]model.Tag, 0)}, toErrDTO(err)
+		return ListResult{Data: make([]any, 0)}, toErrDTO(err)
 	}
 
 	data := res.GetData()
-	out := TagListResult{
-		Tags: make([]model.Tag, 0, len(data)),
+	out := ListResult{
+		Data: make([]any, 0, len(data)),
 	}
 	for _, t := range data {
-		out.Tags = append(out.Tags, tagToModel(t))
+		out.Data = append(out.Data, tagToModel(t))
 	}
 	return out, nil
 }
 
-func (s *TagService) DeleteTag(id int32) error {
+func (s *TagService) Delete(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {
 		return err
@@ -79,5 +75,5 @@ func (s *TagService) DeleteTag(id int32) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	return toErrDTO(s.client.DeleteTag(ctx, token, id))
+	return toErrDTO(s.client.Delete(ctx, token, id))
 }

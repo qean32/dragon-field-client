@@ -1,10 +1,10 @@
 import z from "zod";
 import { confirmPassword, password } from "./core";
 
-export const changePasswordSchema = z.object({
+export const ChangePasswordSchema = z.object({
     password: password,
     confirmPassword: password
 })
     .superRefine(confirmPassword);
 
-export type changePasswordFormSchema = z.infer<typeof changePasswordSchema>
+export type ChangePasswordFormSchema = z.infer<typeof ChangePasswordSchema>

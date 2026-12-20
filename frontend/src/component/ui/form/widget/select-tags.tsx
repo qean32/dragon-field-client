@@ -17,7 +17,7 @@ interface Props {
 
 const DEFAULT_ICON = <LogoIcon />;
 
-export const SetTags = ({
+export const SelectTags = ({
     name,
     className,
     value,

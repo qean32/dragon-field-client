@@ -1,32 +1,32 @@
 import { useId } from 'react';
-import { StatKitForm } from '@/component/widget/form/modal/stat-kit';
 import { useGetRequest } from '@/lib/hook';
-import { statKitService } from '@/service';
-import type { StatKit } from '@/model';
+import type { Attribute } from '@/model';
 import { modeEnum } from '@/config';
+import { AttributeForm } from '../../form';
+import { attributeService } from '@/service';
 
 type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
 interface Props {
     mode: Mode;
     onClose: () => void;
-    onSuccess?: (kit: StatKit) => void;
-    statKitId?: number;
+    onSuccess?: (attribute: Attribute) => void;
+    statId?: number
 }
 
-export const RedactorStatKitModal = (props: Props) => {
+export const RedactorAttributeModal = (props: Props) => {
     const { mode, onClose, onSuccess } = props;
     const titleId = useId();
 
-    const statKitId = mode === modeEnum.update ? props.statKitId : undefined;
+    const statId = mode === modeEnum.update ? props.statId : undefined;
 
-    const { result: kit, loading } = useGetRequest<{ id: number }, StatKit>({
-        fetch: (d) => statKitService.get(d.id),
-        params: { id: statKitId! },
-        enabled: mode === modeEnum.update,
+    const { result: attribute, loading } = useGetRequest<{ id: number }, Attribute>({
+        fetch: (d) => attributeService.get(d.id),
+        params: { id: statId! },
+        enabled: mode === modeEnum.update
     });
 
-    if (mode === modeEnum.update && (loading || !kit)) {
+    if (mode === modeEnum.update && (loading || !attribute)) {
         return (
             <div
                 role="status"
@@ -47,17 +47,18 @@ export const RedactorStatKitModal = (props: Props) => {
         >
             <h2 id={titleId} className="font-display text-lg sm:text-xl">
                 {mode === modeEnum.update
-                    ? 'Редактирование набора'
-                    : 'Новый набор статов'}
+                    ? 'Редактирование стата'
+                    : 'Новый стат'}
             </h2>
-            <StatKitForm
+            <AttributeForm
                 mode={mode}
-                statKitId={mode === modeEnum.update ? kit!.id : 0}
+                statId={statId}
                 defaultValues={
-                    mode === modeEnum.update && kit
+                    mode === modeEnum.update && attribute
                         ? {
-                            name: kit.name,
-                            statIds: kit.stats?.map((s) => s.id) ?? [],
+                            name: attribute.name,
+                            description: attribute.description ?? '',
+                            formula: attribute.formula ?? '',
                         }
                         : undefined
                 }

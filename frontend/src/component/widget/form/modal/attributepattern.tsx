@@ -1,57 +1,57 @@
 import { FormProvider } from 'react-hook-form';
-import { FormActions, FormSectionTitle, SetStats, TextInput } from '@/component/ui';
+import { FormActions, FormSectionTitle, SelectAttributes, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { statKitFormSchema, statKitSchema, type StatKit } from '@/model';
-import { statKitService } from '@/service';
+import { AttributePatternFormSchema, AttributePatternSchema, type AttributePattern } from '@/model';
+import { attributePatternService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
 
 interface Props {
-    defaultValues?: statKitFormSchema;
+    defaultValues?: AttributePatternFormSchema;
     className?: string;
     mode?: modeEnum;
-    statKitId?: number;
-    onSuccess?: (kit: StatKit) => void;
+    AttributePatternId?: number;
+    onSuccess?: (pattern: AttributePattern) => void;
     onClose?: () => void;
 }
 
-export const StatKitForm = ({
+export const AttributePatternForm = ({
     className,
     defaultValues,
-    statKitId,
+    AttributePatternId,
     mode = modeEnum.create,
     onSuccess,
     onClose,
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
 
-    const { form, submitHandler } = useMyForm<statKitFormSchema>({
-        schema: statKitSchema,
+    const { form, submitHandler } = useMyForm<AttributePatternFormSchema>({
+        schema: AttributePatternSchema,
         submitCallBack: async (data) => {
-            if (isUpdate && statKitId == null) {
+            if (isUpdate && AttributePatternId == null) {
                 toast_('Не указан id набора');
                 return;
             }
 
             const fetchFn = isUpdate
                 ? (d: typeof data) =>
-                    statKitService.update({
-                        id: statKitId!,
+                    attributePatternService.update({
+                        id: AttributePatternId!,
                         name: d.name,
-                        statIds: d.statIds ?? [],
+                        attributeIds: d.attributeIds ?? [],
                     })
                 : (d: typeof data) =>
-                    statKitService.create({
+                    attributePatternService.create({
                         name: d.name,
-                        statIds: d.statIds ?? [],
+                        attributeIds: d.attributeIds ?? [],
                     });
 
             await handleRequest({
                 data,
                 fetch: fetchFn,
-                callback: (kit) => {
+                callback: (pattern) => {
                     toast_(isUpdate ? 'Набор статов обновлён' : 'Набор статов создан');
-                    onSuccess?.(kit);
+                    onSuccess?.(pattern);
                     onClose?.();
                 },
             });
@@ -77,7 +77,7 @@ export const StatKitForm = ({
 
                 <section className="flex flex-col gap-4">
                     <FormSectionTitle>Статы</FormSectionTitle>
-                    <SetStats name="statIds" title="Статы" />
+                    <SelectAttributes name="attributeIds" title="Статы" />
                     <p className="text-sm text-smoke-muted">
                         Статы добавляются как теги. Порядок выбора сохраняется.
                     </p>

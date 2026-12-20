@@ -51,8 +51,8 @@ func main() {
 			application.NewService(service.NewCategoryService(conn, tokens)),
 			application.NewService(service.NewTagService(conn, tokens)),
 			application.NewService(service.NewCommentService(conn, tokens)),
-			application.NewService(service.NewStatService(conn, tokens)),
-			application.NewService(service.NewStatKitService(conn, tokens)),
+			application.NewService(service.NewAttributePatternService(conn, tokens)),
+			application.NewService(service.NewAttributeService(conn, tokens)),
 			application.NewService(tokens),
 		},
 		Assets: application.AssetOptions{

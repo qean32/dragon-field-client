@@ -6,25 +6,24 @@ import {
     CropImgInput,
     FormSectionTitle,
     GalleryInput,
-    SetTags,
+    SelectTags,
     TextArea,
     TextInput,
 } from '@/component/ui';
-import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
 import { useMyForm } from '@/lib/hook';
-import { cardSchema } from '@/model';
 import { cardService } from '@/service';
 import { handleRequest, toast_, cn, toUploadInput, isFileUploadInput } from '@/lib/func';
-import type { cardFormSchema, StatKit } from '@/model';
 import { modeEnum } from '@/config';
+import { AttributePattern, CardFormSchema, CardSchema } from '@/model';
+import { SelectSubCategory } from '@/component/ui/form/widget';
 
 interface Props {
-    defaultValues?: cardFormSchema;
+    defaultValues?: CardFormSchema;
     aspect?: number;
     className?: string;
     mode?: modeEnum;
     cardId?: number;
-    statKit?: StatKit | null;
+    AttributePattern?: AttributePattern | null;
 }
 
 export const CardForm = ({
@@ -33,13 +32,13 @@ export const CardForm = ({
     defaultValues,
     cardId,
     mode = modeEnum.create,
-    statKit,
+    AttributePattern,
 }: Props) => {
     const navigate = useNavigate();
     const isUpdate = mode === modeEnum.update;
 
-    const { form, submitHandler } = useMyForm<cardFormSchema>({
-        schema: cardSchema,
+    const { form, submitHandler } = useMyForm<CardFormSchema>({
+        schema: CardSchema,
         submitCallBack: async (data) => {
             if (isUpdate && cardId == null) {
                 toast_('Не указан id карточки');
@@ -136,15 +135,15 @@ export const CardForm = ({
                                         placeholder="Например: Огнедышащий"
                                     />
                                 </div>
-                                <SetTags name="tagIds" />
-                                <SubCategorySelect />
+                                <SelectTags name="tagIds" />
+                                <SelectSubCategory />
                             </div>
                         </div>
                     </section>
 
                     <section className="flex flex-col gap-4">
                         <FormSectionTitle>Атрибуты</FormSectionTitle>
-                        <AttributesInput name="attributes" statKit={statKit} />
+                        <AttributesInput name="attributes" attributePattern={AttributePattern} />
                     </section>
                 </div>
 

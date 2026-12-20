@@ -6,7 +6,7 @@ import { tagService } from '@/service';
 interface TagsState {
     tags: Tag[] | null;
     loading: boolean;
-    setTags: React.Dispatch<React.SetStateAction<Tag[] | null>>;
+    SelectTags: React.Dispatch<React.SetStateAction<Tag[] | null>>;
     refetch: () => Promise<void>;
 }
 
@@ -14,7 +14,7 @@ export const useTagsStore = create<TagsState>((set) => ({
     tags: null,
     loading: false,
 
-    setTags: (updater) =>
+    SelectTags: (updater) =>
         set((state) => ({
             tags: typeof updater === 'function' ? updater(state.tags) : updater,
         })),
@@ -22,10 +22,11 @@ export const useTagsStore = create<TagsState>((set) => ({
     refetch: async () => {
         set({ loading: true });
         try {
+            console.log("zxc")
             await handleRequest({
                 data: null,
                 fetch: () => tagService.list(),
-                callback: (data) => set({ tags: data.tags ?? [] }),
+                callback: (data) => set({ tags: data.data ?? [] }),
             });
         } finally {
             set({ loading: false });

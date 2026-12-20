@@ -13,22 +13,22 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function CreateCategory(name: string): $CancellablePromise<model$0.Category> {
-    return $Call.ByID(2026157254, name);
+export function Create(name: string): $CancellablePromise<model$0.Category> {
+    return $Call.ByID(2856743214, name);
 }
 
-export function CreateSubCategory(categoryId: number, name: string): $CancellablePromise<model$0.SubCategory> {
-    return $Call.ByID(2723751156, categoryId, name);
+export function CreateSub(categoryId: number, name: string): $CancellablePromise<model$0.SubCategory> {
+    return $Call.ByID(1612172092, categoryId, name);
 }
 
-export function DeleteCategory(id: number): $CancellablePromise<void> {
-    return $Call.ByID(3099466065, id);
+export function Delete(id: number): $CancellablePromise<void> {
+    return $Call.ByID(2309540741, id);
 }
 
-export function DeleteSubCategory(id: number): $CancellablePromise<void> {
-    return $Call.ByID(712763489, id);
+export function DeleteSub(id: number): $CancellablePromise<void> {
+    return $Call.ByID(1350873717, id);
 }
 
-export function GetCategories(): $CancellablePromise<$models.CategoryListResult> {
-    return $Call.ByID(1860907222);
+export function GetList(): $CancellablePromise<$models.ListResult> {
+    return $Call.ByID(4190359362);
 }

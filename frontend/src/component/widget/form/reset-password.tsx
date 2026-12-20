@@ -3,7 +3,7 @@ import { FormProvider } from 'react-hook-form';
 import { Button, FormSectionTitle, TextInput } from '@/component/ui';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
-import { resetPasswordFormSchema, resetPasswordSchema } from '@/model';
+import { ResetPasswordFormSchema, ResetPasswordSchema } from '@/model';
 import { authService } from '@/service';
 
 interface Props {
@@ -13,8 +13,8 @@ interface Props {
 export const ResetPasswordForm = ({ className }: Props) => {
     const [sent, setSent] = React.useState(false);
 
-    const { form, submitHandler } = useMyForm<resetPasswordFormSchema>({
-        schema: resetPasswordSchema,
+    const { form, submitHandler } = useMyForm<ResetPasswordFormSchema>({
+        schema: ResetPasswordSchema,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,

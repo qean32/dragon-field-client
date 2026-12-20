@@ -2,9 +2,8 @@ import { FormProvider } from 'react-hook-form';
 import { FormSectionTitle, TextInput, FormActions } from '@/component/ui';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
-import { tagsSchema } from '@/model';
 import { tagService } from '@/service';
-import type { Tag, tagsFormSchema } from '@/model';
+import { TagsFormSchema, TagsSchema, type Tag } from '@/model';
 
 interface Props {
     className?: string;
@@ -13,8 +12,8 @@ interface Props {
 }
 
 export const TagForm = ({ className, onClose, onSuccess }: Props) => {
-    const { form, submitHandler } = useMyForm<tagsFormSchema>({
-        schema: tagsSchema,
+    const { form, submitHandler } = useMyForm<TagsFormSchema>({
+        schema: TagsSchema,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,

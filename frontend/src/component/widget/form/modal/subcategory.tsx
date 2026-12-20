@@ -1,12 +1,11 @@
 import { FormProvider } from 'react-hook-form';
 import { FormActions, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { categorySchema } from '@/model';
 import { categoryService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
-import type { SubCategory, subCategoryFormSchema } from '@/model';
+import { CategorySchema, type SubCategory, type SubCategoryFormSchema } from '@/model';
 
-const subCategorySchema = categorySchema.pick({ name: true });
+const subCategorySchema = CategorySchema.pick({ name: true });
 
 interface Props {
     categoryId: number;
@@ -16,7 +15,7 @@ interface Props {
 }
 
 export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: Props) => {
-    const { form, submitHandler } = useMyForm<subCategoryFormSchema>({
+    const { form, submitHandler } = useMyForm<SubCategoryFormSchema>({
         schema: subCategorySchema,
         submitCallBack: async (data) => {
             await handleRequest({

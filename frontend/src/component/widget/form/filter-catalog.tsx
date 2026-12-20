@@ -2,26 +2,26 @@ import * as React from 'react';
 import { FormProvider, useWatch } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { LogoIcon, ThreePointIcon } from '@/assets/icon';
-import { TextButton, Search, Select, SetTags, Title } from '@/component/ui';
-import { SubCategorySelect } from '@/component/ui/form/widget/subcategory-select';
+import { TextButton, Search, Select, SelectTags, Title } from '@/component/ui';
+import { SelectSubCategory } from '@/component/ui/form/widget/select-subcategory';
 import { useMyForm, useDebouncedCallback } from '@/lib/hook';
-import { filterFormSchema, filterSchema } from '@/model';
+import { FilterFormSchema, FilterSchema } from '@/model';
 import { useCategories } from '@/store';
 
 interface Props {
     className?: string;
-    onChange?: (values: ReturnType<typeof filterSchema.parse>) => void;
+    onChange?: (values: ReturnType<typeof FilterSchema.parse>) => void;
 }
 
 export const FilterCatalog = ({ className, onChange }: Props) => {
-    const { form, clear } = useMyForm<filterFormSchema>({
-        schema: filterSchema,
+    const { form, clear } = useMyForm<FilterFormSchema>({
+        schema: FilterSchema,
         submitCallBack: async () => { },
     });
 
     const { categories } = useCategories();
 
-    const values = useWatch({ control: form.control }) as ReturnType<typeof filterSchema.parse>;
+    const values = useWatch({ control: form.control }) as ReturnType<typeof FilterSchema.parse>;
 
     const debouncedOnChange = useDebouncedCallback(onChange ?? (() => { }), 400);
 
@@ -65,14 +65,14 @@ export const FilterCatalog = ({ className, onChange }: Props) => {
                     </div>
 
                     <Search name="search" placeholder="Поиск..." />
-                    <SetTags name="tags" />
+                    <SelectTags name="tags" />
                     <Select
                         icon={<LogoIcon />}
                         title="Категория"
                         options={options}
                         name="categoryId"
                     />
-                    <SubCategorySelect />
+                    <SelectSubCategory />
                 </aside>
             </form>
         </FormProvider>

@@ -1,6 +1,7 @@
 import React from "react";
 import { useBoolean } from "./use-boolean";
 import { handleRequest } from "../func";
+import { ListResult } from "../../../bindings/dfclient/pkg/service";
 
 export type BaseParam = {
     take?: number;
@@ -11,27 +12,23 @@ type AttrType<
     T,
     Param extends BaseParam,
     Response extends object,
-    ArrayKey extends keyof Response,
     TotalKey extends keyof Response,
 > = {
     fn: (data: Param & { skip: number; take: number }) => Promise<Response>;
     param: Param;
-    arrayKey: ArrayKey;
     totalKey: TotalKey;
 };
 
 export const useDynamicPagination = <
     T,
     Param extends BaseParam,
-    Response extends object,
-    ArrayKey extends keyof Response,
+    Response extends ListResult,
     TotalKey extends keyof Response,
 >({
     fn,
-    arrayKey,
     totalKey,
     param,
-}: AttrType<T, Param, Response, ArrayKey, TotalKey>) => {
+}: AttrType<T, Param, Response, TotalKey>) => {
     const [page, setPage] = React.useState(0);
 
     const [result, setResult] = React.useState<T[]>([]);
@@ -77,7 +74,7 @@ export const useDynamicPagination = <
 
                 if (!res) return;
 
-                const items = res[arrayKey] as unknown as T[];
+                const items = res.data as unknown as T[];
                 const totalValue = res[totalKey] as unknown as number;
 
                 if (!Array.isArray(items)) {
@@ -95,7 +92,7 @@ export const useDynamicPagination = <
                 offLoading();
             }
         })();
-    }, [page, derivedResetKey, param.take, arrayKey, totalKey]);
+    }, [page, derivedResetKey, param.take, totalKey]);
 
     const next = React.useCallback(() => {
         if (loading || end) return;

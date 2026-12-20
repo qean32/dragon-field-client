@@ -31,7 +31,7 @@ func (s *CardService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
+func (s *CardService) Create(in CreateInput) (model.Card, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Card{}, err
@@ -49,7 +49,7 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 		return model.Card{}, toErrDTO(err)
 	}
 
-	res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
+	res, err := s.client.Create(ctx, token, &card.CreateRequest{
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
 		Name:          in.Name,
@@ -67,32 +67,32 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	return cardToModel(res), nil
 }
 
-func (s *CardService) GetCard(id int32) (model.Card, error) {
+func (s *CardService) Get(id int32) (model.Card, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.GetCard(ctx, id)
+	res, err := s.client.Get(ctx, id)
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
 	}
 	return cardToModel(res), nil
 }
 
-type CardListResult struct {
-	Cards []model.Card `json:"cards"`
-	Total int32        `json:"total"`
+type ListResult struct {
+	Data  []any `json:"data"`
+	Total int32 `json:"total"`
 }
 
-func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, authorId *int32, search *string, tagIds []int32) (CardListResult, error) {
+func (s *CardService) GetList(skip, take int32, categoryId, subCategoryId, authorId *int32, search *string, tagIds []int32) (ListResult, error) {
 	token, err := s.accessToken()
 	if err != nil {
-		return CardListResult{}, err
+		return ListResult{}, err
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.GetCards(ctx, token, &card.GetCardsRequest{
+	res, err := s.client.GetList(ctx, token, &card.GetListRequest{
 		Skip:          skip,
 		Take:          take,
 		CategoryId:    categoryId,
@@ -102,24 +102,24 @@ func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, auth
 		TagIds:        tagIds,
 	})
 	if err != nil {
-		out := CardListResult{Cards: make([]model.Card, 0)}
+		out := ListResult{Data: make([]any, 0)}
 		if res != nil {
 			out.Total = res.GetTotal()
 		}
 		return out, toErrDTO(err)
 	}
 
-	out := CardListResult{
-		Cards: make([]model.Card, 0, len(res.GetData())),
+	out := ListResult{
+		Data:  make([]any, 0, len(res.GetData())),
 		Total: res.GetTotal(),
 	}
 	for _, c := range res.GetData() {
-		out.Cards = append(out.Cards, cardToModel(c))
+		out.Data = append(out.Data, cardToModel(c))
 	}
 	return out, nil
 }
 
-func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
+func (s *CardService) Update(in UpdateInput) (model.Card, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Card{}, err
@@ -128,7 +128,7 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	pb := &card.UpdateCardRequest{
+	pb := &card.UpdateRequest{
 		Id:            in.Id,
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
@@ -158,14 +158,14 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		pb.Gallery = gallery
 	}
 
-	res, err := s.client.UpdateCard(ctx, token, pb)
+	res, err := s.client.Update(ctx, token, pb)
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
 	}
 	return cardToModel(res), nil
 }
 
-func (s *CardService) DeleteCard(id int32) error {
+func (s *CardService) Delete(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {
 		return err
@@ -173,7 +173,7 @@ func (s *CardService) DeleteCard(id int32) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	return toErrDTO(s.client.DeleteCard(ctx, token, id))
+	return toErrDTO(s.client.Delete(ctx, token, id))
 }
 
 type FileUploadInput struct {
@@ -182,7 +182,7 @@ type FileUploadInput struct {
 	Content  []byte `json:"content"`
 }
 
-type CreateCardInput struct {
+type CreateInput struct {
 	CategoryId    int32             `json:"categoryId"`
 	SubCategoryId int32             `json:"subCategoryId"`
 	Name          string            `json:"name"`
@@ -195,7 +195,7 @@ type CreateCardInput struct {
 	Attributes    string            `json:"attributes"`
 }
 
-type UpdateCardInput struct {
+type UpdateInput struct {
 	Id            int32             `json:"id"`
 	CategoryId    *int32            `json:"categoryId"`
 	SubCategoryId *int32            `json:"subCategoryId"`

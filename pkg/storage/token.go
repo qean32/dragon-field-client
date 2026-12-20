@@ -55,7 +55,6 @@ func (k *KeyringStorage) Load() (string, string, error) {
 		}
 		refresh = ""
 	}
-	fmt.Println(access, refresh)
 	return access, refresh, nil
 }
 

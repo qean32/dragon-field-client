@@ -1,15 +1,14 @@
 import {
-    CreateComment,
-    DeleteComment,
+    Create,
+    Delete,
 } from '../../bindings/dfclient/pkg/service/commentservice';
 import type { FileUploadInput } from '../../bindings/dfclient/pkg/service/index';
-import type { Comment } from '@/model';
-import type { commentFormSchema } from '@/model';
+import type { Comment, CommentFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
 import { BaseService, validateId } from './base.service';
 
 export class CommentService extends BaseService {
-    async create(data: commentFormSchema & { cardId: number }): Promise<Comment> {
+    async create(data: CommentFormSchema & { cardId: number }): Promise<Comment> {
         const uploaded = data.files?.length
             ? await Promise.all(data.files.map(toUploadInput))
             : [];
@@ -18,7 +17,7 @@ export class CommentService extends BaseService {
             .filter((v): v is Exclude<typeof v, string> => typeof v !== 'string')
             .map((v) => v as FileUploadInput);
 
-        return CreateComment({
+        return Create({
             cardId: data.cardId,
             message: data.message,
             files,
@@ -27,7 +26,7 @@ export class CommentService extends BaseService {
 
     async delete(id: number): Promise<void> {
         validateId(id);
-        await DeleteComment(id);
+        await Delete(id);
     }
 }
 

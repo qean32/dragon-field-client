@@ -27,7 +27,13 @@ func (s *CommentService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, error) {
+type CreateCommentInput struct {
+	CardId  int32             `json:"cardId"`
+	Message string            `json:"message"`
+	Files   []FileUploadInput `json:"files"`
+}
+
+func (s *CommentService) Create(in CreateCommentInput) (model.Comment, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Comment{}, err
@@ -36,12 +42,12 @@ func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, er
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	files, err := filesFromCommentUploads(in.Files)
+	files, err := filesFromUploads(in.Files)
 	if err != nil {
 		return model.Comment{}, toErrDTO(err)
 	}
 
-	res, err := s.client.CreateComment(ctx, token, &comment.CreateCommentRequest{
+	res, err := s.client.Create(ctx, token, &comment.CreateRequest{
 		CardId:  in.CardId,
 		Message: in.Message,
 		Files:   files,
@@ -52,7 +58,7 @@ func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, er
 	return commentToModel(res), nil
 }
 
-func (s *CommentService) DeleteComment(id int32) error {
+func (s *CommentService) Delete(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {
 		return err
@@ -60,43 +66,5 @@ func (s *CommentService) DeleteComment(id int32) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	return toErrDTO(s.client.DeleteComment(ctx, token, id))
-}
-
-type CreateCommentInput struct {
-	CardId  int32             `json:"cardId"`
-	Message string            `json:"message"`
-	Files   []FileUploadInput `json:"files"`
-}
-
-func fileFromCommentUpload(f *FileUploadInput) (*comment.FileUpload, error) {
-	if f == nil {
-		return nil, nil
-	}
-	if f.Filename == "" {
-		return nil, errInvalidFile("filename required")
-	}
-	if len(f.Content) == 0 {
-		return nil, errInvalidFile("content required")
-	}
-	return &comment.FileUpload{
-		Filename: f.Filename,
-		MimeType: f.MimeType,
-		Content:  f.Content,
-	}, nil
-}
-
-func filesFromCommentUploads(files []FileUploadInput) ([]*comment.FileUpload, error) {
-	if len(files) == 0 {
-		return nil, nil
-	}
-	out := make([]*comment.FileUpload, 0, len(files))
-	for i := range files {
-		f, err := fileFromCommentUpload(&files[i])
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, f)
-	}
-	return out, nil
+	return toErrDTO(s.client.Delete(ctx, token, id))
 }

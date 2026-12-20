@@ -1,4 +1,4 @@
-import type { Stat, StatKit } from '@/model';
+import type { Attribute, AttributePattern } from '@/model';
 
 export type AttributesMap = Record<string, number | null>;
 
@@ -25,12 +25,12 @@ export const stringifyAttributes = (attrs: AttributesMap): string => {
 };
 
 export const buildInitialAttributes = (
-    statKit: StatKit | undefined | null,
+    attributePattern: AttributePattern | undefined | null,
     raw: string | null | undefined,
 ): AttributesMap => {
     const existing = parseAttributes(raw);
     const result: AttributesMap = {};
-    (statKit?.stats ?? []).forEach((s: Stat) => {
+    (attributePattern?.attributes ?? []).forEach((s: Attribute) => {
         result[s.name] = existing[s.name] ?? null;
     });
     return result;

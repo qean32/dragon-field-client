@@ -13,22 +13,22 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function CreateCard($in: $models.CreateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(4226267166, $in);
+export function Create($in: $models.CreateInput): $CancellablePromise<model$0.Card> {
+    return $Call.ByID(1229457536, $in);
 }
 
-export function DeleteCard(id: number): $CancellablePromise<void> {
-    return $Call.ByID(2246723097, id);
+export function Delete(id: number): $CancellablePromise<void> {
+    return $Call.ByID(1301430015, id);
 }
 
-export function GetCard(id: number): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(144678702, id);
+export function Get(id: number): $CancellablePromise<model$0.Card> {
+    return $Call.ByID(3117158640, id);
 }
 
-export function GetCards(skip: number, take: number, categoryId: number | null, subCategoryId: number | null, authorId: number | null, search: string | null, tagIds: number[] | null): $CancellablePromise<$models.CardListResult> {
-    return $Call.ByID(4031242087, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
+export function GetList(skip: number, take: number, categoryId: number | null, subCategoryId: number | null, authorId: number | null, search: string | null, tagIds: number[] | null): $CancellablePromise<$models.ListResult> {
+    return $Call.ByID(2298743128, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
 }
 
-export function UpdateCard($in: $models.UpdateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(3429252271, $in);
+export function Update($in: $models.UpdateInput): $CancellablePromise<model$0.Card> {
+    return $Call.ByID(2591853845, $in);
 }

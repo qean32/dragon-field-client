@@ -5,11 +5,11 @@ import { cn } from '@/lib/func';
 interface Props extends Omit<React.ComponentProps<'input'>, 'title'> {
     label?: string;
     name: string;
-    noError: boolean
+    noError?: boolean
 }
 
 export const TextInput = React.forwardRef<HTMLInputElement, Props>(
-    ({ className, label, name, id: idProp, placeholder, noError, ...rest }, ref) => {
+    ({ className, label, name, id: idProp, placeholder, noError = false, ...rest }, ref) => {
         const autoId = React.useId();
         const id = idProp ?? autoId;
         const { register, control } = useFormContext();

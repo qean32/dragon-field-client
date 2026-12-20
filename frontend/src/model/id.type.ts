@@ -1,3 +1,3 @@
-export type idType = {
+export type IdType = {
     id: number
 }

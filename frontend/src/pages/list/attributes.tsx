@@ -1,61 +1,64 @@
 import { useCallback, useMemo } from 'react';
 import { Layout } from '@/component/core';
-import { Button, StatKitCard, StatBadge, PageHeader } from '@/component/ui';
-import { statKitService, statService } from '@/service';
+import { Button, AttributePatternCard, StatBadge, PageHeader } from '@/component/ui';
 import { useMutationRequest } from '@/lib/hook';
 import {
     ConfirmModal,
     NoFoundNotification,
-    StatKitLoading,
-    RedactorStatModal,
-    RedactorStatKitModal,
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
-import type { Stat, StatKit } from '@/model';
-import { useModal } from '@/store';
+import type { Attribute, AttributePattern } from '@/model';
 import { modeEnum } from '@/config';
+import { useAttributes, useModal } from '@/store';
+import { attributePatternService, attributeService } from '@/service';
+import { RedactorAttributePatternModal } from '@/component/widget/modal/redactor/redactor-attributepattern';
+import { RedactorAttributeModal } from '@/component/widget/modal/redactor/redactor-attribute';
+import { AttributePatternLoading } from '@/component/widget/skeleton/loading/attributepattern-loading';
 
-export const StatKits = () => {
+export const AttributePatterns = () => {
     const { open, close } = useModal();
+    const { refetch } = useAttributes()
 
-    const { items: kits, loading, actions: { deleteItem, pushItem, updateItem } } =
-        useMutationRequest<undefined, { statKits: StatKit[] | null }, StatKit>(
-            statKitService.list,
-            'statKits',
+    const { items: patterns, loading, actions: { deleteItem, pushItem, updateItem } } =
+        useMutationRequest<undefined, { data: AttributePattern[] | null }, AttributePattern>(
+            attributePatternService.list,
+            'data',
             { items: [] },
         );
 
     const isEmpty = useMemo(
-        () => !loading && kits.length === 0,
-        [kits, loading],
+        () => !loading && patterns.length === 0,
+        [patterns, loading],
     );
 
-    const totalStats = useMemo(
-        () => kits.reduce((acc, k) => acc + (k.stats?.length ?? 0), 0),
-        [kits],
+    const totalAttributes = useMemo(
+        () => patterns.reduce((acc, k) => acc + (k.attributes?.length ?? 0), 0),
+        [patterns],
     );
 
     const handleCreate = useCallback(() => {
-        open(RedactorStatKitModal, {
+        open(RedactorAttributePatternModal, {
             mode: modeEnum.create,
             onSuccess: (created) => {
                 pushItem(created);
                 toast_('Набор статов создан');
                 close();
+                refetch()
             },
             onClose: close,
         });
     }, [open, close, pushItem]);
 
     const handleUpdate = useCallback(
-        (kit: StatKit) => {
-            open(RedactorStatKitModal, {
-                statKitId: kit.id,
+        (pattern: AttributePattern) => {
+            open(RedactorAttributePatternModal, {
+                AttributePatternId: pattern.id,
                 mode: modeEnum.update,
                 onSuccess: (updated) => {
                     updateItem(updated);
                     toast_('Набор статов обновлён');
                     close();
+                    refetch()
                 },
                 onClose: close,
             });
@@ -64,19 +67,20 @@ export const StatKits = () => {
     );
 
     const handleDelete = useCallback(
-        (kit: StatKit) => {
+        (pattern: AttributePattern) => {
             open(ConfirmModal, {
-                title: `Удалить набор "${kit.name}"?`,
+                title: `Удалить набор "${pattern.name}"?`,
                 onConfirm: async () => {
                     await handleRequest({
-                        data: { id: kit.id },
-                        fetch: (d) => statKitService.delete(d.id),
+                        data: { id: pattern.id },
+                        fetch: (d) => attributePatternService.delete(d.id),
                         callback: () => {
-                            deleteItem(kit);
+                            deleteItem(pattern);
                             toast_('Набор статов удалён');
                         },
                     });
                     close();
+                    refetch()
                 },
             });
         },
@@ -84,35 +88,37 @@ export const StatKits = () => {
     );
 
     const handleCreateStat = useCallback(() => {
-        open(RedactorStatModal, {
+        open(RedactorAttributeModal, {
             mode: modeEnum.create,
             onSuccess: () => {
                 toast_('Стат создан');
                 close();
+                refetch()
             },
             onClose: close,
         });
     }, [open, close]);
 
     const handleDeleteStat = useCallback(
-        (kit: StatKit, stat: Stat) => {
+        (pattern: AttributePattern, attribute: Attribute) => {
             open(ConfirmModal, {
-                title: `Удалить стат "${stat.name}" из набора "${kit.name}"?`,
+                title: `Удалить стат "${attribute.name}" из набора "${pattern.name}"?`,
                 onConfirm: async () => {
                     await handleRequest({
-                        data: { id: stat.id },
-                        fetch: (d) => statService.delete(d.id),
+                        data: { id: attribute.id },
+                        fetch: (d) => attributeService.delete(d.id),
                         callback: () => {
                             updateItem({
-                                ...kit,
-                                stats:
-                                    kit.stats?.filter((s) => s.id !== stat.id) ??
+                                ...pattern,
+                                attributes:
+                                    pattern.attributes?.filter((s) => s.id !== attribute.id) ??
                                     [],
                             });
                             toast_('Стат удалён');
                         },
                     });
                     close();
+                    refetch()
                 },
             });
         },
@@ -120,20 +126,21 @@ export const StatKits = () => {
     );
 
     const handleUpdateStat = useCallback(
-        (kit: StatKit, stat: Stat) => {
-            open(RedactorStatModal, {
+        (pattern: AttributePattern, attribute: Attribute) => {
+            open(RedactorAttributeModal, {
                 mode: modeEnum.update,
-                statId: stat.id,
+                statId: attribute.id,
                 onSuccess: (updated) => {
                     updateItem({
-                        ...kit,
-                        stats:
-                            kit.stats?.map((s) =>
+                        ...pattern,
+                        attributes:
+                            pattern.attributes?.map((s) =>
                                 s.id === updated.id ? updated : s,
                             ) ?? [],
                     });
                     toast_('Стат обновлён');
                     close();
+                    refetch()
                 },
                 onClose: close,
             });
@@ -145,7 +152,7 @@ export const StatKits = () => {
         <Layout
             breadcrumbs={[
                 { label: 'Главная', href: '/' },
-                { label: 'Наборы статов', href: '/stat-kits' },
+                { label: 'Наборы статов', href: '/attribute-patterns' },
             ]}
         >
             <PageHeader
@@ -157,22 +164,22 @@ export const StatKits = () => {
                         <Button variant="ghost" onClick={handleCreateStat}>
                             Создать стат
                         </Button>
-                        <StatBadge label="Наборов" value={kits.length} />
-                        <StatBadge label="Статов" value={totalStats} />
+                        <StatBadge label="Наборов" value={patterns.length} />
+                        <StatBadge label="Статов" value={totalAttributes} />
                     </div>
                 }
             />
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {loading ? (
-                    <StatKitLoading />
+                    <AttributePatternLoading />
                 ) : isEmpty ? (
                     <NoFoundNotification />
                 ) : (
-                    kits.map((kit) => (
-                        <StatKitCard
-                            key={kit.id}
-                            kit={kit}
+                    patterns.map((pattern) => (
+                        <AttributePatternCard
+                            key={pattern.id}
+                            pattern={pattern}
                             onUpdateStat={handleUpdateStat}
                             onUpdate={handleUpdate}
                             onDelete={handleDelete}

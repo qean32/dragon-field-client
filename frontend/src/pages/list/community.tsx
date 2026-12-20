@@ -5,7 +5,7 @@ import { userService } from '@/service';
 import { ErrorNotification, UsersLoading } from '@/component/widget';
 import { ControlledSearch, PageHeader, UserCard } from '@/component/ui';
 import { useDebounce } from '@/lib/hook';
-import type { UserListResult } from '../../../bindings/dfclient/pkg/service';
+import { ListResult } from '../../../bindings/dfclient/pkg/service';
 
 const take = 10;
 
@@ -60,12 +60,11 @@ export const Community = () => {
 
             <DynamicPagination<User, {
                 search?: string
-            }, UserListResult>
+            }, ListResult>
                 ErrorNotification={renderError}
                 Loading={UsersLoading}
                 className="mt-6 grid grid-cols-1 gap-4 transition duration-1000 sm:grid-cols-2 xl:grid-cols-3"
                 fatchFn={userService.list}
-                arrayKey="users"
                 param={param}
                 renderItem={renderCard}
             />

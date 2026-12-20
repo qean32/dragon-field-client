@@ -26,7 +26,7 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
             await handleRequest({
                 data: null,
                 fetch: () => categoryService.list(),
-                callback: (data) => set({ categories: data.categories ?? [] }),
+                callback: (data) => set({ categories: data.data ?? [] }),
             });
         } finally {
             set({ loading: false });

@@ -2,7 +2,7 @@ import { Skeleton } from '../skeleton';
 
 const SKELETON_COUNT = 6;
 
-export const StatKitLoading = () => (
+export const AttributePatternLoading = () => (
     <div
         role="status"
         aria-busy="true"

@@ -16,7 +16,7 @@ export const fileValueSchema = z.union([
     z.string().min(1),
 ]);
 
-export const cardSchema = z.object({
+export const CardSchema = z.object({
     categoryId: z.number().int().positive(),
     subCategoryId: z.number().int().positive(),
 
@@ -33,4 +33,4 @@ export const cardSchema = z.object({
     attributes: z.string().default("{}"),
 });
 
-export type cardFormSchema = z.infer<typeof cardSchema>;
+export type CardFormSchema = z.infer<typeof CardSchema>;

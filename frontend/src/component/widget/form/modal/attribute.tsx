@@ -1,21 +1,21 @@
 import { FormProvider } from 'react-hook-form';
 import { FormSectionTitle, TextInput, TextArea, FormActions } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { statFormSchema, statSchema, type Stat } from '@/model';
-import { statService } from '@/service';
+import { AttributeFormSchema, AttributeSchema, type Attribute } from '@/model';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
+import { attributeService } from '@/service';
 
 interface Props {
-    defaultValues?: statFormSchema;
+    defaultValues?: AttributeFormSchema;
     className?: string;
     mode?: modeEnum;
     statId?: number;
-    onSuccess?: (stat: Stat) => void;
+    onSuccess?: (attribute: Attribute) => void;
     onClose?: () => void;
 }
 
-export const StatForm = ({
+export const AttributeForm = ({
     className,
     defaultValues,
     statId,
@@ -25,8 +25,8 @@ export const StatForm = ({
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
 
-    const { form, submitHandler } = useMyForm<statFormSchema>({
-        schema: statSchema,
+    const { form, submitHandler } = useMyForm<AttributeFormSchema>({
+        schema: AttributeSchema,
         submitCallBack: async (data) => {
             if (isUpdate && statId == null) {
                 toast_('Не указан id стата');
@@ -40,15 +40,15 @@ export const StatForm = ({
             };
 
             const fetchFn = isUpdate
-                ? () => statService.update({ id: statId!, ...payload })
-                : () => statService.create(payload);
+                ? () => attributeService.update({ id: statId!, ...payload })
+                : () => attributeService.create(payload);
 
             await handleRequest({
                 data,
                 fetch: fetchFn,
-                callback: (stat) => {
+                callback: (attribute) => {
                     toast_(isUpdate ? 'Стат обновлён' : 'Стат создан');
-                    onSuccess?.(stat);
+                    onSuccess?.(attribute);
                     onClose?.();
                 },
             });

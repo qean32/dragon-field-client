@@ -1,6 +1,6 @@
 import z from 'zod';
 
-export const statName = z
+export const AttributeName = z
     .string({
         error: (issue) =>
             issue.input === undefined ? 'Название стата обязательно' : undefined,
@@ -14,19 +14,19 @@ export const statDescription = z
     .optional()
     .default('');
 
-export const statFormula = z
+export const AttributeFormula = z
     .string()
     .max(2000, { message: 'Максимальная длина - 2000' })
     .optional()
     .default('');
 
-export const statSchema = z.object({
-    name: statName,
+export const AttributeSchema = z.object({
+    name: AttributeName,
     description: statDescription,
-    formula: statFormula,
+    formula: AttributeFormula,
 });
 
-export const statKitSchema = z.object({
+export const AttributePatternSchema = z.object({
     name: z
         .string({
             error: (issue) =>
@@ -36,7 +36,7 @@ export const statKitSchema = z.object({
         })
         .min(2, { message: 'Минимальная длина - 2' })
         .max(100, { message: 'Максимальная длина - 100' }),
-    statIds: z
+    attributeIds: z
         .array(z.number().int().positive())
         .default([])
         .refine((ids) => new Set(ids).size === ids.length, {
@@ -44,5 +44,5 @@ export const statKitSchema = z.object({
         }),
 });
 
-export type statFormSchema = z.infer<typeof statSchema>;
-export type statKitFormSchema = z.infer<typeof statKitSchema>;
+export type AttributeFormSchema = z.infer<typeof AttributeSchema>;
+export type AttributePatternFormSchema = z.infer<typeof AttributePatternSchema>;

@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const statKitIdSchema = z
+export const AttributePatternIdSchema = z
     .number()
     .int()
     .positive()
@@ -8,17 +8,17 @@ export const statKitIdSchema = z
     .optional()
     .transform((v) => v ?? null);
 
-export const categorySchema = z.object({
+export const CategorySchema = z.object({
     name: z.string(),
-    statKitId: statKitIdSchema,
+    AttributePatternId: AttributePatternIdSchema,
 });
 
-export const subCategorySchema = z.object({
+export const SubCategorySchema = z.object({
     id: z.number().int(),
     name: z.string(),
     categoryId: z.number().int(),
-    category: categorySchema.nullish(),
+    category: CategorySchema.nullish(),
 });
 
-export type categoryFormSchema = z.infer<typeof categorySchema>;
-export type subCategoryFormSchema = z.infer<typeof subCategorySchema>;
+export type CategoryFormSchema = z.infer<typeof CategorySchema>;
+export type SubCategoryFormSchema = z.infer<typeof SubCategorySchema>;

@@ -4,5 +4,5 @@ export * from "./tag.service";
 export * from "./category.service";
 export * from "./user.service";
 export * from "./comment.service";
-export * from "./stat.service";
-export * from "./stat-kit.service";
+export * from "./attribute.service";
+export * from "./attributepattern.service";

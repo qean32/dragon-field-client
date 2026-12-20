@@ -2,9 +2,8 @@ import { FormProvider } from 'react-hook-form';
 import { AttachmentInput, Button, TextInput } from '@/component/ui';
 import { cn, handleRequest, toast_, toUploadInput } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
-import { commentSchema } from '@/model';
 import { commentService } from '@/service';
-import type { Comment, commentFormSchema } from '@/model';
+import { Comment, CommentFormSchema, CommentSchema } from '@/model';
 
 interface Props {
     cardId: number;
@@ -13,8 +12,8 @@ interface Props {
 }
 
 export const CommentForm = ({ cardId, className, onCreated }: Props) => {
-    const { form, submitHandler } = useMyForm<commentFormSchema>({
-        schema: commentSchema,
+    const { form, submitHandler } = useMyForm<CommentFormSchema>({
+        schema: CommentSchema,
         submitCallBack: async (data) => {
             const files = data.files?.length
                 ? await Promise.all(data.files.map(toUploadInput))

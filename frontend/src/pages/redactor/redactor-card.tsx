@@ -6,7 +6,7 @@ import { createCardKit, modeEnum } from '@/config';
 import { useGetRequest } from '@/lib/hook';
 import { cardService } from '@/service';
 import { isFileUploadInput } from '@/lib/func';
-import { useCategories, useStats } from '@/store';
+import { useCategories, useAttributes } from '@/store';
 import type { Card, FileValue } from '@/model';
 
 const toDefaultUpload = (s: unknown): FileValue | null => {
@@ -54,7 +54,7 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
         params: { id },
     });
 
-    const { statKits } = useStats();
+    const { attributePatterns } = useAttributes();
 
     const defaultValues = React.useMemo(() => {
         if (!card) return undefined;
@@ -86,12 +86,12 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
         return <NoFoundNotification message="Ничего не нашёл!" />;
     }
 
-    const statKit = statKits?.find((item) => item.id === card.category?.statKitId);
+    const AttributePattern = attributePatterns?.find((item) => item.id === card.category?.attributePatternId);
 
     return (
         <RedactorShell mode={modeEnum.update} breadcrumbLabel={category}>
             <CardForm
-                statKit={statKit}
+                AttributePattern={AttributePattern}
                 {...(createCardKit[category] ?? {})}
                 defaultValues={defaultValues}
                 mode={modeEnum.update}
@@ -103,12 +103,13 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
 
 const CreateCard = ({ category }: { category: string }) => {
     const { categories } = useCategories();
-    const statKit = categories?.find((item) => item.name === category)?.statKit;
+    const AttributePattern = categories?.find((item) => item.name === category)?.attributePattern;
+    console.log(categories?.find(item => item.name === category)?.id, categories?.find((item) => item.name === category), categories)
 
     return (
         <RedactorShell mode={modeEnum.create} breadcrumbLabel={category}>
             <CardForm
-                statKit={statKit}
+                AttributePattern={AttributePattern}
                 defaultValues={{ categoryId: categories?.find(item => item.name === category)?.id }}
                 {...(createCardKit[category] ?? {})}
                 mode={modeEnum.create}

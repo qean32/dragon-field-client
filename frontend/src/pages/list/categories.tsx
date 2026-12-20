@@ -12,15 +12,16 @@ import {
     NoFoundNotification,
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
-import { useModal } from '@/store';
+import { useCategories, useModal } from '@/store';
 
 export const Categories = () => {
     const { open, close } = useModal();
+    const { refetch } = useCategories();
 
     const { items: categories, loading, actions: { deleteItem, pushItem, updateItem } } =
-        useMutationRequest<undefined, { categories: Category[] | null }, Category>(
+        useMutationRequest<undefined, { data: Category[] | null }, Category>(
             categoryService.list,
-            'categories',
+            'data',
             { items: [] },
         );
 
@@ -42,8 +43,8 @@ export const Categories = () => {
         open(CreateCategoryModal, {
             onSuccess: (created) => {
                 pushItem(created);
-                toast_('Категория создана');
                 close();
+                refetch();
             },
             onClose: close,
         });
@@ -63,6 +64,7 @@ export const Categories = () => {
                         ],
                     });
                     close();
+                    refetch();
                 },
                 onClose: close,
             });
@@ -84,6 +86,7 @@ export const Categories = () => {
                         },
                     });
                     close();
+                    refetch();
                 },
             });
         },
@@ -110,6 +113,7 @@ export const Categories = () => {
                         },
                     });
                     close();
+                    refetch();
                 },
             });
         },

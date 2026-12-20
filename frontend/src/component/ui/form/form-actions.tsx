@@ -3,6 +3,7 @@ import { Button } from '@/component/ui';
 
 interface FormActionsProps {
     onCancel?: () => void;
+    onConfirm?: () => void;
     cancelLabel?: string;
     submitLabel?: string;
     isSubmitting?: boolean;
@@ -11,6 +12,7 @@ interface FormActionsProps {
 
 export const FormActions = ({
     onCancel,
+    onConfirm,
     cancelLabel = 'Отмена',
     submitLabel = 'Создать',
     isSubmitting = false,
@@ -32,6 +34,7 @@ export const FormActions = ({
                     type="submit"
                     variant="secondary"
                     size="md"
+                    onClick={onConfirm}
                     loading={isSubmitting}
                     className="shrink-0 w-1/3"
                 >

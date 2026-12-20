@@ -1,19 +1,15 @@
 import {
-    CreateCard,
-    GetCard,
-    GetCards,
-    UpdateCard,
-    DeleteCard,
+    Create,
+    Get,
+    GetList,
+    Update,
+    Delete,
 } from '../../bindings/dfclient/pkg/service/cardservice';
-import type {
-    CardListResult,
-    UpdateCardInput,
-} from '../../bindings/dfclient/pkg/service/index';
-import type { FileUploadInput } from '../../bindings/dfclient/pkg/service/index';
+import type { FileUploadInput, ListResult, UpdateInput } from '../../bindings/dfclient/pkg/service/index';
 import type { Card } from '../../bindings/dfclient/pkg/model/models';
-import type { cardFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
 import { BaseService, validateId } from './base.service';
+import { CardFormSchema } from '@/model';
 
 export interface CardFilters {
     skip?: number;
@@ -31,7 +27,7 @@ const toUpload = async (v: Parameters<typeof toUploadInput>[0]): Promise<FileUpl
 };
 
 export class CardService extends BaseService {
-    async create(data: cardFormSchema): Promise<Card> {
+    async create(data: CardFormSchema): Promise<Card> {
         const label = data.label ? await toUpload(data.label) : null;
         const gallery = data.gallery?.length
             ? (await Promise.all(data.gallery.map(toUpload))).filter(
@@ -39,7 +35,7 @@ export class CardService extends BaseService {
             )
             : null;
 
-        return CreateCard({
+        return Create({
             categoryId: data.categoryId,
             subCategoryId: data.subCategoryId ?? null,
             name: data.name,
@@ -55,11 +51,11 @@ export class CardService extends BaseService {
 
     get(id: number): Promise<Card> {
         validateId(id);
-        return GetCard(id);
+        return Get(id);
     }
 
-    list(filters: CardFilters = {}): Promise<CardListResult> {
-        return GetCards(
+    list(filters: CardFilters = {}): Promise<ListResult> {
+        return GetList(
             filters.skip ?? 0,
             filters.take ?? 20,
             filters.categoryId ?? null,
@@ -70,9 +66,9 @@ export class CardService extends BaseService {
         );
     }
 
-    update(req: UpdateCardInput): Promise<Card> {
+    update(req: UpdateInput): Promise<Card> {
         validateId(req.id);
-        return UpdateCard({
+        return Update({
             id: req.id,
             categoryId: req.categoryId ?? null,
             subCategoryId: req.subCategoryId ?? null,
@@ -90,7 +86,7 @@ export class CardService extends BaseService {
 
     async delete(id: number): Promise<void> {
         validateId(id);
-        await DeleteCard(id);
+        await Delete(id);
     }
 }
 

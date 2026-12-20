@@ -13,10 +13,10 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function CreateComment($in: $models.CreateCommentInput): $CancellablePromise<model$0.Comment> {
-    return $Call.ByID(1556759682, $in);
+export function Create($in: $models.CreateCommentInput): $CancellablePromise<model$0.Comment> {
+    return $Call.ByID(1094552609, $in);
 }
 
-export function DeleteComment(id: number): $CancellablePromise<void> {
-    return $Call.ByID(310031627, id);
+export function Delete(id: number): $CancellablePromise<void> {
+    return $Call.ByID(1090523078, id);
 }

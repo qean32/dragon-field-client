@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Select } from '@/component/ui';
 import { OptionItem } from '../select/option';
-import { useStats } from '@/store';
+import { useAttributes } from '@/store';
 
 interface Props {
     name?: string;
@@ -15,8 +15,8 @@ interface Props {
     enabled?: boolean;
 }
 
-export const StatKitSelect = ({
-    name = 'statKitId',
+export const SelectAttributePattern = ({
+    name = 'AttributePatternId',
     title = 'Набор статов',
     className,
     value,
@@ -26,15 +26,15 @@ export const StatKitSelect = ({
     take = 1000,
     enabled = true,
 }: Props) => {
-    const { statKits } = useStats();
+    const { attributePatterns } = useAttributes();
 
     const options = React.useMemo<OptionItem[]>(
         () =>
-            statKits?.map((k) => ({
+            attributePatterns?.map((k) => ({
                 value: k.id,
                 label: k.name,
             })) ?? [],
-        [statKits],
+        [attributePatterns],
     );
 
     return (

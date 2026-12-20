@@ -1,5 +1,5 @@
 export * from './category'
-export * from './stat-kit'
-export * from './stat'
+export * from './attributepattern'
+export * from './attribute'
 export * from './subcategory'
 export * from './tag'

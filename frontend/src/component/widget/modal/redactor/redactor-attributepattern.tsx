@@ -1,32 +1,32 @@
 import { useId } from 'react';
 import { useGetRequest } from '@/lib/hook';
-import { statService } from '@/service';
-import type { Stat } from '@/model';
+import type { AttributePattern } from '@/model';
 import { modeEnum } from '@/config';
-import { StatForm } from '../../form';
+import { AttributePatternForm } from '../../form';
+import { attributePatternService } from '@/service';
 
 type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
 interface Props {
     mode: Mode;
     onClose: () => void;
-    onSuccess?: (stat: Stat) => void;
-    statId?: number
+    onSuccess?: (pattern: AttributePattern) => void;
+    AttributePatternId?: number;
 }
 
-export const RedactorStatModal = (props: Props) => {
+export const RedactorAttributePatternModal = (props: Props) => {
     const { mode, onClose, onSuccess } = props;
     const titleId = useId();
 
-    const statId = mode === modeEnum.update ? props.statId : undefined;
+    const AttributePatternId = mode === modeEnum.update ? props.AttributePatternId : undefined;
 
-    const { result: stat, loading } = useGetRequest<{ id: number }, Stat>({
-        fetch: (d) => statService.get(d.id),
-        params: { id: statId! },
-        enabled: mode === modeEnum.update
+    const { result: pattern, loading } = useGetRequest<{ id: number }, AttributePattern>({
+        fetch: (d) => attributePatternService.get(d.id),
+        params: { id: AttributePatternId! },
+        enabled: mode === modeEnum.update,
     });
 
-    if (mode === modeEnum.update && (loading || !stat)) {
+    if (mode === modeEnum.update && (loading || !pattern)) {
         return (
             <div
                 role="status"
@@ -47,18 +47,17 @@ export const RedactorStatModal = (props: Props) => {
         >
             <h2 id={titleId} className="font-display text-lg sm:text-xl">
                 {mode === modeEnum.update
-                    ? 'Редактирование стата'
-                    : 'Новый стат'}
+                    ? 'Редактирование набора'
+                    : 'Новый набор статов'}
             </h2>
-            <StatForm
+            <AttributePatternForm
                 mode={mode}
-                statId={statId}
+                AttributePatternId={mode === modeEnum.update ? pattern!.id : 0}
                 defaultValues={
-                    mode === modeEnum.update && stat
+                    mode === modeEnum.update && pattern
                         ? {
-                            name: stat.name,
-                            description: stat.description ?? '',
-                            formula: stat.formula ?? '',
+                            name: pattern.name,
+                            attributeIds: pattern.attributes?.map((s) => s.id) ?? [],
                         }
                         : undefined
                 }

@@ -1,10 +1,9 @@
 import { FormProvider } from 'react-hook-form';
-import { FormActions, FormSectionTitle, StatKitSelect, TextInput } from '@/component/ui';
-import type { cardFormSchema, Category } from '@/model';
-import { categorySchema } from '@/model';
+import { FormActions, FormSectionTitle, SelectAttributePattern, TextInput } from '@/component/ui';
+import { CategorySchema, type Category, type CategoryFormSchema } from '@/model';
 import { useMyForm } from '@/lib/hook';
 import { categoryService } from '@/service';
-import { handleRequest, toast_ } from '@/lib/func';
+import { handleRequest } from '@/lib/func';
 
 interface Props {
     onClose: () => void;
@@ -12,14 +11,13 @@ interface Props {
 }
 
 export const CategoryForm = ({ onClose, onSuccess }: Props) => {
-    const { form, submitHandler } = useMyForm<cardFormSchema>({
-        schema: categorySchema,
+    const { form, submitHandler } = useMyForm<CategoryFormSchema>({
+        schema: CategorySchema,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,
                 fetch: (d) => categoryService.create(d.name),
                 callback: (r) => {
-                    toast_('Категория создана');
                     onSuccess?.(r);
                     onClose();
                 },
@@ -40,7 +38,7 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
 
                 <section aria-label="Набор статов" className="flex flex-col gap-4">
                     <FormSectionTitle>Набор статов</FormSectionTitle>
-                    <StatKitSelect name="statKitId" />
+                    <SelectAttributePattern name="AttributePatternId" />
                 </section>
 
                 <FormActions />

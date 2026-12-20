@@ -16,7 +16,7 @@ export const Router = () => (
             <Route element={<page.Community />} path="/community" />
             <Route element={<page.Catalog />} path="/catalog" />
             <Route element={<page.Categories />} path="/categories" />
-            <Route element={<page.StatKits />} path="/stats" />
+            <Route element={<page.AttributePatterns />} path="/stats" />
             <Route element={<page.Tags />} path="/tags" />
 
             {/* redactor */}

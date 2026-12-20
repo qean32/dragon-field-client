@@ -28,7 +28,7 @@ export const Card = ({ data, variant = 'grid', className, priority = false }: Pr
             )}
             aria-label={title || undefined}
         >
-            <div className="relative mb-2 aspect-[2/3] w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
+            <div className="relative mb-2 aspect-2/3 w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
                 {image ? (
                     <img
                         src={image}

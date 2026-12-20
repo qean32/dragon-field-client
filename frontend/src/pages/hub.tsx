@@ -7,13 +7,13 @@ import { Title } from '@/component/ui/title';
 import { Background } from '@/component/widget';
 import { useMutationRequest } from '@/lib/hook';
 import { categoryService } from '@/service';
-import type { StatKit, SubCategory } from '@/model';
+import type { AttributePattern, SubCategory } from '@/model';
 
 export interface Category {
     id: number;
     name: string;
-    statKitId?: number | null;
-    statKit?: StatKit | null;
+    AttributePatternId?: number | null;
+    AttributePattern?: AttributePattern | null;
     subCategories?: SubCategory[] | null;
 }
 
@@ -52,7 +52,7 @@ export const Hub = () => {
         () =>
             categoryService
                 .list()
-                .then((r) => ({ categories: r.categories ?? [] })),
+                .then((r) => ({ categories: r.data ?? [] })),
         'categories',
         {
             items: [],
@@ -63,7 +63,7 @@ export const Hub = () => {
         const fromCategories: HubItem[] = categories.map((c) => ({
             id: c.id,
             title: c.name,
-            description: c.statKit?.name ?? 'Категория',
+            description: c.AttributePattern?.name ?? 'Категория',
             href: `/redactor-card/${c.name}/`,
             icon: pickIcon(c.name),
         }));

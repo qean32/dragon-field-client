@@ -1,9 +1,9 @@
 import z from "zod";
 import { email, password } from "./core";
 
-export const authSchema = z.object({
+export const AuthSchema = z.object({
     email: email,
     password: password
 });
 
-export type authFormSchema = z.infer<typeof authSchema>
+export type AuthFormSchema = z.infer<typeof AuthSchema>

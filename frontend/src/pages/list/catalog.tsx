@@ -2,16 +2,16 @@ import { useCallback, useMemo, useState } from 'react';
 import { Card, PageHeader } from '@/component/ui';
 import { CatalogLoading, ErrorNotification, FilterCatalog } from '@/component/widget';
 import { Layout, DynamicPagination } from '@/component/core';
-import type { Card as CardModel, filterFormSchema } from '@/model';
 import { cardService, type CardFilters } from '@/service';
-import type { CardListResult } from '../../../bindings/dfclient/pkg/service';
+import { Card as CardModel, FilterFormSchema } from '@/model';
+import { ListResult } from '../../../bindings/dfclient/pkg/service';
 
 const take = 10;
 
 export const Catalog = () => {
-    const [filters, setFilters] = useState<filterFormSchema>({});
+    const [filters, setFilters] = useState<FilterFormSchema>({});
 
-    const handleFilterChange = useCallback((values: filterFormSchema) => {
+    const handleFilterChange = useCallback((values: FilterFormSchema) => {
         setFilters(values);
     }, []);
 
@@ -67,11 +67,10 @@ export const Catalog = () => {
                     />
                 </div>
 
-                <DynamicPagination<CardModel, CardFilters, CardListResult>
+                <DynamicPagination<CardModel, CardFilters, ListResult>
                     fatchFn={cardService.list}
                     param={param}
                     className="grid grid-cols-2 gap-4 transition duration-1000 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
-                    arrayKey="cards"
                     totalKey="total"
                     ErrorNotification={renderError}
                     Loading={CatalogLoading}

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { LogoIcon } from '@/assets/icon';
-import { useStats } from '@/store';
 import { MultipleSelect } from '../select';
 import { OptionItem } from '../select/option';
+import { useAttributes } from '@/store';
 
 interface Props {
     name: string;
@@ -17,7 +17,7 @@ interface Props {
 
 const DEFAULT_ICON = <LogoIcon />;
 
-export const SetStats = ({
+export const SelectAttributes = ({
     name,
     className,
     value,
@@ -27,15 +27,15 @@ export const SetStats = ({
     title = 'Статы',
     disabled = false,
 }: Props) => {
-    const { stats, loading } = useStats();
+    const { attributes, loading } = useAttributes();
 
     const options = React.useMemo<OptionItem[]>(
         () =>
-            stats?.map((stat) => ({
-                value: stat.id,
-                label: stat.name,
+            attributes?.map((attribute) => ({
+                value: attribute.id,
+                label: attribute.name,
             })) ?? [],
-        [stats],
+        [attributes],
     );
 
     const isEmpty = !loading && options.length === 0;

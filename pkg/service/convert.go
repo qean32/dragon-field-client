@@ -1,10 +1,10 @@
 package service
 
 import (
+	attribute "dfclient/gen/api/attribute"
 	card "dfclient/gen/api/card"
 	category "dfclient/gen/api/category"
 	comment "dfclient/gen/api/comment"
-	stat "dfclient/gen/api/stat"
 	tag "dfclient/gen/api/tag"
 	user "dfclient/gen/api/user"
 	"dfclient/pkg/model"
@@ -104,13 +104,13 @@ func categoryToModel(c *category.Category) model.Category {
 		IdType: model.IdType{Id: int(c.GetId())},
 		Name:   c.GetName(),
 	}
-	if c.StatKitId != nil {
-		id := int(c.GetStatKitId())
-		out.StatKitId = &id
+	if c.AttributePatternId != nil {
+		id := int(c.GetAttributePatternId())
+		out.AttributePatternId = &id
 	}
-	if sk := c.GetStatKit(); sk != nil {
-		m := statKitToModel(sk)
-		out.StatKit = &m
+	if ap := c.GetAttributePattern(); ap != nil {
+		m := attributePatternToModel(ap)
+		out.AttributePattern = &m
 	}
 	if subs := c.GetSubCategories(); len(subs) > 0 {
 		out.SubCategories = make([]model.SubCategory, 0, len(subs))
@@ -156,30 +156,30 @@ func publicUserToModel(u *user.PublicUser) model.User {
 	}
 }
 
-func statToModel(s *stat.Stat) model.Stat {
-	if s == nil {
-		return model.Stat{}
+func attributeToModel(a *attribute.Attribute) model.Attribute {
+	if a == nil {
+		return model.Attribute{}
 	}
-	return model.Stat{
-		IdType:      model.IdType{Id: int(s.GetId())},
-		Name:        s.GetName(),
-		Description: s.GetDescription(),
-		Formula:     s.GetFormula(),
+	return model.Attribute{
+		IdType:      model.IdType{Id: int(a.GetId())},
+		Name:        a.GetName(),
+		Description: a.GetDescription(),
+		Formula:     a.GetFormula(),
 	}
 }
 
-func statKitToModel(sk *stat.StatKit) model.StatKit {
-	if sk == nil {
-		return model.StatKit{}
+func attributePatternToModel(ap *attribute.AttributePattern) model.AttributePattern {
+	if ap == nil {
+		return model.AttributePattern{}
 	}
-	out := model.StatKit{
-		IdType: model.IdType{Id: int(sk.GetId())},
-		Name:   sk.GetName(),
+	out := model.AttributePattern{
+		IdType: model.IdType{Id: int(ap.GetId())},
+		Name:   ap.GetName(),
 	}
-	if stats := sk.GetStats(); len(stats) > 0 {
-		out.Stats = make([]model.Stat, 0, len(stats))
-		for _, s := range stats {
-			out.Stats = append(out.Stats, statToModel(s))
+	if attrs := ap.GetAttributes(); len(attrs) > 0 {
+		out.Attributes = make([]model.Attribute, 0, len(attrs))
+		for _, a := range attrs {
+			out.Attributes = append(out.Attributes, attributeToModel(a))
 		}
 	}
 	return out

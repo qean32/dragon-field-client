@@ -5,22 +5,24 @@
 // @ts-ignore: Unused imports
 import * as model$0 from "../model/models.js";
 
+export interface AttributeListResult {
+    "attributes": model$0.Attribute[] | null;
+    "total": number;
+}
+
 export interface AuthResult {
     "accessToken": string;
     "refreshToken": string;
     "user": model$0.User;
 }
 
-export interface CardListResult {
-    "cards": model$0.Card[] | null;
-    "total": number;
+export interface CreateCommentInput {
+    "cardId": number;
+    "message": string;
+    "files": FileUploadInput[] | null;
 }
 
-export interface CategoryListResult {
-    "categories": model$0.Category[] | null;
-}
-
-export interface CreateCardInput {
+export interface CreateInput {
     "categoryId": number;
     "subCategoryId": number;
     "name": string;
@@ -33,33 +35,18 @@ export interface CreateCardInput {
     "attributes": string;
 }
 
-export interface CreateCommentInput {
-    "cardId": number;
-    "message": string;
-    "files": FileUploadInput[] | null;
-}
-
 export interface FileUploadInput {
     "filename": string;
     "mimeType": string;
     "content": string | null;
 }
 
-export interface StatKitListResult {
-    "statKits": model$0.StatKit[] | null;
+export interface ListResult {
+    "data": any[] | null;
     "total": number;
 }
 
-export interface StatListResult {
-    "stats": model$0.Stat[] | null;
-    "total": number;
-}
-
-export interface TagListResult {
-    "tags": model$0.Tag[] | null;
-}
-
-export interface UpdateCardInput {
+export interface UpdateInput {
     "id": number;
     "categoryId": number | null;
     "subCategoryId": number | null;
@@ -72,9 +59,4 @@ export interface UpdateCardInput {
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
     "attributes": string;
-}
-
-export interface UserListResult {
-    "users": model$0.User[] | null;
-    "total": number;
 }

@@ -27,7 +27,7 @@ func (s *CategoryService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *CategoryService) CreateCategory(name string) (model.Category, error) {
+func (s *CategoryService) Create(name string) (model.Category, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Category{}, err
@@ -36,38 +36,30 @@ func (s *CategoryService) CreateCategory(name string) (model.Category, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.CreateCategory(ctx, token, name)
+	res, err := s.client.Create(ctx, token, name)
 	if err != nil {
 		return model.Category{}, toErrDTO(err)
 	}
 	return categoryToModel(res), nil
 }
 
-type CategoryListResult struct {
-	Categories []model.Category `json:"categories"`
-}
-
-type SubCategoryListResult struct {
-	SubCategories []model.SubCategory `json:"subCategories"`
-}
-
-func (s *CategoryService) GetCategories() (CategoryListResult, error) {
+func (s *CategoryService) GetList() (ListResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.GetCategories(ctx, &category.GetCategoriesRequest{})
+	res, err := s.client.GetList(ctx, &category.GetListRequest{})
 	if err != nil {
-		return CategoryListResult{Categories: make([]model.Category, 0)}, toErrDTO(err)
+		return ListResult{Data: make([]any, 0)}, toErrDTO(err)
 	}
 
-	out := make([]model.Category, 0, len(res.GetData()))
+	out := make([]any, 0, len(res.GetData()))
 	for _, c := range res.GetData() {
 		out = append(out, categoryToModel(c))
 	}
-	return CategoryListResult{Categories: out}, nil
+	return ListResult{Data: out}, nil
 }
 
-func (s *CategoryService) DeleteCategory(id int32) error {
+func (s *CategoryService) Delete(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {
 		return err
@@ -75,10 +67,10 @@ func (s *CategoryService) DeleteCategory(id int32) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	return toErrDTO(s.client.DeleteCategory(ctx, token, id))
+	return toErrDTO(s.client.Delete(ctx, token, id))
 }
 
-func (s *CategoryService) CreateSubCategory(categoryId int32, name string) (model.SubCategory, error) {
+func (s *CategoryService) CreateSub(categoryId int32, name string) (model.SubCategory, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.SubCategory{}, err
@@ -87,7 +79,7 @@ func (s *CategoryService) CreateSubCategory(categoryId int32, name string) (mode
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.CreateSubCategory(ctx, token, &category.CreateSubCategoryRequest{
+	res, err := s.client.CreateSub(ctx, token, &category.CreateSubRequest{
 		CategoryId: categoryId,
 		Name:       name,
 	})
@@ -97,7 +89,7 @@ func (s *CategoryService) CreateSubCategory(categoryId int32, name string) (mode
 	return subCategoryToModel(res), nil
 }
 
-func (s *CategoryService) DeleteSubCategory(id int32) error {
+func (s *CategoryService) DeleteSub(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {
 		return err
@@ -105,5 +97,5 @@ func (s *CategoryService) DeleteSubCategory(id int32) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	return toErrDTO(s.client.DeleteSubCategory(ctx, token, id))
+	return toErrDTO(s.client.DeleteSub(ctx, token, id))
 }

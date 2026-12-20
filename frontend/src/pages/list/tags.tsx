@@ -11,15 +11,16 @@ import {
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
 import type { Tag } from '@/model';
-import { useModal } from '@/store';
+import { useModal, useTags } from '@/store';
 
 export const Tags = () => {
     const { open, close } = useModal();
+    const { refetch } = useTags()
 
     const { items: tags, loading, actions: { deleteItem, pushItem } } =
-        useMutationRequest<undefined, { tags: Tag[] | null }, Tag>(
+        useMutationRequest<undefined, { data: Tag[] | null }, Tag>(
             () => tagService.list(),
-            'tags',
+            'data',
             { items: [] },
         );
 
@@ -40,6 +41,7 @@ export const Tags = () => {
                 pushItem(created);
                 toast_('Тег создан');
                 close();
+                refetch();
             },
             onClose: () => { },
         });
@@ -50,18 +52,16 @@ export const Tags = () => {
             open(ConfirmModal, {
                 title: `Удалить тег "${tag.name}"?`,
                 onConfirm: async () => {
-                    try {
-                        await handleRequest({
-                            data: { id: tag.id },
-                            fetch: (d) => tagService.delete(d.id),
-                            callback: () => {
-                                deleteItem(tag);
-                                toast_('Тег удалён');
-                            },
-                        });
-                    } finally {
-                        close();
-                    }
+                    await handleRequest({
+                        data: { id: tag.id },
+                        fetch: (d) => tagService.delete(d.id),
+                        callback: () => {
+                            deleteItem(tag);
+                            toast_('Тег удалён');
+                        },
+                    });
+                    close();
+                    refetch();
                 },
             });
         },

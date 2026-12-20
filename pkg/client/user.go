@@ -16,23 +16,23 @@ func NewUserClient(conn *grpc.ClientConn) *UserClient {
 	return &UserClient{cc: user.NewUserServiceClient(conn)}
 }
 
-func (c *UserClient) UpdateUser(ctx context.Context, token string, req *user.UpdateUserRequest) (*user.PublicUser, error) {
+func (c *UserClient) Update(ctx context.Context, token string, req *user.UpdateRequest) (*user.PublicUser, error) {
 	if req == nil {
-		return nil, errNilRequest("UpdateUserRequest")
+		return nil, errNilRequest("UpdateRequest")
 	}
-	return c.cc.UpdateUser(WithAuth(ctx, token), req)
+	return c.cc.Update(WithAuth(ctx, token), req)
 }
 
-func (c *UserClient) GetUser(ctx context.Context, id int32) (*user.PublicUser, error) {
+func (c *UserClient) Get(ctx context.Context, id int32) (*user.PublicUser, error) {
 	if id == 0 {
 		return nil, errRequired("id")
 	}
-	return c.cc.GetUser(ctx, &user.GetUserRequest{Id: id})
+	return c.cc.Get(ctx, &user.GetRequest{Id: id})
 }
 
-func (c *UserClient) GetUsers(ctx context.Context, req *user.GetUsersRequest) (*user.GetUsersResponse, error) {
+func (c *UserClient) GetList(ctx context.Context, req *user.GetListRequest) (*user.GetListResponse, error) {
 	if req == nil {
-		req = &user.GetUsersRequest{}
+		req = &user.GetListRequest{}
 	}
-	return c.cc.GetUsers(ctx, req)
+	return c.cc.GetList(ctx, req)
 }

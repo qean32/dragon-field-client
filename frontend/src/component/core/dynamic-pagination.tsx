@@ -2,12 +2,12 @@ import type * as React from 'react';
 import { Fragment } from 'react';
 import { cn } from '@/lib/func';
 import { useDynamicPagination, type BaseParam } from '@/lib/hook';
-import type { idType } from '@/model';
+import type { IdType } from '@/model';
 import { Button } from '../ui';
 import { NoFoundNotification } from '../widget';
 
 interface Props<
-    ItemType extends idType,
+    ItemType extends IdType,
     ParamsType extends object,
     ResultType extends object,
 > {
@@ -17,7 +17,6 @@ interface Props<
     fatchFn: (param: ParamsType & BaseParam) => Promise<ResultType>;
     param: ParamsType & BaseParam;
 
-    arrayKey: keyof ResultType & string;
     totalKey?: keyof ResultType & string;
 
     Loading: React.ComponentType;
@@ -26,7 +25,7 @@ interface Props<
 }
 
 export const DynamicPagination = <
-    ItemType extends idType,
+    ItemType extends IdType,
     ParamsType extends object,
     ResultType extends object,
 >({
@@ -35,20 +34,17 @@ export const DynamicPagination = <
     fatchFn,
     param,
     ErrorNotification,
-    arrayKey,
     totalKey = "total" as keyof ResultType & string,
     EndNotification,
 }: Props<ItemType, ParamsType, ResultType>) => {
     const { result, loading, end, next, error } = useDynamicPagination<
         ItemType,
         ParamsType & BaseParam,
-        ResultType,
-        typeof arrayKey,
+        any,
         typeof totalKey
     >({
         fn: fatchFn,
         param,
-        arrayKey,
         totalKey,
     });
 

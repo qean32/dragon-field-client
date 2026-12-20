@@ -12,7 +12,7 @@ interface Props {
     disabled?: boolean;
 }
 
-export function SubCategorySelect({
+export function SelectSubCategory({
     name = 'subCategoryId',
     categoryName = 'categoryId',
     title = 'Подкатегория',
@@ -26,6 +26,7 @@ export function SubCategorySelect({
         control,
         name: [categoryName, name],
     }) as [number | string | null | undefined, number | string | null | undefined];
+    console.log(categoryId, subCategoryId, categories)
 
     const subCategories = React.useMemo(() => {
         if (!categories || categoryId == null) return [];

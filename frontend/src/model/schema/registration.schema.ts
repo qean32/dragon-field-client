@@ -1,7 +1,7 @@
 import z from "zod";
 import { email, password, name } from "./core";
 
-export const registrationSchema = z.object({
+export const RegistrationSchema = z.object({
     password: password,
     email: email,
     name: name,
@@ -10,4 +10,4 @@ export const registrationSchema = z.object({
     }),
 })
 
-export type registrationFormSchema = z.infer<typeof registrationSchema>
+export type RegistrationFormSchema = z.infer<typeof RegistrationSchema>

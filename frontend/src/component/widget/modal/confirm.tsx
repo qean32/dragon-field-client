@@ -34,6 +34,7 @@ export const ConfirmModal = ({
             </h2>
             <LogoIcon />
             <FormActions
+                onConfirm={onConfirm}
                 onCancel={onClose}
                 submitLabel={confirmLabel}
                 cancelLabel={cancelLabel}

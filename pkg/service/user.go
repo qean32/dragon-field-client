@@ -14,12 +14,6 @@ type UserService struct {
 	client *client.UserClient
 	tokens *TokenService
 }
-
-type UserListResult struct {
-	Users []model.User `json:"users"`
-	Total int32        `json:"total"`
-}
-
 func NewUserService(conn *grpc.ClientConn, tokens *TokenService) *UserService {
 	return &UserService{client: client.NewUserClient(conn), tokens: tokens}
 }
@@ -32,7 +26,7 @@ func (s *UserService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
+func (s *UserService) Update(name, bio *string) (model.User, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.User{}, err
@@ -41,7 +35,7 @@ func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.UpdateUser(ctx, token, &user.UpdateUserRequest{
+	res, err := s.client.Update(ctx, token, &user.UpdateRequest{
 		Name: name,
 		Bio:  bio,
 	})
@@ -51,35 +45,35 @@ func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
 	return publicUserToModel(res), nil
 }
 
-func (s *UserService) GetUser(id int32) (model.User, error) {
+func (s *UserService) Get(id int32) (model.User, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.GetUser(ctx, id)
+	res, err := s.client.Get(ctx, id)
 	if err != nil {
 		return model.User{}, toErrDTO(err)
 	}
 	return publicUserToModel(res), nil
 }
 
-func (s *UserService) GetUsers(skip, take int32, search *string) (UserListResult, error) {
+func (s *UserService) GetList(skip, take int32, search *string) (ListResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	req := &user.GetUsersRequest{Skip: skip, Take: take}
+	req := &user.GetListRequest{Skip: skip, Take: take}
 	if search != nil && *search != "" {
 		req.Search = search
 	}
 
-	res, err := s.client.GetUsers(ctx, req)
+	res, err := s.client.GetList(ctx, req)
 	if err != nil {
-		return UserListResult{Users: make([]model.User, 0)}, toErrDTO(err)
+		return ListResult{Data: make([]any, 0)}, toErrDTO(err)
 	}
 
 	data := res.GetData()
-	out := make([]model.User, 0, len(data))
+	out := make([]any, 0, len(data))
 	for _, u := range data {
 		out = append(out, publicUserToModel(u))
 	}
-	return UserListResult{Users: out, Total: res.GetTotal()}, nil
+	return ListResult{Data: out, Total: res.GetTotal()}, nil
 }

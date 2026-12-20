@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGetRequest } from './use-get-request';
-import type { idType } from '@/model';
+import type { IdType } from '@/model';
 
 type ParsedError = { code: string; message: string };
 
@@ -20,7 +20,7 @@ export interface UseMutationRequestOptions<Param, Response, ItemType> {
     onError?: (err: ParsedError) => void;
 }
 
-const defaultIsSameId = <T extends idType>(a: T, b: T): boolean =>
+const defaultIsSameId = <T extends IdType>(a: T, b: T): boolean =>
     String(a.id) === String(b.id);
 
 export interface UseMutationRequestResult<ItemType> {
@@ -30,7 +30,7 @@ export interface UseMutationRequestResult<ItemType> {
     actions: RequestEditableFn<ItemType>;
 }
 
-export function useMutationRequest<Param, Response extends Record<string, any>, ItemType extends idType>(
+export function useMutationRequest<Param, Response extends Record<string, any>, ItemType extends IdType>(
     fatchFn: (data: Param) => Promise<Response>,
     dataKey: keyof Response,
     opts: UseMutationRequestOptions<Param, Response, ItemType>,

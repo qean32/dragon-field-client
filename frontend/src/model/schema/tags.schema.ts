@@ -1,8 +1,8 @@
 import z from "zod";
 import { name } from "./core";
 
-export const tagsSchema = z.object({
+export const TagsSchema = z.object({
     name: name,
 });
 
-export type tagsFormSchema = z.infer<typeof tagsSchema>;
+export type TagsFormSchema = z.infer<typeof TagsSchema>;

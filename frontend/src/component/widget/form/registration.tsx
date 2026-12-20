@@ -2,7 +2,7 @@ import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Button, Checkbox, GoogleButton, TextButton, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
-import { registrationFormSchema, registrationSchema } from '@/model';
+import { RegistrationFormSchema, RegistrationSchema } from '@/model';
 import { authService, type AuthResult } from '@/service';
 import { handleRequest, setToken, toast_ } from '@/lib/func';
 import { useUser } from '@/store/user';
@@ -15,8 +15,8 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
     const { setUser } = useUser();
     const navigate = useNavigate();
 
-    const { form, submitHandler } = useMyForm<registrationFormSchema>({
-        schema: registrationSchema,
+    const { form, submitHandler } = useMyForm<RegistrationFormSchema>({
+        schema: RegistrationSchema,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,
