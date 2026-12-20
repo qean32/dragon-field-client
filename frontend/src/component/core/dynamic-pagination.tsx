@@ -59,11 +59,11 @@ export const DynamicPagination = <
     return (
         <div className={cn(className)} aria-busy={loading}>
             {items.length > 0 && (
-                <div>
+                <>
                     {items.map((item) => (
                         <Fragment key={item.id}>{renderItem(item)}</Fragment>
                     ))}
-                </div>
+                </>
             )}
 
             {isEmpty && !loading && !error && (

@@ -71,7 +71,7 @@ export interface UpdateCardInput {
     "galleryUrls": string[] | null;
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
-    "attributes": string | null;
+    "attributes": string;
 }
 
 export interface UserListResult {

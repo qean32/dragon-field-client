@@ -11,25 +11,36 @@ import (
 )
 
 type TagService struct {
-	baseService
 	client *client.TagClient
+	tokens *TokenService
 }
 
 func NewTagService(conn *grpc.ClientConn, tokens *TokenService) *TagService {
-	return &TagService{
-		baseService: baseService{tokens: tokens},
-		client:      client.NewTagClient(conn),
+	return &TagService{client: client.NewTagClient(conn), tokens: tokens}
+}
+
+func (s *TagService) accessToken() (string, error) {
+	token, err := s.tokens.LoadAccess()
+	if err != nil {
+		return "", toErrDTO(err)
 	}
+	return token, nil
 }
 
 func (s *TagService) CreateTag(name string) (model.Tag, error) {
-	return s.execT(true, func(ctx context.Context, token string) (model.Tag, error) {
-		res, err := s.client.CreateTag(ctx, token, name)
-		if err != nil {
-			return model.Tag{}, err
-		}
-		return tagToModel(res), nil
-	})
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Tag{}, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.CreateTag(ctx, token, name)
+	if err != nil {
+		return model.Tag{}, toErrDTO(err)
+	}
+	return tagToModel(res), nil
 }
 
 type TagListResult struct {
@@ -37,30 +48,36 @@ type TagListResult struct {
 }
 
 func (s *TagService) GetTags(search *string) (TagListResult, error) {
-	return s.execT(false, func(ctx context.Context, token string) (TagListResult, error) {
-		req := &tag.GetTagsRequest{}
-		if search != nil && *search != "" {
-			req.Search = search
-		}
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
 
-		res, err := s.client.GetTags(ctx, token, req)
-		if err != nil {
-			return TagListResult{Tags: make([]model.Tag, 0)}, err
-		}
+	req := &tag.GetTagsRequest{}
+	if search != nil && *search != "" {
+		req.Search = search
+	}
 
-		data := res.GetData()
-		out := TagListResult{
-			Tags: make([]model.Tag, 0, len(data)),
-		}
-		for _, t := range data {
-			out.Tags = append(out.Tags, tagToModel(t))
-		}
-		return out, nil
-	})
+	res, err := s.client.GetTags(ctx, req)
+	if err != nil {
+		return TagListResult{Tags: make([]model.Tag, 0)}, toErrDTO(err)
+	}
+
+	data := res.GetData()
+	out := TagListResult{
+		Tags: make([]model.Tag, 0, len(data)),
+	}
+	for _, t := range data {
+		out.Tags = append(out.Tags, tagToModel(t))
+	}
+	return out, nil
 }
 
 func (s *TagService) DeleteTag(id int32) error {
-	return s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.DeleteTag(ctx, token, id)
-	})
+	token, err := s.accessToken()
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.DeleteTag(ctx, token, id))
 }

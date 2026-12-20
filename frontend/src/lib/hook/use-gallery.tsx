@@ -26,6 +26,7 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
     const inputRef = React.useRef<HTMLInputElement>(null);
 
     const raw = watch(name);
+    console.log(raw)
     const files = React.useMemo(() => raw ?? [], [raw]);
 
     const [dragOver, setDragOver] = React.useState(false);
@@ -62,6 +63,7 @@ export const useGallery = ({ name, max = 10, accept = 'image/*' }: Options) => {
             return entry;
         });
     }, [files]);
+    console.log(entries)
 
     const previews = React.useMemo(() => entries.map((e) => e.url), [entries]);
 

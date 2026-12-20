@@ -13,35 +13,26 @@ type TagClient struct {
 }
 
 func NewTagClient(conn *grpc.ClientConn) *TagClient {
-	if conn == nil {
-		panic("NewTagClient: conn is nil")
-	}
 	return &TagClient{cc: tag.NewTagServiceClient(conn)}
 }
 
 func (c *TagClient) CreateTag(ctx context.Context, token, name string) (*tag.Tag, error) {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return nil, err
-	}
-	if err := requireNonEmpty(name, "name"); err != nil {
-		return nil, err
+	if name == "" {
+		return nil, errRequired("name")
 	}
 	return c.cc.CreateTag(WithAuth(ctx, token), &tag.CreateTagRequest{Name: name})
 }
 
-func (c *TagClient) GetTags(ctx context.Context, token string, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
+func (c *TagClient) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
 	if req == nil {
 		req = &tag.GetTagsRequest{}
 	}
-	return c.cc.GetTags(WithAuth(ctx, token), req)
+	return c.cc.GetTags(ctx, req)
 }
 
 func (c *TagClient) DeleteTag(ctx context.Context, token string, id int32) error {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return err
-	}
-	if err := requirePositiveID(id, "id"); err != nil {
-		return err
+	if id == 0 {
+		return errRequired("id")
 	}
 	_, err := c.cc.DeleteTag(WithAuth(ctx, token), &tag.DeleteTagRequest{Id: id})
 	return err

@@ -13,112 +13,82 @@ type StatClient struct {
 }
 
 func NewStatClient(conn *grpc.ClientConn) *StatClient {
-	if conn == nil {
-		panic("NewStatClient: conn is nil")
-	}
 	return &StatClient{cc: stat.NewStatServiceClient(conn)}
 }
 
 func (c *StatClient) CreateStat(ctx context.Context, token string, req *stat.CreateStatRequest) (*stat.Stat, error) {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return nil, err
-	}
-	if err := requireNonNilRequest(req, "CreateStatRequest"); err != nil {
-		return nil, err
-	}
-	if err := requireNonEmpty(req.GetName(), "name"); err != nil {
-		return nil, err
-	}
-	if err := requireNonEmpty(req.GetFormula(), "formula"); err != nil {
-		return nil, err
+	if req == nil {
+		return nil, errNilRequest("CreateStatRequest")
 	}
 	return c.cc.CreateStat(WithAuth(ctx, token), req)
 }
 
-func (c *StatClient) GetStat(ctx context.Context, token string, id int32) (*stat.Stat, error) {
-	if err := requirePositiveID(id, "id"); err != nil {
-		return nil, err
+func (c *StatClient) GetStat(ctx context.Context, id int32) (*stat.Stat, error) {
+	if id == 0 {
+		return nil, errRequired("id")
 	}
-	return c.cc.GetStat(WithAuth(ctx, token), &stat.GetStatRequest{Id: id})
+	return c.cc.GetStat(ctx, &stat.GetStatRequest{Id: id})
 }
 
-func (c *StatClient) GetStats(ctx context.Context, token string, req *stat.GetStatsRequest) (*stat.GetStatsResponse, error) {
+func (c *StatClient) GetStats(ctx context.Context, req *stat.GetStatsRequest) (*stat.GetStatsResponse, error) {
 	if req == nil {
 		req = &stat.GetStatsRequest{}
 	}
-	return c.cc.GetStats(WithAuth(ctx, token), req)
+	return c.cc.GetStats(ctx, req)
 }
 
 func (c *StatClient) UpdateStat(ctx context.Context, token string, req *stat.UpdateStatRequest) (*stat.Stat, error) {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return nil, err
+	if req == nil {
+		return nil, errNilRequest("UpdateStatRequest")
 	}
-	if err := requireNonNilRequest(req, "UpdateStatRequest"); err != nil {
-		return nil, err
-	}
-	if err := requirePositiveID(req.GetId(), "id"); err != nil {
-		return nil, err
+	if req.GetId() == 0 {
+		return nil, errRequired("id")
 	}
 	return c.cc.UpdateStat(WithAuth(ctx, token), req)
 }
 
 func (c *StatClient) DeleteStat(ctx context.Context, token string, id int32) error {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return err
-	}
-	if err := requirePositiveID(id, "id"); err != nil {
-		return err
+	if id == 0 {
+		return errRequired("id")
 	}
 	_, err := c.cc.DeleteStat(WithAuth(ctx, token), &stat.DeleteStatRequest{Id: id})
 	return err
 }
 
 func (c *StatClient) CreateStatKit(ctx context.Context, token string, req *stat.CreateStatKitRequest) (*stat.StatKit, error) {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return nil, err
-	}
-	if err := requireNonNilRequest(req, "CreateStatKitRequest"); err != nil {
-		return nil, err
-	}
-	if err := requireNonEmpty(req.GetName(), "name"); err != nil {
-		return nil, err
+	if req == nil {
+		return nil, errNilRequest("CreateStatKitRequest")
 	}
 	return c.cc.CreateStatKit(WithAuth(ctx, token), req)
 }
 
-func (c *StatClient) GetStatKit(ctx context.Context, token string, id int32) (*stat.StatKit, error) {
-	if err := requirePositiveID(id, "id"); err != nil {
-		return nil, err
+func (c *StatClient) GetStatKit(ctx context.Context, id int32) (*stat.StatKit, error) {
+	if id == 0 {
+		return nil, errRequired("id")
 	}
-	return c.cc.GetStatKit(WithAuth(ctx, token), &stat.GetStatKitRequest{Id: id})
+	return c.cc.GetStatKit(ctx, &stat.GetStatKitRequest{Id: id})
 }
 
-func (c *StatClient) GetStatKits(ctx context.Context, token string, req *stat.GetStatKitsRequest) (*stat.GetStatKitsResponse, error) {
+func (c *StatClient) GetStatKits(ctx context.Context, req *stat.GetStatKitsRequest) (*stat.GetStatKitsResponse, error) {
 	if req == nil {
 		req = &stat.GetStatKitsRequest{}
 	}
-	return c.cc.GetStatKits(WithAuth(ctx, token), req)
+	return c.cc.GetStatKits(ctx, req)
 }
 
 func (c *StatClient) UpdateStatKit(ctx context.Context, token string, req *stat.UpdateStatKitRequest) (*stat.StatKit, error) {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return nil, err
+	if req == nil {
+		return nil, errNilRequest("UpdateStatKitRequest")
 	}
-	if err := requireNonNilRequest(req, "UpdateStatKitRequest"); err != nil {
-		return nil, err
-	}
-	if err := requirePositiveID(req.GetId(), "id"); err != nil {
-		return nil, err
+	if req.GetId() == 0 {
+		return nil, errRequired("id")
 	}
 	return c.cc.UpdateStatKit(WithAuth(ctx, token), req)
 }
 
 func (c *StatClient) DeleteStatKit(ctx context.Context, token string, id int32) error {
-	if err := requireNonEmpty(token, "token"); err != nil {
-		return err
-	}
-	if err := requirePositiveID(id, "id"); err != nil {
-		return err
+	if id == 0 {
+		return errRequired("id")
 	}
 	_, err := c.cc.DeleteStatKit(WithAuth(ctx, token), &stat.DeleteStatKitRequest{Id: id})
 	return err

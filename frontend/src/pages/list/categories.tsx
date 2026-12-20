@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { Layout } from '@/component/core';
-import { Title } from '@/component/ui/title';
-import { Button, CategoryCard, StatBadge } from '@/component/ui';
+import { Button, CategoryCard, PageHeader, StatBadge } from '@/component/ui';
 import { categoryService } from '@/service';
 import type { Category, SubCategory } from '@/model';
 import { useMutationRequest } from '@/lib/hook';
@@ -124,30 +123,19 @@ export const Categories = () => {
                 { label: 'Категории', href: '/categories' },
             ]}
         >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <Title
-                        as="h1"
-                        size="xl"
-                        className="font-bold tracking-tight text-platinum"
-                    >
-                        Категории
-                    </Title>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                        Управление структурой каталога: категории и вложенные
-                        подкатегории.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button onClick={handleCreateCategory}>
-                        Добавить категорию
-                    </Button>
-                    <StatBadge label="Категорий" value={categories.length} />
-                    <StatBadge label="Подкатегорий" value={totalSubs} />
-                </div>
-            </div>
-
+            <PageHeader
+                title="Категории"
+                description="Управление структурой каталога: категории и вложенные подкатегории."
+                actions={
+                    <div className="flex items-center gap-2">
+                        <Button onClick={handleCreateCategory}>
+                            Добавить категорию
+                        </Button>
+                        <StatBadge label="Категорий" value={categories.length} />
+                        <StatBadge label="Подкатегорий" value={totalSubs} />
+                    </div>
+                }
+            />
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {loading ? (
                     <CategoriesLoading />

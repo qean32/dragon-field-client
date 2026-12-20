@@ -11,40 +11,56 @@ import (
 )
 
 type CommentService struct {
-	baseService
 	client *client.CommentClient
+	tokens *TokenService
 }
 
 func NewCommentService(conn *grpc.ClientConn, tokens *TokenService) *CommentService {
-	return &CommentService{
-		baseService: baseService{tokens: tokens},
-		client:      client.NewCommentClient(conn),
+	return &CommentService{client: client.NewCommentClient(conn), tokens: tokens}
+}
+
+func (s *CommentService) accessToken() (string, error) {
+	token, err := s.tokens.LoadAccess()
+	if err != nil {
+		return "", toErrDTO(err)
 	}
+	return token, nil
 }
 
 func (s *CommentService) CreateComment(in CreateCommentInput) (model.Comment, error) {
-	return s.execT(true, func(ctx context.Context, token string) (model.Comment, error) {
-		files, err := filesFromCommentUploads(in.Files)
-		if err != nil {
-			return model.Comment{}, err
-		}
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Comment{}, err
+	}
 
-		res, err := s.client.CreateComment(ctx, token, &comment.CreateCommentRequest{
-			CardId:  in.CardId,
-			Message: in.Message,
-			Files:   files,
-		})
-		if err != nil {
-			return model.Comment{}, err
-		}
-		return commentToModel(res), nil
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	files, err := filesFromCommentUploads(in.Files)
+	if err != nil {
+		return model.Comment{}, toErrDTO(err)
+	}
+
+	res, err := s.client.CreateComment(ctx, token, &comment.CreateCommentRequest{
+		CardId:  in.CardId,
+		Message: in.Message,
+		Files:   files,
 	})
+	if err != nil {
+		return model.Comment{}, toErrDTO(err)
+	}
+	return commentToModel(res), nil
 }
 
 func (s *CommentService) DeleteComment(id int32) error {
-	return s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.DeleteComment(ctx, token, id)
-	})
+	token, err := s.accessToken()
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.DeleteComment(ctx, token, id))
 }
 
 type CreateCommentInput struct {

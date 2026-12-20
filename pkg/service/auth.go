@@ -13,8 +13,8 @@ import (
 )
 
 type AuthService struct {
-	baseService
 	client *client.AuthClient
+	tokens *TokenService
 }
 
 type AuthResult struct {
@@ -24,33 +24,29 @@ type AuthResult struct {
 }
 
 func NewAuthService(conn *grpc.ClientConn, tokens *TokenService) *AuthService {
-	if tokens == nil {
-		panic("service.NewAuthService: tokens is nil")
-	}
-	return &AuthService{
-		baseService: baseService{tokens: tokens}, // <-- ключевая строка
-		client:      client.NewAuthClient(conn),
-	}
+	return &AuthService{client: client.NewAuthClient(conn), tokens: tokens}
 }
 
 func (s *AuthService) Registration(name, email, password string) (AuthResult, error) {
-	return s.execT(true, func(ctx context.Context, token string) (AuthResult, error) {
-		res, err := s.client.Registration(ctx, name, email, password)
-		if err != nil {
-			return AuthResult{}, err
-		}
-		return s.persistResult(res)
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.Registration(ctx, name, email, password)
+	if err != nil {
+		return AuthResult{}, toErrDTO(err)
+	}
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Auth(email, password string) (AuthResult, error) {
-	return s.execT(false, func(ctx context.Context, token string) (AuthResult, error) {
-		res, err := s.client.Auth(ctx, email, password)
-		if err != nil {
-			return AuthResult{}, err
-		}
-		return s.persistResult(res)
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.Auth(ctx, email, password)
+	if err != nil {
+		return AuthResult{}, toErrDTO(err)
+	}
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Refresh() (AuthResult, error) {
@@ -59,45 +55,40 @@ func (s *AuthService) Refresh() (AuthResult, error) {
 		return AuthResult{}, toErrDTO(err)
 	}
 
-	return s.execT(true, func(ctx context.Context, token string) (AuthResult, error) {
-		res, err := s.client.Refresh(ctx, refresh)
-		if err != nil {
-			_ = s.tokens.Delete()
-			return AuthResult{}, err
-		}
-		return s.persistResult(res)
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.Refresh(ctx, refresh)
+	if err != nil {
+		_ = s.tokens.Delete()
+		return AuthResult{}, toErrDTO(err)
+	}
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Logout() error {
-	access, refresh, _ := s.tokens.Load()
+	access, refresh, err := s.tokens.Load()
 
-	err := s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.Logout(ctx, access, refresh)
-	})
-	delErr := s.tokens.Delete()
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
 
-	if delErr != nil {
+	err = s.client.Logout(ctx, access, refresh)
+	if delErr := s.tokens.Delete(); delErr != nil {
 		return toErrDTO(fmt.Errorf("logout: %v; delete tokens: %w", err, delErr))
 	}
 	return toErrDTO(err)
 }
 
 func (s *AuthService) ResetPassword(email string) error {
-	return s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.ResetPassword(ctx, email)
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.ResetPassword(ctx, email))
 }
 
 func (s *AuthService) ChangePassword(newPassword string) error {
-	access, err := s.tokens.LoadAccess()
-	if err != nil {
-		return toErrDTO(err)
-	}
-
-	return s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.ChangePassword(ctx, access, newPassword)
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.ChangePassword(ctx, newPassword))
 }
 
 func (s *AuthService) persistResult(res *auth.AuthResponse) (AuthResult, error) {

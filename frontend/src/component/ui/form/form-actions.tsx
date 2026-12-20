@@ -16,26 +16,24 @@ export const FormActions = ({
     isSubmitting = false,
     children,
 }: FormActionsProps) => (
-    <div className="mt-auto flex justify-end gap-2">
+    <div className="mt-auto flex gap-2">
         {children ?? (
             <>
-                {onCancel && (
-                    <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={onCancel}
-                        disabled={isSubmitting}
-                        className="shrink-0"
-                    >
-                        {cancelLabel}
-                    </Button>
-                )}
+                <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={onCancel}
+                    disabled={isSubmitting}
+                    className="shrink-0 w-2/3"
+                >
+                    {cancelLabel}
+                </Button>
                 <Button
                     type="submit"
                     variant="secondary"
                     size="md"
                     loading={isSubmitting}
-                    className="shrink-0"
+                    className="shrink-0 w-1/3"
                 >
                     {submitLabel}
                 </Button>

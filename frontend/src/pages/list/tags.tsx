@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Layout } from '@/component/core';
-import { Title } from '@/component/ui/title';
-import { Button, StatBadge, TagCard, ControlledSearch } from '@/component/ui';
+import { Button, StatBadge, TagCard, ControlledSearch, PageHeader } from '@/component/ui';
 import { useMutationRequest, useDebounce } from '@/lib/hook';
 import { tagService } from '@/service';
 import {
@@ -76,26 +75,16 @@ export const Tags = () => {
                 { label: 'Теги', href: '/tags' },
             ]}
         >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <Title
-                        as="h1"
-                        size="xl"
-                        className="font-bold tracking-tight text-platinum"
-                    >
-                        Теги
-                    </Title>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                        Управление тегами: создание и удаление. Обновление не
-                        поддерживается.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button onClick={handleCreate}>Добавить тег</Button>
-                    <StatBadge label="Тегов" value={filtered.length} />
-                </div>
-            </div>
+            <PageHeader
+                title="Теги"
+                description="Управление тегами: создание и удаление. Обновление не поддерживается."
+                actions={
+                    <>
+                        <Button onClick={handleCreate}>Добавить тег</Button>
+                        <StatBadge label="Тегов" value={filtered.length} />
+                    </>
+                }
+            />
 
             <div className="mt-4">
                 <ControlledSearch

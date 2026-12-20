@@ -6,6 +6,7 @@ export * from './slider'
 export * from './title'
 export * from './file'
 export * from './stat-badge'
+export * from './page-header'
 
 export * from './card'
 export * from './gallery'

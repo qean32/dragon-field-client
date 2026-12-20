@@ -98,7 +98,7 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
         >
             <div
                 className={cn(
-                    'absolute inset-0 bg-black/80 transition-opacity duration-300 ease-out',
+                    'absolute inset-0 bg-black/80 backdrop-blur-[2px] transition-opacity duration-300 ease-out',
                     state === stateModal.open ? 'opacity-100' : 'opacity-0',
                     !isTop && 'pointer-events-none'
                 )}
@@ -111,7 +111,7 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
                 role="dialog"
                 aria-modal="true"
                 className={cn(
-                    'relative z-10 flex w-full flex-col rounded-lg bg-dark p-4 shadow-2xl sm:p-6',
+                    'relative z-10 flex w-full flex-col rounded-lg bg-darkness p-4 shadow-2xl sm:p-6',
                     'max-h-[calc(100dvh-2rem)] min-h-120 overflow-y-auto',
                     'transition-all duration-300 max-w-[90vh]',
                     state === stateModal.open

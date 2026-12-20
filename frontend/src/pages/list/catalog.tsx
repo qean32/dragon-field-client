@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Card, Title } from '@/component/ui';
+import { Card, PageHeader } from '@/component/ui';
 import { CatalogLoading, ErrorNotification, FilterCatalog } from '@/component/widget';
 import { Layout, DynamicPagination } from '@/component/core';
 import type { Card as CardModel, filterFormSchema } from '@/model';
@@ -48,21 +48,16 @@ export const Catalog = () => {
         <Layout
             breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Каталог' }]}
         >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <Title
-                    as="h1"
-                    size="xl"
-                    className="font-bold tracking-tight text-platinum"
-                >
-                    Каталог
-                </Title>
-
-                <div className="text-sm font-medium text-text-secondary">
-                    Найдено{' '}
-                    <span className="font-semibold text-text-primary">0</span>{' '}
-                    работы
-                </div>
-            </div>
+            <PageHeader
+                title="Каталог"
+                actions={
+                    <div className="text-sm font-medium text-text-secondary">
+                        Найдено{' '}
+                        <span className="font-semibold text-text-primary">0</span>{' '}
+                        работы
+                    </div>
+                }
+            />
 
             <div className="flex flex-col gap-6 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-8">
                 <div className="w-full shrink-0 min-[900px]:w-fit">
@@ -72,18 +67,16 @@ export const Catalog = () => {
                     />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <DynamicPagination<CardModel, CardFilters, CardListResult>
-                        fatchFn={cardService.list}
-                        param={param}
-                        className="grid grid-cols-2 gap-4 transition duration-1000 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
-                        arrayKey="cards"
-                        totalKey="total"
-                        ErrorNotification={renderError}
-                        Loading={CatalogLoading}
-                        renderItem={renderCard}
-                    />
-                </div>
+                <DynamicPagination<CardModel, CardFilters, CardListResult>
+                    fatchFn={cardService.list}
+                    param={param}
+                    className="grid grid-cols-2 gap-4 transition duration-1000 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+                    arrayKey="cards"
+                    totalKey="total"
+                    ErrorNotification={renderError}
+                    Loading={CatalogLoading}
+                    renderItem={renderCard}
+                />
             </div>
         </Layout>
     );

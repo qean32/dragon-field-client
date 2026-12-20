@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Layout, DynamicPagination } from '@/component/core';
-import { Title } from '@/component/ui/title';
 import type { User } from '@/model';
 import { userService } from '@/service';
 import { ErrorNotification, UsersLoading } from '@/component/widget';
-import { ControlledSearch, UserCard } from '@/component/ui';
+import { ControlledSearch, PageHeader, UserCard } from '@/component/ui';
 import { useDebounce } from '@/lib/hook';
 import type { UserListResult } from '../../../bindings/dfclient/pkg/service';
 
@@ -46,21 +45,10 @@ export const Community = () => {
                 { label: 'Пользователи' },
             ]}
         >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <Title
-                        as="h1"
-                        size="xl"
-                        className="font-bold tracking-tight text-platinum"
-                    >
-                        Пользователи
-                    </Title>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                        Список зарегистрированных пользователей. Используйте
-                        поиск для фильтрации.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Пользователи"
+                description="Список зарегистрированных пользователей. Используйте поиск для фильтрации."
+            />
 
             <div className="mt-4">
                 <ControlledSearch

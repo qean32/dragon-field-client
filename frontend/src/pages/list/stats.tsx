@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { Layout } from '@/component/core';
-import { Title } from '@/component/ui/title';
-import { Button, StatKitCard, StatBadge } from '@/component/ui';
+import { Button, StatKitCard, StatBadge, PageHeader } from '@/component/ui';
 import { statKitService, statService } from '@/service';
 import { useMutationRequest } from '@/lib/hook';
 import {
@@ -149,30 +148,20 @@ export const StatKits = () => {
                 { label: 'Наборы статов', href: '/stat-kits' },
             ]}
         >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <Title
-                        as="h1"
-                        size="xl"
-                        className="font-bold tracking-tight text-platinum"
-                    >
-                        Наборы статов
-                    </Title>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                        Управление наборами статов: создание, редактирование и
-                        удаление.
-                    </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button onClick={handleCreate}>Добавить набор</Button>
-                    <Button variant="ghost" onClick={handleCreateStat}>
-                        Создать стат
-                    </Button>
-                    <StatBadge label="Наборов" value={kits.length} />
-                    <StatBadge label="Статов" value={totalStats} />
-                </div>
-            </div>
+            <PageHeader
+                title="Наборы статов"
+                description="Управление наборами статов: создание, редактирование и удаление."
+                actions={
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button onClick={handleCreate}>Добавить набор</Button>
+                        <Button variant="ghost" onClick={handleCreateStat}>
+                            Создать стат
+                        </Button>
+                        <StatBadge label="Наборов" value={kits.length} />
+                        <StatBadge label="Статов" value={totalStats} />
+                    </div>
+                }
+            />
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {loading ? (
@@ -192,6 +181,6 @@ export const StatKits = () => {
                     ))
                 )}
             </div>
-        </Layout>
+        </Layout >
     );
 };

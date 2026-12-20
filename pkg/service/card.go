@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"google.golang.org/grpc"
 
@@ -11,56 +12,70 @@ import (
 	"dfclient/pkg/model"
 )
 
+const rpcTimeout = 10 * time.Second
+
 type CardService struct {
-	baseService
 	client *client.CardClient
+	tokens *TokenService
 }
 
 func NewCardService(conn *grpc.ClientConn, tokens *TokenService) *CardService {
-	return &CardService{
-		baseService: baseService{tokens: tokens},
-		client:      client.NewCardClient(conn),
+	return &CardService{client: client.NewCardClient(conn), tokens: tokens}
+}
+
+func (s *CardService) accessToken() (string, error) {
+	token, err := s.tokens.LoadAccess()
+	if err != nil {
+		return "", toErrDTO(err)
 	}
+	return token, nil
 }
 
 func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
-	return s.execT(true, func(ctx context.Context, token string) (model.Card, error) {
-		label, err := fileFromUpload(in.Label)
-		if err != nil {
-			return model.Card{}, err
-		}
-		gallery, err := filesFromUploads(in.Gallery)
-		if err != nil {
-			return model.Card{}, err
-		}
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Card{}, err
+	}
 
-		res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
-			CategoryId:    in.CategoryId,
-			SubCategoryId: in.SubCategoryId,
-			Name:          in.Name,
-			Subtitle:      in.Subtitle,
-			Description:   in.Description,
-			Label:         label,
-			Gallery:       gallery,
-			TagIds:        in.TagIds,
-			RelatedIds:    in.RelatedIds,
-			Attributes:    in.Attributes,
-		})
-		if err != nil {
-			return model.Card{}, err
-		}
-		return cardToModel(res), nil
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	label, err := fileFromUpload(in.Label)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+	gallery, err := filesFromUploads(in.Gallery)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+
+	res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
+		CategoryId:    in.CategoryId,
+		SubCategoryId: in.SubCategoryId,
+		Name:          in.Name,
+		Subtitle:      in.Subtitle,
+		Description:   in.Description,
+		Label:         label,
+		Gallery:       gallery,
+		TagIds:        in.TagIds,
+		RelatedIds:    in.RelatedIds,
+		Attributes:    in.Attributes,
 	})
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+	return cardToModel(res), nil
 }
 
 func (s *CardService) GetCard(id int32) (model.Card, error) {
-	return s.execT(false, func(ctx context.Context, token string) (model.Card, error) {
-		res, err := s.client.GetCard(ctx, token, id)
-		if err != nil {
-			return model.Card{}, err
-		}
-		return cardToModel(res), nil
-	})
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.GetCard(ctx, id)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+	return cardToModel(res), nil
 }
 
 type CardListResult struct {
@@ -69,77 +84,96 @@ type CardListResult struct {
 }
 
 func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, authorId *int32, search *string, tagIds []int32) (CardListResult, error) {
-	return s.execT(false, func(ctx context.Context, token string) (CardListResult, error) {
-		req := &card.GetCardsRequest{
-			Skip:          skip,
-			Take:          take,
-			CategoryId:    categoryId,
-			SubCategoryId: subCategoryId,
-			AuthorId:      authorId,
-			Search:        search,
-			TagIds:        tagIds,
-		}
+	token, err := s.accessToken()
+	if err != nil {
+		return CardListResult{}, err
+	}
 
-		res, err := s.client.GetCards(ctx, token, req)
-		if err != nil {
-			return CardListResult{Cards: make([]model.Card, 0)}, err
-		}
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
 
-		out := CardListResult{
-			Cards: make([]model.Card, 0, len(res.GetData())),
-			Total: res.GetTotal(),
-		}
-		for _, c := range res.GetData() {
-			out.Cards = append(out.Cards, cardToModel(c))
-		}
-		return out, nil
+	res, err := s.client.GetCards(ctx, token, &card.GetCardsRequest{
+		Skip:          skip,
+		Take:          take,
+		CategoryId:    categoryId,
+		SubCategoryId: subCategoryId,
+		AuthorId:      authorId,
+		Search:        search,
+		TagIds:        tagIds,
 	})
+	if err != nil {
+		out := CardListResult{Cards: make([]model.Card, 0)}
+		if res != nil {
+			out.Total = res.GetTotal()
+		}
+		return out, toErrDTO(err)
+	}
+
+	out := CardListResult{
+		Cards: make([]model.Card, 0, len(res.GetData())),
+		Total: res.GetTotal(),
+	}
+	for _, c := range res.GetData() {
+		out.Cards = append(out.Cards, cardToModel(c))
+	}
+	return out, nil
 }
 
 func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
-	return s.execT(true, func(ctx context.Context, token string) (model.Card, error) {
-		pb := &card.UpdateCardRequest{
-			Id:            in.Id,
-			CategoryId:    in.CategoryId,
-			SubCategoryId: in.SubCategoryId,
-			Name:          in.Name,
-			Subtitle:      in.Subtitle,
-			Description:   in.Description,
-			TagIds:        in.TagIds,
-			RelatedIds:    in.RelatedIds,
-			GalleryUrls:   in.GalleryUrls,
-		}
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Card{}, err
+	}
 
-		if in.Attributes != nil {
-			pb.Attributes = *in.Attributes
-		}
-		if in.Label != nil {
-			label, err := fileFromUpload(in.Label)
-			if err != nil {
-				return model.Card{}, err
-			}
-			pb.Label = label
-		}
-		if in.Gallery != nil {
-			gallery, err := filesFromUploads(in.Gallery)
-			if err != nil {
-				return model.Card{}, err
-			}
-			pb.Gallery = gallery
-		}
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
 
-		res, err := s.client.UpdateCard(ctx, token, pb)
+	pb := &card.UpdateCardRequest{
+		Id:            in.Id,
+		CategoryId:    in.CategoryId,
+		SubCategoryId: in.SubCategoryId,
+		Name:          in.Name,
+		Subtitle:      in.Subtitle,
+		Description:   in.Description,
+		TagIds:        in.TagIds,
+		RelatedIds:    in.RelatedIds,
+		GalleryUrls:   in.GalleryUrls,
+	}
+
+	if in.Attributes != "" {
+		pb.Attributes = in.Attributes
+	}
+	if in.Label != nil {
+		label, err := fileFromUpload(in.Label)
 		if err != nil {
-			return model.Card{}, err
+			return model.Card{}, toErrDTO(err)
 		}
-		return cardToModel(res), nil
-	})
+		pb.Label = label
+	}
+	if in.Gallery != nil {
+		gallery, err := filesFromUploads(in.Gallery)
+		if err != nil {
+			return model.Card{}, toErrDTO(err)
+		}
+		pb.Gallery = gallery
+	}
+
+	res, err := s.client.UpdateCard(ctx, token, pb)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+	return cardToModel(res), nil
 }
 
 func (s *CardService) DeleteCard(id int32) error {
-	return s.exec(true, func(ctx context.Context, token string) error {
-		return s.client.DeleteCard(ctx, token, id)
-	})
+	token, err := s.accessToken()
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
 
 type FileUploadInput struct {
@@ -173,7 +207,7 @@ type UpdateCardInput struct {
 	GalleryUrls   []string          `json:"galleryUrls"`
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
-	Attributes    *string           `json:"attributes"`
+	Attributes    string            `json:"attributes"`
 }
 
 func fileFromUpload(f *FileUploadInput) (*file.FileUpload, error) {

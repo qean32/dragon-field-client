@@ -52,6 +52,8 @@ export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> => {
     return v;
 };
 
+const STATIC_PREFIX = '/uploads';
+
 export const fileValueToPreview = (v: FileValue | null | undefined): string | null => {
     if (!v) return null;
 
@@ -63,7 +65,7 @@ export const fileValueToPreview = (v: FileValue | null | undefined): string | nu
             return `data:${v.mimeType};base64,${v.content}`;
         }
         if (isUrlLike(v.filename)) return v.filename;
-        return null;
+        return `${STATIC_PREFIX}/${v.filename}`;
     }
 
     if (typeof v === "string") {
