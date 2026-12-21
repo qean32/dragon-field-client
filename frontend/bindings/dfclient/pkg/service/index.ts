@@ -7,6 +7,7 @@ import * as AuthService from "./authservice.js";
 import * as CardService from "./cardservice.js";
 import * as CategoryService from "./categoryservice.js";
 import * as CommentService from "./commentservice.js";
+import * as ComplitedService from "./complitedservice.js";
 import * as TagService from "./tagservice.js";
 import * as TokenService from "./tokenservice.js";
 import * as UserService from "./userservice.js";
@@ -17,14 +18,16 @@ export {
     CardService,
     CategoryService,
     CommentService,
+    ComplitedService,
     TagService,
     TokenService,
     UserService
 };
 
 export type {
-    AttributeListResult,
     AuthResult,
+    ComplitedCreateInput,
+    ComplitedUpdateInput,
     CreateCommentInput,
     CreateInput,
     FileUploadInput,

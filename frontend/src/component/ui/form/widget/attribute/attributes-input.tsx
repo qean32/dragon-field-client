@@ -9,6 +9,7 @@ import {
     stringifyAttributes,
 } from '@/lib/func/attributes';
 import { AttributeInput } from './attribute-input';
+import { useAttributes } from '@/store';
 
 interface Props {
     name: 'attributes';
@@ -23,10 +24,11 @@ const isCalculatedStat = (attribute: Attribute): boolean => {
     return f.trim() !== '';
 };
 
-export const AttributesInput = ({ name, attributePattern, className, disabled = false }: Props) => {
-    const { setValue, getValues, control } = useFormContext<CardFormSchema>();
+export const AttributesInput = ({ name, className, disabled = false }: Props) => {
+    const { attributePatterns } = useAttributes()
+    const { setValue, getValues, control, watch } = useFormContext<CardFormSchema>();
     const raw = useWatch({ control, name }) as string | undefined;
-    const stats = attributePattern?.attributes ?? [];
+    const stats = attributePatterns?.find(item => item.id == watch("complitedAttributePatternIds"))?.attributes ?? [];
 
     const current = React.useMemo(() => parseAttributes(raw), [raw]);
 

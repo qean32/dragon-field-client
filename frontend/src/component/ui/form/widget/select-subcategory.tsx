@@ -26,7 +26,6 @@ export function SelectSubCategory({
         control,
         name: [categoryName, name],
     }) as [number | string | null | undefined, number | string | null | undefined];
-    console.log(categoryId, subCategoryId, categories)
 
     const subCategories = React.useMemo(() => {
         if (!categories || categoryId == null) return [];

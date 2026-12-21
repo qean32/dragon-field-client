@@ -7,6 +7,7 @@ export type {
     Card,
     Category,
     Comment,
+    ComplitedAttributePattern,
     SubCategory,
     Tag,
     User

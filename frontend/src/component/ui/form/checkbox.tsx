@@ -9,8 +9,7 @@ interface CheckboxProps extends Omit<React.ComponentProps<'input'>, 'type' | 'ti
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     ({ title, className, boxClassName, id: idProp, disabled, ...rest }, ref) => {
-        const autoId = React.useId();
-        const id = idProp ?? autoId;
+        const id = React.useId();
 
         return (
             <div

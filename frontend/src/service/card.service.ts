@@ -46,6 +46,7 @@ export class CardService extends BaseService {
             tagIds: data.tagIds ?? [],
             relatedIds: data.relatedIds ?? [],
             attributes: data.attributes ?? '',
+            complitedAttributePatternIds: data.complitedAttributePatternIds ?? [],
         });
     }
 
@@ -81,6 +82,7 @@ export class CardService extends BaseService {
             tagIds: req.tagIds ?? [],
             relatedIds: req.relatedIds ?? [],
             attributes: req.attributes ?? '',
+            complitedAttributePatternIds: req.complitedAttributePatternIds ?? [],
         });
     }
 

@@ -53,6 +53,7 @@ func main() {
 			application.NewService(service.NewCommentService(conn, tokens)),
 			application.NewService(service.NewAttributePatternService(conn, tokens)),
 			application.NewService(service.NewAttributeService(conn, tokens)),
+			application.NewService(service.NewComplitedService(conn, tokens)),
 			application.NewService(tokens),
 		},
 		Assets: application.AssetOptions{

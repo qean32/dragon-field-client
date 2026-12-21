@@ -38,7 +38,7 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
 
                 <section aria-label="Набор статов" className="flex flex-col gap-4">
                     <FormSectionTitle>Набор статов</FormSectionTitle>
-                    <SelectAttributePattern name="AttributePatternId" />
+                    <SelectAttributePattern />
                 </section>
 
                 <FormActions />

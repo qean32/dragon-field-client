@@ -50,16 +50,17 @@ func (s *CardService) Create(in CreateInput) (model.Card, error) {
 	}
 
 	res, err := s.client.Create(ctx, token, &card.CreateRequest{
-		CategoryId:    in.CategoryId,
-		SubCategoryId: in.SubCategoryId,
-		Name:          in.Name,
-		Subtitle:      in.Subtitle,
-		Description:   in.Description,
-		Label:         label,
-		Gallery:       gallery,
-		TagIds:        in.TagIds,
-		RelatedIds:    in.RelatedIds,
-		Attributes:    in.Attributes,
+		CategoryId:                   in.CategoryId,
+		SubCategoryId:                in.SubCategoryId,
+		Name:                         in.Name,
+		Subtitle:                     in.Subtitle,
+		Description:                  in.Description,
+		Label:                        label,
+		Gallery:                      gallery,
+		TagIds:                       in.TagIds,
+		RelatedIds:                   in.RelatedIds,
+		Attributes:                   in.Attributes,
+		ComplitedAttributePatternIds: in.ComplitedAttributePatternIds,
 	})
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
@@ -129,15 +130,16 @@ func (s *CardService) Update(in UpdateInput) (model.Card, error) {
 	defer cancel()
 
 	pb := &card.UpdateRequest{
-		Id:            in.Id,
-		CategoryId:    in.CategoryId,
-		SubCategoryId: in.SubCategoryId,
-		Name:          in.Name,
-		Subtitle:      in.Subtitle,
-		Description:   in.Description,
-		TagIds:        in.TagIds,
-		RelatedIds:    in.RelatedIds,
-		GalleryUrls:   in.GalleryUrls,
+		Id:                           in.Id,
+		CategoryId:                   in.CategoryId,
+		SubCategoryId:                in.SubCategoryId,
+		Name:                         in.Name,
+		Subtitle:                     in.Subtitle,
+		Description:                  in.Description,
+		TagIds:                       in.TagIds,
+		RelatedIds:                   in.RelatedIds,
+		GalleryUrls:                  in.GalleryUrls,
+		ComplitedAttributePatternIds: in.ComplitedAttributePatternIds,
 	}
 
 	if in.Attributes != "" {
@@ -193,6 +195,8 @@ type CreateInput struct {
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
 	Attributes    string            `json:"attributes"`
+
+	ComplitedAttributePatternIds []int32 `json:"complitedAttributePatternIds"`
 }
 
 type UpdateInput struct {
@@ -208,6 +212,8 @@ type UpdateInput struct {
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
 	Attributes    string            `json:"attributes"`
+
+	ComplitedAttributePatternIds []int32 `json:"complitedAttributePatternIds"`
 }
 
 func fileFromUpload(f *FileUploadInput) (*file.FileUpload, error) {

@@ -5,6 +5,7 @@ import (
 	card "dfclient/gen/api/card"
 	category "dfclient/gen/api/category"
 	comment "dfclient/gen/api/comment"
+	complited "dfclient/gen/api/complited"
 	tag "dfclient/gen/api/tag"
 	user "dfclient/gen/api/user"
 	"dfclient/pkg/model"
@@ -61,6 +62,34 @@ func cardToModel(c *card.Card) model.Card {
 		for _, cm := range comments {
 			out.Comments = append(out.Comments, commentToModel(cm))
 		}
+	}
+	if patterns := c.GetComplitedAttributePatterns(); len(patterns) > 0 {
+		out.ComplitedAttributePatterns = make([]model.ComplitedAttributePattern, 0, len(patterns))
+		for _, p := range patterns {
+			out.ComplitedAttributePatterns = append(out.ComplitedAttributePatterns, complitedToModel(p))
+		}
+	}
+	return out
+}
+
+func complitedToModel(p *complited.ComplitedAttributePattern) model.ComplitedAttributePattern {
+	if p == nil {
+		return model.ComplitedAttributePattern{}
+	}
+	out := model.ComplitedAttributePattern{
+		IdType:             model.IdType{Id: int(p.GetId())},
+		AttributePatternId: int(p.GetAttributePatternId()),
+		Attributes:         p.GetAttributes(),
+	}
+	if ts := p.GetCreatedAt(); ts != nil {
+		out.CreatedAt = ts.AsTime()
+	}
+	if ts := p.GetUpdatedAt(); ts != nil {
+		out.UpdatedAt = ts.AsTime()
+	}
+	if ap := p.GetAttributePattern(); ap != nil {
+		m := attributePatternToModel(ap)
+		out.AttributePattern = &m
 	}
 	return out
 }

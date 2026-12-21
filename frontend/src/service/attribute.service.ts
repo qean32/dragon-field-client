@@ -5,9 +5,9 @@ import {
     Get,
     GetList,
 } from '../../bindings/dfclient/pkg/service/attributeservice';
-import type { AttributePatternListResult } from '../../bindings/dfclient/pkg/service/index';
 import type { Attribute } from '@/model';
 import { BaseService, validateId } from './base.service';
+import { ListResult } from '../../bindings/dfclient/pkg/service';
 
 export interface AttributeFilters {
     skip?: number;
@@ -57,7 +57,7 @@ export class AttributeService extends BaseService {
         return Get(id);
     }
 
-    list(filters: AttributeFilters = {}): Promise<AttributePatternListResult> {
+    list(filters: AttributeFilters = {}): Promise<ListResult> {
         return GetList(
             filters.skip ?? 0,
             filters.take ?? 20,

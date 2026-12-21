@@ -5,15 +5,21 @@
 // @ts-ignore: Unused imports
 import * as model$0 from "../model/models.js";
 
-export interface AttributeListResult {
-    "attributes": model$0.Attribute[] | null;
-    "total": number;
-}
-
 export interface AuthResult {
     "accessToken": string;
     "refreshToken": string;
     "user": model$0.User;
+}
+
+export interface ComplitedCreateInput {
+    "attributePatternId": number;
+    "attributes": string;
+}
+
+export interface ComplitedUpdateInput {
+    "id": number;
+    "attributePatternId": number | null;
+    "attributes": string | null;
 }
 
 export interface CreateCommentInput {
@@ -33,6 +39,7 @@ export interface CreateInput {
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
     "attributes": string;
+    "complitedAttributePatternIds": number[] | null;
 }
 
 export interface FileUploadInput {
@@ -59,4 +66,5 @@ export interface UpdateInput {
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
     "attributes": string;
+    "complitedAttributePatternIds": number[] | null;
 }

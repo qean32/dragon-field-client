@@ -6,3 +6,4 @@ export * from "./user.service";
 export * from "./comment.service";
 export * from "./attribute.service";
 export * from "./attributepattern.service";
+export * from "./complitedpattern.service";

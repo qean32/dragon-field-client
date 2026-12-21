@@ -63,7 +63,7 @@ func (s *AttributeService) Get(id int32) (model.Attribute, error) {
 	return attributeToModel(res), nil
 }
 
-func (s *AttributeService) GetList(skip, take int32, search *string) (AttributeListResult, error) {
+func (s *AttributeService) GetList(skip, take int32, search *string) (ListResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
@@ -74,15 +74,15 @@ func (s *AttributeService) GetList(skip, take int32, search *string) (AttributeL
 
 	res, err := s.client.GetList(ctx, req)
 	if err != nil {
-		return AttributeListResult{Attributes: make([]model.Attribute, 0)}, toErrDTO(err)
+		return ListResult{Data: make([]any, 0)}, toErrDTO(err)
 	}
 
 	data := res.GetData()
-	out := make([]model.Attribute, 0, len(data))
+	out := make([]any, 0, len(data))
 	for _, a := range data {
 		out = append(out, attributeToModel(a))
 	}
-	return AttributeListResult{Attributes: out, Total: res.GetTotal()}, nil
+	return ListResult{Data: out, Total: res.GetTotal()}, nil
 }
 
 func (s *AttributeService) Update(id int32, name, description, formula *string) (model.Attribute, error) {

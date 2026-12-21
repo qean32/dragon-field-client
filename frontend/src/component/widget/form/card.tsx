@@ -14,8 +14,9 @@ import { useMyForm } from '@/lib/hook';
 import { cardService } from '@/service';
 import { handleRequest, toast_, cn, toUploadInput, isFileUploadInput } from '@/lib/func';
 import { modeEnum } from '@/config';
-import { AttributePattern, CardFormSchema, CardSchema } from '@/model';
+import { AttributePattern, CardFormSchema, CardSchema, ComplitedAttributePattern } from '@/model';
 import { SelectSubCategory } from '@/component/ui/form/widget';
+import { SelectComplitedPatterns } from '@/component/ui/form/widget/select-complited';
 
 interface Props {
     defaultValues?: CardFormSchema;
@@ -24,6 +25,7 @@ interface Props {
     mode?: modeEnum;
     cardId?: number;
     AttributePattern?: AttributePattern | null;
+    complitedPatterns?: ComplitedAttributePattern[];
 }
 
 export const CardForm = ({
@@ -33,6 +35,7 @@ export const CardForm = ({
     cardId,
     mode = modeEnum.create,
     AttributePattern,
+    complitedPatterns = [],
 }: Props) => {
     const navigate = useNavigate();
     const isUpdate = mode === modeEnum.update;
@@ -88,6 +91,7 @@ export const CardForm = ({
                         tagIds: d.tagIds ?? [],
                         relatedIds: d.relatedIds ?? [],
                         attributes: d.attributes ?? '',
+                        complitedAttributePatternIds: d.complitedAttributePatternIds ?? [],
                     });
                 }
                 : (d: typeof data) => cardService.create(d);
@@ -144,6 +148,17 @@ export const CardForm = ({
                     <section className="flex flex-col gap-4">
                         <FormSectionTitle>Атрибуты</FormSectionTitle>
                         <AttributesInput name="attributes" attributePattern={AttributePattern} />
+                    </section>
+
+                    <section className="flex flex-col gap-4">
+                        <FormSectionTitle>Заполненные наборы</FormSectionTitle>
+                        <SelectComplitedPatterns
+                            name="complitedAttributePatternIds"
+                        />
+                        <p className="text-sm text-smoke-muted">
+                            Выберите заполненные наборы атрибутов, которые будут
+                            привязаны к карточке.
+                        </p>
                     </section>
                 </div>
 

@@ -31,6 +31,7 @@ export interface Card {
     "tags": Tag[] | null;
     "related"?: Card[] | null;
     "comments"?: Comment[] | null;
+    "complitedAttributePatterns"?: ComplitedAttributePattern[] | null;
     "createdAt": string;
     "updatedAt": string;
 }
@@ -51,6 +52,16 @@ export interface Comment {
     "card"?: Card | null;
     "message": string;
     "files": string[] | null;
+    "createdAt": string;
+    "updatedAt": string;
+}
+
+export interface ComplitedAttributePattern {
+    "id": number;
+    "attributePatternId": number;
+    "attributePattern"?: AttributePattern | null;
+    "attributes": string;
+    "cards"?: Card[] | null;
     "createdAt": string;
     "updatedAt": string;
 }

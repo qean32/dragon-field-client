@@ -70,7 +70,9 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
                 .filter((v): v is FileValue => v != null),
             tagIds: card.tags?.map((t) => t.id) ?? [],
             relatedIds: card.related?.map((c) => c.id) ?? [],
-            attributes: card.attributes ?? null,
+            attributes: card.attributes ?? '',
+            complitedAttributePatternIds:
+                card.complitedAttributePatterns?.map((p) => p.id) ?? [],
         };
     }, [card]);
 

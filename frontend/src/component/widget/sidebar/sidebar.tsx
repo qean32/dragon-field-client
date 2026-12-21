@@ -11,7 +11,6 @@ import {
     LogoIcon,
 } from '@/assets/icon';
 import { useBack } from '@/lib/hook';
-import { ViewAdmin } from '@/component/core/protected';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
 
 interface Props {
@@ -29,6 +28,7 @@ const ADMIN_NAV = [
     { href: '/categories', label: 'Категории', Icon: CommunityIcon },
     { href: '/stats', label: 'Статы', Icon: CommunityIcon },
     { href: '/tags', label: 'Тэги', Icon: CommunityIcon },
+    { href: '/complited', label: 'complited', Icon: CommunityIcon },
 ] as const;
 
 export const Sidebar = ({ className }: Props) => {
@@ -70,17 +70,15 @@ export const Sidebar = ({ className }: Props) => {
                     />
                 ))}
 
-                <ViewAdmin>
-                    {ADMIN_NAV.map(({ href, label, Icon }) => (
-                        <SidebarItem
-                            key={href}
-                            icon={<Icon />}
-                            label={label}
-                            onClick={() => navigate(href)}
-                            active={isActive(href)}
-                        />
-                    ))}
-                </ViewAdmin>
+                {ADMIN_NAV.map(({ href, label, Icon }) => (
+                    <SidebarItem
+                        key={href}
+                        icon={<Icon />}
+                        label={label}
+                        onClick={() => navigate(href)}
+                        active={isActive(href)}
+                    />
+                ))}
             </nav>
 
             <div className="flex shrink-0 flex-col items-center gap-2">
