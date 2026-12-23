@@ -1,0 +1,15 @@
+export { default as LogoIcon } from '@/assets/icon/forge.svg?react';
+export { default as CommunityIcon } from '@/assets/icon/community.svg?react';
+export { default as CopyIcon } from '@/assets/icon/copy.svg?react';
+export { default as HomeIcon } from '@/assets/icon/home.svg?react';
+export { default as MessageIcon } from '@/assets/icon/message.svg?react';
+export { default as SearchIcon } from '@/assets/icon/search.svg?react';
+export { default as ForgeIcon } from '@/assets/icon/forge.svg?react';
+export { default as EntityIcon } from '@/assets/icon/entity.svg?react';
+export { default as BookIcon } from '@/assets/icon/book.svg?react';
+export { default as TrashIcon } from '@/assets/icon/trash.svg?react';
+export { default as MapIcon } from '@/assets/icon/map.svg?react';
+export { default as EditIcon } from '@/assets/icon/edit.svg?react';
+export { default as FawIcon } from '@/assets/icon/faw.svg?react';
+export { default as SettingsIcon } from '@/assets/icon/settings.svg?react';
+export { default as ArrowIcon } from '@/assets/icon/arrow.svg?react';

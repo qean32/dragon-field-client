@@ -1,0 +1,29 @@
+.carousel {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.carousel>div {
+    animation: carousel-scroll 160s linear infinite;
+}
+
+.carousel:hover>div {
+    animation-play-state: paused;
+}
+
+@keyframes carousel-scroll {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel>div {
+        animation: none;
+    }
+}

@@ -1,1 +1,13 @@
 export * from './logo'
+export * from './toast'
+export * from './bread-crumb'
+export * from './tag'
+export * from './slider'
+export * from './title'
+export * from './file'
+export * from './stat-badge'
+export * from './page-header'
+
+export * from './card'
+export * from './gallery'
+export * from './form'

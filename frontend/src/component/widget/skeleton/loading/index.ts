@@ -1,0 +1,7 @@
+export * from './global.loading'
+export * from './catalog.loading'
+export * from './categories.loading.tsx'
+export * from './users.loading'
+export * from './attributepattern-loading.tsx'
+export * from './tag-loading.tsx'
+export * from './complitedpattern-loading.tsx'

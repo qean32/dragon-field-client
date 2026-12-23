@@ -1,12 +1,42 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import * as page from '@/pages'
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import * as page from '@/pages';
+import { ProtectedRouteAuth } from '@/pages/protected-route';
+import { Sidebar } from './component/widget/sidebar';
 
-export const Router = () => {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route element={<page.Main />} path="/" />
-            </Routes>
-        </BrowserRouter>
-    )
-}
+export const Router = () => (
+    <BrowserRouter>
+        <Sidebar />
+
+        <Routes>
+            <Route element={<page.Hub />} path="/" />
+            <Route element={<page.About />} path="/about" />
+            <Route element={<page.Card />} path="/card/:id" />
+
+            {/* list */}
+            <Route element={<page.Community />} path="/community" />
+            <Route element={<page.Catalog />} path="/catalog" />
+            <Route element={<page.Categories />} path="/categories" />
+            <Route element={<page.AttributePatterns />} path="/stats" />
+            <Route element={<page.ComplitedPatterns />} path="/complited" />
+            <Route element={<page.Tags />} path="/tags" />
+
+            {/* redactor */}
+            <Route
+                element={
+                    <ProtectedRouteAuth>
+                        <page.RedactorCard />
+                    </ProtectedRouteAuth>
+                }
+                path="/redactor-card/:category"
+            />
+
+            {/* profile */}
+            <Route element={<page.Profile />} path="/profile/:id" />
+            <Route element={<page.Auth />} path="/auth" />
+            <Route element={<page.ChangePassword />} path="/change-psw" />
+            <Route element={<page.ResetPassword />} path="/reset-psw" />
+
+            <Route element={<page.NotFound />} path="*" />
+        </Routes>
+    </BrowserRouter>
+);

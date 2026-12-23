@@ -1,0 +1,34 @@
+import { useParams } from 'react-router-dom';
+import { Layout } from '@/component/core';
+import { ProfileHeader, ProfileWorks } from '@/component/ui/profile';
+import { useGetRequest } from '@/lib/hook';
+import type { User } from '@/model';
+import { userService } from '@/service';
+
+export const Profile = () => {
+    const { id } = useParams();
+    const userId = Number(id);
+
+    const { result: user, error } = useGetRequest<{ id: number }, User>({
+        fetch: (d) => userService.get(d.id),
+        params: { id: userId },
+    });
+
+    return (
+        <Layout
+            breadcrumbs={[
+                { label: 'Главная', href: '/' },
+                { label: 'Профиль', href: `/profile/${id}` },
+            ]}
+        >
+            {error && <p className="text-sm text-dragon">Не удалось загрузить профиль</p>}
+            {user && (
+                <ProfileHeader
+                    user={user}
+                    stats={{ works: 0 }}
+                />
+            )}
+            <ProfileWorks works={[]} className="mt-6 sm:mt-8" />
+        </Layout>
+    );
+};

@@ -1,9 +1,15 @@
-// ui-kit/index.ts
 export * from './button';
 export * from './input';
-export * from './badge';
-export * from './modal';
-export * from './toggle';
-export * from './progress-bar';
-export * from './tabs';
-export * from './avatar';
+export * from './checkbox';
+export * from './hidden-button';
+export * from './select';
+export * from './search';
+export * from './text-area';
+export * from './attachment-input';
+export * from './form-section-title';
+export * from './form-actions';
+
+export * from './crop';
+export * from './gallery';
+export * from './widget';
+export * from './select';
