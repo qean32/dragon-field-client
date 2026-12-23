@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { FormProvider, useWatch } from 'react-hook-form';
 import { cn } from '@/lib/func';
-import { LogoIcon, ThreePointIcon } from '@/assets/icon';
+import { LogoIcon } from '@/assets/icon';
 import { TextButton, Search, Select, SelectTags, Title } from '@/component/ui';
 import { SelectSubCategory } from '@/component/ui/form/widget/select-subcategory';
 import { useMyForm, useDebouncedCallback } from '@/lib/hook';
@@ -51,10 +51,10 @@ export const FilterCatalog = ({ className, onChange }: Props) => {
                 >
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                            <ThreePointIcon
+                            {/* <ThreePointIcon
                                 aria-hidden="true"
                                 className="w-5 shrink-0 translate-y-1 rotate-90"
-                            />
+                            /> */}
                             <Title as="h2" size="sm" className="mt-0 truncate">
                                 Фильтры
                             </Title>

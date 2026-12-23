@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/component/core';
-import { BookIcon, ForgeIcon, LogoIcon, MapIcon, PersonIcon } from '@/assets/icon';
+import { BookIcon, EntityIcon, ForgeIcon, LogoIcon, MapIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 import { Title } from '@/component/ui/title';
 import { Background } from '@/component/widget';
@@ -25,19 +25,15 @@ interface HubItem {
     icon: React.ReactNode;
 }
 
-const DEFAULT_ICON = <LogoIcon className="transition duration-300" />;
+const ICON_CLASS = 'transition duration-300 w-10 h-10';
+
+const DEFAULT_ICON = <LogoIcon className={ICON_CLASS} />;
 
 const ICON_BY_NAME: Record<string, React.ReactNode> = {
-    персонаж: <PersonIcon />,
-    персонажи: <PersonIcon />,
-    сущность: <BookIcon />,
-    сущности: <BookIcon />,
-    предмет: <ForgeIcon />,
-    предметы: <ForgeIcon />,
-    карта: <MapIcon />,
-    карты: <MapIcon />,
-    механика: DEFAULT_ICON,
-    механики: DEFAULT_ICON,
+    персонаж: <EntityIcon className={ICON_CLASS} />,
+    сущности: <BookIcon className={ICON_CLASS} />,
+    предмет: <ForgeIcon className={ICON_CLASS} />,
+    карта: <MapIcon className={ICON_CLASS} />,
 };
 
 const pickIcon = (name: string) =>
@@ -109,12 +105,10 @@ export const Hub = () => {
                                     'group flex aspect-square w-36 flex-col items-center justify-center gap-2 rounded-2xl p-4 sm:w-36 sm:gap-3 sm:p-6 lg:w-40 xl:w-42 2xl:w-46',
                                     'border-2 border-white/20 bg-dark-card/60 backdrop-blur-sm',
                                     'transition-all duration-300 hover:-translate-y-1 hover:border-dragon-magic/60 hover:bg-dark-card',
-                                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon-magic',
+                                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon-magic icon-btn-container',
                                 )}
                             >
-                                <span className="flex items-center justify-center text-2xl sm:text-3xl">
-                                    {item.icon}
-                                </span>
+                                {item.icon}
                                 <Title
                                     as="h2"
                                     size="sm"
