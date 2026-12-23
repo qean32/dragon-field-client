@@ -9,7 +9,7 @@ interface Props {
     priority?: boolean;
 }
 
-const PLACEHOLDER = '/placeholder.png';
+const PLACEHOLDER = 'https://images.all4ed.org/wp-content/uploads/2019/07/9x16-dark-placeholder-576x1024.jpg';
 
 export const Card = ({ data, variant = 'grid', className, priority = false }: Props) => {
     const title = data.name;

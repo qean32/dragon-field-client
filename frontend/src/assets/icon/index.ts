@@ -16,5 +16,4 @@ export { default as TrashIcon } from '@/assets/icon/trash.svg?react';
 export { default as MapIcon } from '@/assets/icon/map.svg?react';
 export { default as EditIcon } from '@/assets/icon/edit.svg?react';
 export { default as FawIcon } from '@/assets/icon/faw.svg?react';
-export { default as ArrowIcon } from '@/assets/icon/arrow.svg?react';
 export { default as DragonLarge } from '@/assets/icon/dragon.svg?react';

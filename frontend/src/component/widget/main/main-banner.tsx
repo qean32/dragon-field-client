@@ -8,9 +8,9 @@ const BANNER_BG =
     'https://raw.githubusercontent.com/qean32/RebornPhoenix/refs/heads/main/public/img/carousel-item-4.jpg';
 
 const STATS = [
-    { value: '9 639', label: 'работ' },
-    { value: '2 400+', label: 'авторов' },
-    { value: '120', label: 'миров' },
+    { value: '9 639', label: 'наработок' },
+    { value: '2 400+', label: 'участников команды' },
+    { value: '120', label: 'миров в разработке' },
 ] as const;
 
 export const MainBanner: React.FC = () => {
@@ -24,10 +24,7 @@ export const MainBanner: React.FC = () => {
                 style={{ backgroundImage: `url(${BANNER_BG})` }}
                 aria-hidden="true"
             />
-            <div
-                className="absolute inset-0 z-0 bg-dark/70"
-                aria-hidden="true"
-            />
+            <div className="absolute inset-0 z-0 bg-dark/70" aria-hidden="true" />
             <div
                 className="absolute inset-0 z-0 bg-linear-to-r from-dark via-dark/60 to-transparent"
                 aria-hidden="true"
@@ -46,15 +43,16 @@ export const MainBanner: React.FC = () => {
                     {slogan}
                 </Title>
                 <p className="mt-5 max-w-xl text-lg text-text-secondary">
-                    Каталог персонажей, существ, карт, механик и предметов.
-                    Собирайте кампании, делитесь идеями и находите соавторов.
+                    Внутренняя платформа команды: собираем, обсуждаем и храним
+                    наработки по нашей игре — от персонажей и механик до карт и
+                    предметов. Всё в одном месте, чтобы ничего не терялось.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                     <Link to="/catalog">
-                        <Button>Открыть каталог</Button>
+                        <Button>Открыть каталог наработок</Button>
                     </Link>
                     <Link to="/auth">
-                        <Button variant="secondary">Стать автором</Button>
+                        <Button variant="secondary">Присоединиться к команде</Button>
                     </Link>
                 </div>
                 <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm text-text-secondary">

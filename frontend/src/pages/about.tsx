@@ -7,12 +7,14 @@ import {
     Categories,
     LargeLogo,
     FeaturedAuthors,
+    WhyItMatters,
 } from '@/component/widget/main';
 
-export const Main = () => (
+export const About = () => (
     <main>
         <MainBanner />
         <Carousel />
+        <WhyItMatters />
         <ForAuthors />
         <ForMasters />
         <HowItWorks />

@@ -19,7 +19,7 @@ interface Props {
 
 const MAIN_NAV = [
     { href: '/', label: 'Главная', Icon: HomeIcon },
-    { href: '/hub', label: 'Создать', Icon: ForgeIcon },
+    { href: '/about', label: 'about', Icon: ForgeIcon },
     { href: '/community', label: 'Сообщество', Icon: CommunityIcon },
     { href: '/catalog', label: 'Каталог', Icon: BookIcon },
 ] as const;

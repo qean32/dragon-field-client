@@ -54,7 +54,7 @@ export const Categories: React.FC = () => {
                                     {c.label}
                                 </span>
                                 <span className="text-xs text-text-muted">
-                                    {countFormatter.format(c.count)} работ
+                                    {countFormatter.format(c.count)} наработок
                                 </span>
                             </button>
                         </li>

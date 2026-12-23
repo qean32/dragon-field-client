@@ -24,11 +24,13 @@ const isCalculatedStat = (attribute: Attribute): boolean => {
     return f.trim() !== '';
 };
 
-export const AttributesInput = ({ name, className, disabled = false }: Props) => {
+export const AttributesInput = ({ name, className, disabled = false, attributePattern }: Props) => {
     const { attributePatterns } = useAttributes()
-    const { setValue, getValues, control, watch } = useFormContext<CardFormSchema>();
+    const { setValue, getValues, control } = useFormContext<CardFormSchema>();
     const raw = useWatch({ control, name }) as string | undefined;
-    const stats = attributePatterns?.find(item => item.id == watch("complitedAttributePatternIds"))?.attributes ?? [];
+    // @ts-ignore
+    const attributePatternId = useWatch({ control, name: "attributePatternId" });
+    const stats = attributePattern?.attributes ?? attributePatterns?.find(item => item.id == attributePatternId)?.attributes ?? [];
 
     const current = React.useMemo(() => parseAttributes(raw), [raw]);
 

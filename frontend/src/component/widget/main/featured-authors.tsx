@@ -32,14 +32,14 @@ export const FeaturedAuthors = () => {
                             id="featured-authors-heading"
                             className="font-bold tracking-tight text-platinum"
                         >
-                            Авторы, которые уже творят
+                            Люди, которые уже творят
                         </Title>
                         <p className="mt-2 text-sm text-text-secondary">
-                            Присоединяйтесь к сообществу — или найдите соавтора
+                            Участники команды и их вклад в общую игру
                         </p>
                     </div>
                     <Link to="/community">
-                        <TextButton>Все авторы →</TextButton>
+                        <TextButton>Все участники →</TextButton>
                     </Link>
                 </div>
 
@@ -58,7 +58,7 @@ export const FeaturedAuthors = () => {
                                         {a.name}
                                     </p>
                                     <p className="text-xs text-text-muted">
-                                        {a.role} · {a.works} работ
+                                        {a.role} · {a.works} наработок
                                     </p>
                                     <blockquote className="mt-2 line-clamp-2 text-sm italic leading-relaxed text-text-secondary">
                                         «{a.quote}»

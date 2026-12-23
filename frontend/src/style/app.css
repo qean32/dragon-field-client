@@ -11,7 +11,7 @@
     --color-dragon-hover: #B33232;
     --color-dragon-magic: var(--color-dragon);
     --color-dragon-elevated: var(--color-dragon-hover);
-    --color-dragon-pattern: #160A0A;
+    --color-dragon-pattern: #1A1218;
 
     /* Текст на акценте */
     --color-dragon-text-primary: var(--color-platinum);
@@ -28,18 +28,18 @@
     --color-magic: #8B1E1E;
     --color-magic-light: #B33232;
 
-    /* === Семья фонов === */
-    --color-dark: #0A0A0A;
-    --color-dark-primary: #121212;
-    --color-darkness: #1A1A1A;
-    --color-dark-card: #1A1A1A;
-    --color-dark-sm: #262626;
-    --color-dark-hover: #2A2A2A;
+    /* === Семья фонов (тёмно-фиолетовые, без чёрного) === */
+    --color-dark: #12101A;          /* базовый фон */
+    --color-dark-primary: #181522;  /* основной фон панелей */
+    --color-darkness: #1F1B2B;      /* вложенные блоки */
+    --color-dark-card: #1F1B2B;     /* карточки */
+    --color-dark-sm: #282334;       /* мелкие элементы */
+    --color-dark-hover: #322B42;    /* hover */
 
     /* === Рамки === */
-    --color-border: #262626;
+    --color-border: #282334;
     --color-border-dragon: var(--color-dragon);
-    --color-border-hover: #3A3A3A;
+    --color-border-hover: #3E3554;
 
     /* === Дополнительные === */
     --color-dragon-soft: rgba(139, 30, 30, 0.1);

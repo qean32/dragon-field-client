@@ -2,7 +2,7 @@ import { cn } from '@/lib/func';
 
 const IMAGES = Array.from(
     { length: 8 },
-    (_, i) => `/img/carousel-item-${4}.jpg`,
+    (_, i) => `https://raw.githubusercontent.com/qean32/RebornPhoenix/refs/heads/main/public/img/carousel-item-4.jpg`,
 );
 
 interface Props {

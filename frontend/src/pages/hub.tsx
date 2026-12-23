@@ -73,15 +73,15 @@ export const Hub = () => {
 
     return (
         <Layout
-            maxWidth="max-w-[1400px]"
+            maxWidth="max-w-[1400px] h-[100vh]"
             breadcrumbs={[
                 { label: 'Главная', href: '/' },
                 { label: 'Создание' },
             ]}
         >
             <Background />
-            <div className="flex min-h-[calc(100dvh-12rem)] flex-col items-center justify-center py-10">
-                <header className="mb-12 flex flex-col items-center gap-3 text-center">
+            <div className="flex min-h-[calc(100dvh-12rem)] flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+                <header className="mb-4 flex flex-col items-center gap-3 text-center sm:mb-12">
                     <Title
                         size="xl"
                         className="font-extrabold tracking-tight text-platinum sm:text-4xl min-[900px]:text-5xl 2xl:text-6xl"
@@ -93,12 +93,12 @@ export const Hub = () => {
                     </p>
                 </header>
 
-                <div className="flex flex-wrap justify-center gap-5">
+                <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
                     {loading
                         ? Array.from({ length: 4 }).map((_, i) => (
                             <div
                                 key={i}
-                                className="aspect-square w-48 animate-pulse rounded-2xl bg-dark-card/60"
+                                className="aspect-square w-36 animate-pulse rounded-2xl bg-dark-card/60 sm:w-44 lg:w-48 xl:w-52 2xl:w-56"
                             />
                         ))
                         : items.map((item) => (
@@ -106,21 +106,23 @@ export const Hub = () => {
                                 key={item.id}
                                 to={item.href}
                                 className={cn(
-                                    'group flex aspect-square w-48 flex-col items-center justify-center gap-3 rounded-2xl p-6',
+                                    'group flex aspect-square w-36 flex-col items-center justify-center gap-2 rounded-2xl p-4 sm:w-36 sm:gap-3 sm:p-6 lg:w-40 xl:w-42 2xl:w-46',
                                     'border-2 border-white/20 bg-dark-card/60 backdrop-blur-sm',
                                     'transition-all duration-300 hover:-translate-y-1 hover:border-dragon-magic/60 hover:bg-dark-card',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon-magic',
                                 )}
                             >
-                                {item.icon}
+                                <span className="flex items-center justify-center text-2xl sm:text-3xl">
+                                    {item.icon}
+                                </span>
                                 <Title
                                     as="h2"
                                     size="sm"
-                                    className="text-platinum transition-colors group-hover:text-dragon-magic"
+                                    className="text-center text-sm text-platinum transition-colors group-hover:text-dragon-magic sm:text-base"
                                 >
                                     {item.title}
                                 </Title>
-                                <p className="text-xs group-hover:text-dragon-magic">
+                                <p className="line-clamp-2 text-center text-xs group-hover:text-dragon-magic">
                                     {item.description}
                                 </p>
                             </Link>

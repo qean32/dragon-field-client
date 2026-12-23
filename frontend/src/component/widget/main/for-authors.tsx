@@ -4,7 +4,7 @@ const ITEMS = [
     'Конструктор персонажей и существ',
     'Бестиарий с характеристиками',
     'Экспорт в популярные системы',
-    'Совместная работа над миром',
+    'Совместная работа над наработками',
 ] as const;
 
 export const ForAuthors: React.FC = () => {
@@ -16,16 +16,16 @@ export const ForAuthors: React.FC = () => {
             <div className="grid w-full max-w-7xl gap-8 px-4 sm:w-10/12 md:grid-cols-2 lg:w-8/12 lg:px-0">
                 <div>
                     <p className="text-sm font-medium uppercase tracking-wider text-dragon-hover">
-                        Авторам
+                        Дизайнерам и авторам
                     </p>
                     <h2
                         id="for-authors-heading"
                         className="mt-2 text-4xl tracking-tight text-platinum sm:text-5xl"
                     >
-                        Всё для <span className="font-bold text-dragon">творца</span>
+                        Всё для <span className="font-bold text-dragon">создателей</span>
                     </h2>
                     <p className="mt-3 text-lg text-text-secondary">
-                        Инструменты, которые растут вместе с вашей кампанией.
+                        Инструменты, которые растут вместе с нашей игрой.
                     </p>
                 </div>
                 <ul className="flex flex-col gap-3 self-center">

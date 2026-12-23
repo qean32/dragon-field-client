@@ -6,3 +6,4 @@ export * from './how-it-works';
 export * from './categories';
 export * from './large-logo';
 export * from './featured-authors';
+export * from './why-it-matters';

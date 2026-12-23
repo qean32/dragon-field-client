@@ -64,7 +64,7 @@ export const ComplitedForm = ({
             >
                 <section className="flex flex-col gap-4">
                     <FormSectionTitle>Основное</FormSectionTitle>
-                    <SelectAttributePattern name='complitedAttributePatternIds' />
+                    <SelectAttributePattern />
                     <AttributesInput name='attributes' />
                     <p className="text-sm text-smoke-muted">
                         Значения атрибутов в формате JSON. Ключи — имена или ID

@@ -8,8 +8,8 @@ export const Router = () => (
         <Sidebar />
 
         <Routes>
-            <Route element={<page.Main />} path="/" />
-            <Route element={<page.Hub />} path="/hub" />
+            <Route element={<page.Hub />} path="/" />
+            <Route element={<page.About />} path="/about" />
             <Route element={<page.Card />} path="/card/:id" />
 
             {/* list */}

@@ -10,8 +10,8 @@ interface Step {
 const STEPS: readonly Step[] = [
     {
         n: '01',
-        title: 'Создайте мир',
-        text: 'Заведите проект и опишите его в двух словах — остальное добавите по ходу.',
+        title: 'Заведите раздел',
+        text: 'Опишите направление в двух словах — остальное добавите по ходу.',
     },
     {
         n: '02',
@@ -20,8 +20,8 @@ const STEPS: readonly Step[] = [
     },
     {
         n: '03',
-        title: 'Поделитесь',
-        text: 'Опубликуйте мир, пригласите соавторов и ведите кампанию прямо на платформе.',
+        title: 'Поделитесь с командой',
+        text: 'Опубликуйте наработку, пригласите соавторов и обсуждайте прямо на платформе.',
     },
 ] as const;
 
@@ -55,7 +55,7 @@ export const HowItWorks: React.FC = () => {
                         onClick={handleExamplesClick}
                         className="text-sm font-medium text-text-secondary transition-colors hover:text-dragon-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dragon focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                        Посмотреть примеры →
+                        Посмотреть примеры наработок →
                     </button>
                 </div>
 

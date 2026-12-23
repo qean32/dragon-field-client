@@ -9,7 +9,7 @@ interface Props {
     onImageClick?: (src: string, index: number) => void;
 }
 
-const PLACEHOLDER = '/placeholder.png';
+const PLACEHOLDER = 'https://images.all4ed.org/wp-content/uploads/2019/07/9x16-dark-placeholder-576x1024.jpg';
 
 export const ImageGallery = ({ images, alt = '', className, onImageClick }: Props) => {
     const [activeIdx, setActiveIdx] = React.useState(0);

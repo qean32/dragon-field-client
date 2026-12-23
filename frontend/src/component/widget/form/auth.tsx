@@ -32,6 +32,10 @@ export const AuthForm = ({ onSwitch }: Props) => {
                 },
             });
         },
+        defaultValues: {
+            email: "admin@dragonfield.local",
+            password: "zxczxc123"
+        }
     });
 
     const { isSubmitting } = form.formState;
