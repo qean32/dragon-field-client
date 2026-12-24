@@ -4,6 +4,7 @@ import type { ComplitedAttributePattern } from '@/model';
 import { modeEnum } from '@/config';
 import { ComplitedForm } from '../../form';
 import { complitedService } from '@/service';
+import { DialogShell } from '@/component/core';
 
 type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
@@ -39,17 +40,12 @@ export const RedactorComplitedModal = (props: Props) => {
     }
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="flex flex-col gap-4"
+        <DialogShell
+            titleId={titleId}
+            title={mode === modeEnum.update ? 'Редактирование заполненного набора' : 'Новый заполненный набор'}
+            onClose={onClose}
+            className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
-            <h2 id={titleId} className="font-display text-lg sm:text-xl">
-                {mode === modeEnum.update
-                    ? 'Редактирование заполненного набора'
-                    : 'Новый заполненный набор'}
-            </h2>
             <ComplitedForm
                 mode={mode}
                 complitedId={complitedId}
@@ -64,6 +60,6 @@ export const RedactorComplitedModal = (props: Props) => {
                 onSuccess={onSuccess}
                 onClose={onClose}
             />
-        </div>
+        </DialogShell>
     );
 };

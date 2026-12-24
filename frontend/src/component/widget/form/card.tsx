@@ -146,12 +146,10 @@ export const CardForm = ({
                     </section>
 
                     <section className="flex flex-col gap-4">
-                        <FormSectionTitle>Атрибуты</FormSectionTitle>
                         <AttributesInput name="attributes" attributePattern={AttributePattern} />
                     </section>
 
                     <section className="flex flex-col gap-4">
-                        <FormSectionTitle>Заполненные наборы</FormSectionTitle>
                         <SelectComplitedPatterns
                             name="complitedAttributePatternIds"
                         />
@@ -163,12 +161,10 @@ export const CardForm = ({
                 </div>
 
                 <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Галерея</FormSectionTitle>
                     <GalleryInput name="gallery" max={10} />
                 </section>
 
                 <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Описание</FormSectionTitle>
                     <TextArea name="description" label="Описание" />
                 </section>
 

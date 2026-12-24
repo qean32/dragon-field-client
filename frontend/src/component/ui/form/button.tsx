@@ -33,56 +33,50 @@ const SIZE_STYLES: Record<ButtonSize, string> = {
     lg: 'px-4 py-3 text-base sm:px-5 sm:py-3.5 2xl:px-6 2xl:py-4',
 };
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-    (
-        {
-            children,
-            variant = 'primary',
-            size = 'md',
-            loading = false,
-            icon,
-            fullWidth = false,
+export const Button = ({
+    children,
+    variant = 'primary',
+    size = 'md',
+    loading = false,
+    icon,
+    fullWidth = false,
+    className,
+    type = 'button',
+    disabled,
+    ...rest
+}: ButtonProps) => (
+    <button
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        className={cn(
+            'relative inline-flex min-w-0 items-center justify-center gap-2',
+            'font-semibold tracking-wide',
+            'rounded-md',
+            'outline',
+            'cursor-pointer select-none',
+            'transition-[box-shadow,opacity,background-color,color] duration-200 ease-out',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
+            'disabled:opacity-50 disabled:cursor-not-allowed',
+            VARIANT_STYLES[variant],
+            SIZE_STYLES[size],
+            fullWidth && 'w-full',
             className,
-            type = 'button',
-            disabled,
-            ...rest
-        },
-        ref,
-    ) => (
-        <button
-            ref={ref}
-            type={type}
-            disabled={disabled || loading}
-            aria-busy={loading || undefined}
-            className={cn(
-                'relative inline-flex min-w-0 items-center justify-center gap-2',
-                'font-semibold tracking-wide',
-                'rounded-md',
-                'outline',
-                'cursor-pointer select-none',
-                'transition-[box-shadow,opacity,background-color,color] duration-200 ease-out',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
-                'disabled:opacity-50 disabled:cursor-not-allowed',
-                VARIANT_STYLES[variant],
-                SIZE_STYLES[size],
-                fullWidth && 'w-full',
-                className,
-            )}
-            {...rest}
-        >
-            {loading ? (
-                <span
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0 animate-dragon-spin rounded-full border-2 border-current border-t-transparent"
-                />
-            ) : (
-                icon
-            )}
-            {children != null && children !== '' && (
-                <span className="truncate">{children}</span>
-            )}
-        </button>
-    ),
+        )}
+        {...rest}
+    >
+        {loading ? (
+            <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0 animate-dragon-spin rounded-full border-2 border-current border-t-transparent"
+            />
+        ) : (
+            icon
+        )}
+        {children != null && children !== '' && (
+            <span className="truncate">{children}</span>
+        )}
+    </button>
 );
 
 Button.displayName = 'Button';

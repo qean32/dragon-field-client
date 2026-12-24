@@ -76,6 +76,7 @@ export const Categories = () => {
         (category: Category) => {
             open(ConfirmModal, {
                 title: `Удалить категорию "${category.name}"?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: category.id },
@@ -97,6 +98,7 @@ export const Categories = () => {
         (category: Category, sub: SubCategory) => {
             open(ConfirmModal, {
                 title: `Удалить подкатегорию "${sub.name}"?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: sub.id },

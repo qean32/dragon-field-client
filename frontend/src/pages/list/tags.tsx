@@ -51,6 +51,7 @@ export const Tags = () => {
         (tag: Tag) => {
             open(ConfirmModal, {
                 title: `Удалить тег "${tag.name}"?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: tag.id },

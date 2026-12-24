@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormSectionTitle, TextInput, TextArea, FormActions } from '@/component/ui';
+import { TextInput, TextArea, FormActions } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { AttributeFormSchema, AttributeSchema, type Attribute } from '@/model';
 import { handleRequest, toast_, cn } from '@/lib/func';
@@ -60,39 +60,35 @@ export const AttributeForm = ({
         <FormProvider {...form}>
             <form
                 onSubmit={submitHandler}
-                className={cn('flex flex-col gap-8', className)}
+                className={cn('flex flex-col gap-6 flex-1', className)}
                 noValidate
             >
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Основное</FormSectionTitle>
-                    <TextInput
-                        name="name"
-                        label="Название стата"
-                        placeholder="Например, Сила"
-                    />
-                    <TextArea
-                        name="description"
-                        label="Описание"
-                        placeholder="Что делает этот стат"
-                        rows={3}
-                    />
-                </section>
+                <TextInput
+                    noError
+                    name="name"
+                    label="Название стата"
+                    placeholder="Например, Сила"
+                />
+                <TextArea
+                    onError
+                    name="description"
+                    label="Описание"
+                    placeholder="Что делает этот стат"
+                    rows={3}
+                />
+                <TextInput
+                    name="formula"
+                    noError
+                    label="Формула (необязательно)"
+                    placeholder="Например: Сила * 2 + Ловкость"
+                />
+                <p className="text-sm text-text-muted/70 leading-relaxed">
+                    Если формула не задана — стат заполняется вручную при
+                    создании карточки. Если задана — значение вычисляется
+                    автоматически из других статов набора.
+                </p>
 
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Формула</FormSectionTitle>
-                    <TextInput
-                        name="formula"
-                        label="Формула (необязательно)"
-                        placeholder="Например: Сила * 2 + Ловкость"
-                    />
-                    <p className="text-sm text-smoke-muted">
-                        Если формула не задана — стат заполняется вручную при
-                        создании карточки. Если задана — значение вычисляется
-                        автоматически из других статов набора.
-                    </p>
-                </section>
-
-                <FormActions submitLabel={isUpdate ? 'Обновить' : 'Создать'} />
+                <FormActions submitLabel={isUpdate ? 'Обновить' : 'Создать'} onCancel={onClose} />
             </form>
         </FormProvider>
     );

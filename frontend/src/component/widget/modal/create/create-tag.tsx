@@ -12,7 +12,7 @@ export const CreateTagModal = ({ onClose, onSuccess }: Props) => {
     const titleId = useId();
 
     return (
-        <DialogShell titleId={titleId} title="Новый тэг">
+        <DialogShell titleId={titleId} title="Новый тэг" onClose={onClose}>
             <TagForm onClose={onClose} onSuccess={onSuccess} />
         </DialogShell>
     );

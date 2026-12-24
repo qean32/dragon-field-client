@@ -4,6 +4,7 @@ import type { AttributePattern } from '@/model';
 import { modeEnum } from '@/config';
 import { AttributePatternForm } from '../../form';
 import { attributePatternService } from '@/service';
+import { DialogShell } from '@/component/core';
 
 type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
@@ -39,17 +40,12 @@ export const RedactorAttributePatternModal = (props: Props) => {
     }
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="flex flex-col gap-4"
+        <DialogShell
+            titleId={titleId}
+            title={mode === modeEnum.update ? 'Редактирование набора' : 'Новый набор статов'}
+            onClose={onClose}
+            className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
-            <h2 id={titleId} className="font-display text-lg sm:text-xl">
-                {mode === modeEnum.update
-                    ? 'Редактирование набора'
-                    : 'Новый набор статов'}
-            </h2>
             <AttributePatternForm
                 mode={mode}
                 AttributePatternId={mode === modeEnum.update ? pattern!.id : 0}
@@ -64,6 +60,6 @@ export const RedactorAttributePatternModal = (props: Props) => {
                 onSuccess={onSuccess}
                 onClose={onClose}
             />
-        </div>
+        </DialogShell>
     );
 };

@@ -64,6 +64,7 @@ export const ComplitedPatterns = () => {
         (pattern: ComplitedAttributePattern) => {
             open(ConfirmModal, {
                 title: `Удалить заполненный набор #${pattern.id}?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: pattern.id },

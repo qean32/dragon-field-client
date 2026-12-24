@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormActions, FormSectionTitle, SelectAttributes, TextInput } from '@/component/ui';
+import { FormActions, SelectAttributes, TextInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { AttributePatternFormSchema, AttributePatternSchema, type AttributePattern } from '@/model';
 import { attributePatternService } from '@/service';
@@ -63,27 +63,26 @@ export const AttributePatternForm = ({
         <FormProvider {...form}>
             <form
                 onSubmit={submitHandler}
-                className={cn('flex flex-col gap-8', className)}
+                className={cn('flex flex-col gap-6 flex-1', className)}
                 noValidate
             >
                 <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Основное</FormSectionTitle>
                     <TextInput
                         name="name"
+                        noError
                         label="Название набора"
                         placeholder="Например, Базовые статы"
                     />
                 </section>
 
                 <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Статы</FormSectionTitle>
                     <SelectAttributes name="attributeIds" title="Статы" />
-                    <p className="text-sm text-smoke-muted">
+                    <p className="text-sm text-text-muted/70 leading-relaxed">
                         Статы добавляются как теги. Порядок выбора сохраняется.
                     </p>
                 </section>
 
-                <FormActions submitLabel={isUpdate ? 'Обновить набор' : 'Создать набор'} />
+                <FormActions submitLabel={isUpdate ? 'Обновить набор' : 'Создать набор'} onCancel={onClose} />
             </form>
         </FormProvider>
     );

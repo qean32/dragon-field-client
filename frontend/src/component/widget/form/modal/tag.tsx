@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormSectionTitle, TextInput, FormActions } from '@/component/ui';
+import { TextInput, FormActions } from '@/component/ui';
 import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
 import { tagService } from '@/service';
@@ -29,19 +29,16 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
 
     return (
         <FormProvider {...form}>
-            <form onSubmit={submitHandler} className={cn('flex flex-col gap-8', className)} noValidate>
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Основное</FormSectionTitle>
-                    <TextInput
-                        name="name"
-                        type="text"
-                        label="Название тега"
-                        placeholder="Например: Фэнтези"
-                        maxLength={60}
-                    />
-                </section>
-
-                <FormActions />
+            <form onSubmit={submitHandler} className={cn('flex flex-col gap-6 flex-1', className)} noValidate>
+                <TextInput
+                    name="name"
+                    type="text"
+                    noError
+                    label="Название тега"
+                    placeholder="Например: Фэнтези"
+                    maxLength={60}
+                />
+                <FormActions onCancel={onClose} />
             </form>
         </FormProvider>
     );

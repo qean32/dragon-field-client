@@ -25,6 +25,7 @@ export const CreateSubCategoryModal = ({
             title="Новая подкатегория"
             descriptionId={descriptionId}
             description={categoryName ? `В категории «${categoryName}»` : undefined}
+            onClose={onClose}
         >
             <SubCategoryForm
                 categoryId={categoryId}

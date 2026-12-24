@@ -35,17 +35,17 @@ export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: P
             <form
                 onSubmit={submitHandler}
                 noValidate
-                className={cn('flex flex-1 flex-col gap-2', className)}
+                className={cn('flex flex-1 flex-col gap-4', className)}
             >
                 <TextInput
                     name="name"
                     type="text"
+                    noError
                     label="Название подкатегории"
                     placeholder="Например: Маги"
                     maxLength={60}
                 />
-
-                <FormActions />
+                <FormActions onCancel={onClose} />
             </form>
         </FormProvider>
     );

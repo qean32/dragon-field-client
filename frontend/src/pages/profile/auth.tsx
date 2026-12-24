@@ -15,7 +15,7 @@ export const Auth = () => {
     return (
         <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-2">
             <Background />
-            <div className="w-96 max-w-full rounded-2xl bg-darkness p-8 pt-4 shadow-lg">
+            <div className="w-96 max-w-full rounded-2xl bg-dark-primary p-8 pt-4 shadow-lg">
                 <div className="grid">
                     <section
                         aria-hidden={!isLogin}

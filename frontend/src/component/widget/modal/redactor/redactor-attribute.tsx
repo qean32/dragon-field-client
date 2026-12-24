@@ -4,6 +4,7 @@ import type { Attribute } from '@/model';
 import { modeEnum } from '@/config';
 import { AttributeForm } from '../../form';
 import { attributeService } from '@/service';
+import { DialogShell } from '@/component/core';
 
 type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
@@ -39,17 +40,12 @@ export const RedactorAttributeModal = (props: Props) => {
     }
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="flex flex-col gap-4"
+        <DialogShell
+            titleId={titleId}
+            title={mode === modeEnum.update ? 'Редактирование стата' : 'Новый стат'}
+            onClose={onClose}
+            className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
-            <h2 id={titleId} className="font-display text-lg sm:text-xl">
-                {mode === modeEnum.update
-                    ? 'Редактирование стата'
-                    : 'Новый стат'}
-            </h2>
             <AttributeForm
                 mode={mode}
                 statId={statId}
@@ -65,6 +61,6 @@ export const RedactorAttributeModal = (props: Props) => {
                 onSuccess={onSuccess}
                 onClose={onClose}
             />
-        </div>
+        </DialogShell>
     );
 };

@@ -8,6 +8,7 @@ interface Props {
     onChange: (value: string) => void;
     disabled?: boolean;
     isCalculated?: boolean;
+    formula?: string | null;
 }
 
 export const AttributeInput = ({
@@ -18,67 +19,61 @@ export const AttributeInput = ({
     onChange,
     disabled = false,
     isCalculated = false,
+    formula,
 }: Props) => {
     return (
-        <div className="flex flex-col gap-1.5">
-            <div
-                className={cn(
-                    'flex min-h-11 w-full items-stretch overflow-hidden rounded-xl bg-dark-card',
-                    disabled && 'opacity-50',
-                )}
-                title={description}
-            >
+        <tr className={cn(disabled && 'opacity-50')} title={description}>
+            <td className="w-40 border-b border-white/10 px-3 py-2 align-middle">
                 <label
                     htmlFor={id}
-                    className={cn(
-                        'flex w-28 shrink-0 select-none items-center justify-center px-3 text-sm font-semibold text-white sm:w-36',
-                    )}
+                    className="block truncate text-sm font-semibold text-white select-none"
                 >
-                    <span className="truncate">{label}</span>
+                    {label}
                 </label>
+            </td>
 
-                <span
-                    className="my-2 w-px shrink-0 bg-dragon"
-                    aria-hidden="true"
-                />
+            <td className="border-b border-white/10 px-3 py-2 align-middle">
+                {isCalculated ? (
+                    <div
+                        id={id}
+                        aria-readonly="true"
+                        className="w-full cursor-default select-none text-center text-sm text-white"
+                    >
+                        {value || <span className="text-smoke-muted">—</span>}
+                    </div>
+                ) : (
+                    <input
+                        id={id}
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="—"
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                        disabled={disabled}
+                        aria-label={label}
+                        className={cn(
+                            'w-full rounded-md border border-white/20 bg-dark px-3 py-1.5 text-center text-sm text-white outline-none transition-colors',
+                            'placeholder:text-smoke-muted',
+                            'focus:border-dragon-magic',
+                            'disabled:cursor-not-allowed',
+                        )}
+                    />
+                )}
+            </td>
 
-                <div className="flex min-w-0 flex-1 items-center justify-center px-4">
-                    {isCalculated ? (
-                        <div
-                            id={id}
-                            aria-readonly="true"
-                            className="w-full cursor-default select-none pb-0.5 text-center text-sm text-white"
-                        >
-                            {value || (
-                                <span className="text-smoke-muted">—</span>
-                            )}
-                        </div>
-                    ) : (
-                        <input
-                            id={id}
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="—"
-                            value={value}
-                            onChange={(e) => onChange(e.target.value)}
-                            disabled={disabled}
-                            aria-label={label}
-                            className={cn(
-                                'w-full border-b border-white/80 bg-transparent pb-0.5 text-center text-sm text-white outline-none',
-                                'placeholder:text-smoke-muted',
-                                'focus:border-dragon-magic',
-                                'disabled:cursor-not-allowed',
-                            )}
-                        />
+            <td className="border-b border-white/10 bg-white/5 px-3 py-2 align-middle">
+                <code
+                    className={cn(
+                        'block max-w-[18rem] truncate rounded-md px-2 py-1 text-xs',
+                        formula
+                            ? 'bg-white/10 text-text-primary'
+                            : 'text-smoke-muted',
                     )}
-                </div>
-            </div>
-
-            {isCalculated && (
-                <span className="w-fit rounded-md bg-dragon-soft px-1.5 py-0.5 text-[10px] font-normal text-magic-light">
-                    по формуле
-                </span>
-            )}
-        </div>
+                    title={formula ?? undefined}
+                >
+                    {formula?.trim() ? formula : '—'}
+                </code>
+            </td>
+        </tr>
     );
 };

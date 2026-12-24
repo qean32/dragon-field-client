@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormSectionTitle, FormActions, SelectAttributePattern, AttributesInput } from '@/component/ui';
+import { FormActions, SelectAttributePattern, AttributesInput } from '@/component/ui';
 import { useMyForm } from '@/lib/hook';
 import { ComplitedFormSchema, ComplitedSchema, type ComplitedAttributePattern } from '@/model';
 import { handleRequest, toast_, cn } from '@/lib/func';
@@ -59,20 +59,16 @@ export const ComplitedForm = ({
         <FormProvider {...form}>
             <form
                 onSubmit={submitHandler}
-                className={cn('flex flex-col gap-8', className)}
+                className={cn('flex flex-col gap-6 flex-1', className)}
                 noValidate
             >
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Основное</FormSectionTitle>
-                    <SelectAttributePattern />
-                    <AttributesInput name='attributes' />
-                    <p className="text-sm text-smoke-muted">
-                        Значения атрибутов в формате JSON. Ключи — имена или ID
-                        атрибутов из выбранного набора.
-                    </p>
-                </section>
-
-                <FormActions submitLabel={isUpdate ? 'Обновить' : 'Создать'} />
+                <SelectAttributePattern />
+                <AttributesInput name='attributes' />
+                <p className="text-sm text-text-muted/70 leading-relaxed">
+                    Значения атрибутов в формате JSON. Ключи — имена или ID
+                    атрибутов из выбранного набора.
+                </p>
+                <FormActions submitLabel={isUpdate ? 'Обновить' : 'Создать'} onCancel={onClose} />
             </form>
         </FormProvider>
     );

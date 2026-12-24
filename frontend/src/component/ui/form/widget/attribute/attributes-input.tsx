@@ -19,18 +19,19 @@ interface Props {
 }
 
 const isCalculatedStat = (attribute: Attribute): boolean => {
-    const f = attribute.formula;
-    console.log(f, f === 'null', typeof f == 'string')
-    return f.trim() !== '';
+    return (attribute.formula ?? '').trim() !== '';
 };
 
 export const AttributesInput = ({ name, className, disabled = false, attributePattern }: Props) => {
-    const { attributePatterns } = useAttributes()
+    const { attributePatterns } = useAttributes();
     const { setValue, getValues, control } = useFormContext<CardFormSchema>();
     const raw = useWatch({ control, name }) as string | undefined;
     // @ts-ignore
-    const attributePatternId = useWatch({ control, name: "attributePatternId" });
-    const stats = attributePattern?.attributes ?? attributePatterns?.find(item => item.id == attributePatternId)?.attributes ?? [];
+    const attributePatternId = useWatch({ control, name: 'attributePatternId' });
+    const stats =
+        attributePattern?.attributes ??
+        attributePatterns?.find((item) => item.id == attributePatternId)?.attributes ??
+        [];
 
     const current = React.useMemo(() => parseAttributes(raw), [raw]);
 
@@ -96,28 +97,45 @@ export const AttributesInput = ({ name, className, disabled = false, attributePa
     }
 
     return (
-        <div className={cn('flex flex-col gap-4', className)}>
-            {stats.map((attribute) => {
-                const isCalculated = isCalculatedStat(attribute);
-                console.log(isCalculated)
-                const rawValue = current[attribute.name] ?? null;
-                const value = isCalculated ? computed[attribute.name] : rawValue;
-                const displayValue =
-                    value === null || value === undefined ? '' : String(value);
+        <div className={cn('overflow-x-auto', className)}>
+            <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-md bg-dark-card text-sm">
+                <thead>
+                    <tr className="bg-dark-muted/60">
+                        <th className="w-40 border-b border-white/10 px-3 py-4 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                            Атрибут
+                        </th>
+                        <th className="border-b border-white/10 px-3 py-4 text-center text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                            Значение
+                        </th>
+                        <th className="border-b border-white/10 bg-white/5 px-3 py-4 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                            Формула
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {stats.map((attribute) => {
+                        const isCalculated = isCalculatedStat(attribute);
+                        const rawValue = current[attribute.name] ?? null;
+                        const value = isCalculated ? computed[attribute.name] : rawValue;
+                        const displayValue =
+                            value === null || value === undefined ? '' : String(value);
 
-                return (
-                    <AttributeInput
-                        key={attribute.id}
-                        id={`attr-${attribute.id}`}
-                        label={attribute.name}
-                        description={attribute.description}
-                        value={displayValue}
-                        onChange={(v) => update(attribute.name, v)}
-                        disabled={disabled}
-                        isCalculated={isCalculated}
-                    />
-                );
-            })}
+                        return (
+                            <AttributeInput
+                                key={attribute.id}
+                                id={`attr-${attribute.id}`}
+                                label={attribute.name}
+                                description={attribute.description}
+                                value={displayValue}
+                                onChange={(v) => update(attribute.name, v)}
+                                disabled={disabled}
+                                isCalculated={isCalculated}
+                                formula={attribute.formula}
+                            />
+                        );
+                    })}
+                </tbody>
+            </table>
         </div>
     );
 };

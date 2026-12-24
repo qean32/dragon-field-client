@@ -70,6 +70,7 @@ export const AttributePatterns = () => {
         (pattern: AttributePattern) => {
             open(ConfirmModal, {
                 title: `Удалить набор "${pattern.name}"?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: pattern.id },
@@ -103,6 +104,7 @@ export const AttributePatterns = () => {
         (pattern: AttributePattern, attribute: Attribute) => {
             open(ConfirmModal, {
                 title: `Удалить стат "${attribute.name}" из набора "${pattern.name}"?`,
+                variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
                         data: { id: attribute.id },

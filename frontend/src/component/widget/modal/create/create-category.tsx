@@ -15,6 +15,7 @@ export const CreateCategoryModal = ({ onClose, onSuccess }: Props) => {
         <DialogShell
             titleId={titleId}
             title="Новая категория"
+            onClose={onClose}
             className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
             <CategoryForm onClose={onClose} onSuccess={onSuccess} />

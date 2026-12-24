@@ -7,46 +7,51 @@ interface CheckboxProps extends Omit<React.ComponentProps<'input'>, 'type' | 'ti
     boxClassName?: string;
 }
 
-export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
-    ({ title, className, boxClassName, id: idProp, disabled, ...rest }, ref) => {
-        const id = React.useId();
+export const Checkbox = ({
+    title,
+    className,
+    boxClassName,
+    id: idProp,
+    disabled,
+    ...rest
+}: CheckboxProps) => {
+    const autoId = React.useId();
+    const id = idProp ?? autoId;
 
-        return (
-            <div
+    return (
+        <div
+            className={cn(
+                'flex items-start gap-2',
+                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                className,
+            )}
+        >
+            <input
+                id={id}
+                type="checkbox"
+                className="peer sr-only"
+                disabled={disabled}
+                {...rest}
+            />
+            <label
+                htmlFor={id}
                 className={cn(
-                    'flex items-start gap-2',
-                    disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-                    className,
+                    'flex select-none items-start gap-2 text-[11px] text-justify sm:text-xs 2xl:text-sm',
+                    disabled ? 'cursor-not-allowed' : 'cursor-pointer',
                 )}
             >
-                <input
-                    ref={ref}
-                    id={id}
-                    type="checkbox"
-                    className="peer sr-only"
-                    disabled={disabled}
-                    {...rest}
-                />
-                <label
-                    htmlFor={id}
+                <span
+                    aria-hidden="true"
                     className={cn(
-                        'flex select-none items-start gap-2 text-[11px] text-justify sm:text-xs 2xl:text-sm',
-                        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+                        'checkbox-pop-label-span mt-0.5 shrink-0',
+                        'peer-peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-platinum',
+                        boxClassName,
                     )}
-                >
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            'checkbox-pop-label-span mt-0.5 shrink-0',
-                            'peer-peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-platinum',
-                            boxClassName,
-                        )}
-                    />
-                    <span className="min-w-0 flex-1">{title}</span>
-                </label>
-            </div>
-        );
-    },
-);
+                />
+                <span className="min-w-0 flex-1">{title}</span>
+            </label>
+        </div>
+    );
+};
 
 Checkbox.displayName = 'Checkbox';

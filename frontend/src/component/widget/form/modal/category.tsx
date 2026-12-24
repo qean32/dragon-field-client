@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { FormActions, FormSectionTitle, SelectAttributePattern, TextInput } from '@/component/ui';
+import { FormActions, SelectAttributePattern, TextInput } from '@/component/ui';
 import { CategorySchema, type Category, type CategoryFormSchema } from '@/model';
 import { useMyForm } from '@/lib/hook';
 import { categoryService } from '@/service';
@@ -27,21 +27,17 @@ export const CategoryForm = ({ onClose, onSuccess }: Props) => {
 
     return (
         <FormProvider {...form}>
-            <form onSubmit={submitHandler} noValidate className="flex flex-1 flex-col gap-2">
+            <form onSubmit={submitHandler} noValidate className="flex flex-1 flex-col gap-4">
                 <TextInput
                     name="name"
                     type="text"
+                    noError
                     label="Название категории"
                     placeholder="Например: Персонажи"
                     maxLength={60}
                 />
-
-                <section aria-label="Набор статов" className="flex flex-col gap-4">
-                    <FormSectionTitle>Набор статов</FormSectionTitle>
-                    <SelectAttributePattern />
-                </section>
-
-                <FormActions />
+                <SelectAttributePattern />
+                <FormActions onCancel={onClose} />
             </form>
         </FormProvider>
     );

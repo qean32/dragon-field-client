@@ -1,11 +1,11 @@
 import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/func';
-import { Title } from '../title';
 
 interface Props {
     className?: string;
     label: string;
+    onError?: boolean
     name: string;
     placeholder?: string;
     disabled?: boolean;
@@ -16,6 +16,7 @@ export const TextArea: React.FC<Props> = ({
     className,
     label,
     name,
+    onError = false,
     placeholder = '...',
     disabled = false,
     rows = 6,
@@ -30,11 +31,11 @@ export const TextArea: React.FC<Props> = ({
     const id = React.useId();
 
     return (
-        <div>
-            <label htmlFor={id}>
-                <Title size="sm">{label}</Title>
+        <div className="flex flex-col gap-1.5">
+            <label htmlFor={id} className="text-sm font-semibold tracking-wide text-text-secondary select-none">
+                {label}
             </label>
-            <div className="relative mt-3">
+            <div className="relative">
                 <textarea
                     id={id}
                     {...register(name)}
@@ -45,23 +46,24 @@ export const TextArea: React.FC<Props> = ({
                     aria-describedby={textError ? `${id}-error` : undefined}
                     spellCheck={false}
                     className={cn(
-                        'min-h-50 w-full resize-y rounded-md bg-dark p-4 text-sm',
-                        'outline-none transition-colors',
-                        'focus:ring-2 focus:ring-dragon-magic/40',
-                        'disabled:cursor-not-allowed disabled:opacity-50',
-                        textError && 'ring-2 ring-dragon',
+                        'min-h-25 w-full resize-y rounded-xl bg-dark-primary p-3.5 text-sm',
+                        'transition-[border-color,background-color] duration-200',
+                        'focus:outline-none focus-visible:outline-none',
+                        'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-dark-muted',
+                        textError && 'border-dragon',
+                        'placeholder:text-text-muted/60',
                         className,
                     )}
                 />
             </div>
 
-            <p
+            {!onError && <p
                 id={`${id}-error`}
                 role={textError ? 'alert' : undefined}
-                className="min-h-5 text-xs text-dragon"
+                className="min-h-[1.2rem] text-xs text-dragon/90 leading-none"
             >
                 {textError ?? '\u00A0'}
-            </p>
+            </p>}
         </div>
     );
 };
