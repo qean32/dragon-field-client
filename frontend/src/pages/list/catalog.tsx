@@ -4,7 +4,7 @@ import { CatalogLoading, ErrorNotification, FilterCatalog } from '@/component/wi
 import { Layout, DynamicPagination } from '@/component/core';
 import { cardService, type CardFilters } from '@/service';
 import { Card as CardModel, FilterFormSchema } from '@/model';
-import { ListResult } from '../../../bindings/dfclient/pkg/service';
+import { ListResult } from '../../../bindings/dfforge/pkg/service';
 
 const take = 10;
 

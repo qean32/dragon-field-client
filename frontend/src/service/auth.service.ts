@@ -5,8 +5,8 @@ import {
     Logout,
     ResetPassword,
     ChangePassword,
-} from '../../bindings/dfclient/pkg/service/authservice';
-import type { User } from '../../bindings/dfclient/pkg/model/models';
+} from '../../bindings/dfforge/pkg/service/authservice';
+import type { User } from '../../bindings/dfforge/pkg/model/models';
 import { AuthFormSchema, ChangePasswordFormSchema, RegistrationFormSchema, ResetPasswordFormSchema } from '@/model';
 
 export interface AuthResult {

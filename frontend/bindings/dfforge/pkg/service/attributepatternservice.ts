@@ -13,22 +13,22 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function Create(name: string, formulaName: string, description: string, formula: string): $CancellablePromise<model$0.Attribute> {
-    return $Call.ByID(2026481104, name, formulaName, description, formula);
+export function Create(name: string, attributeIds: number[] | null): $CancellablePromise<model$0.AttributePattern> {
+    return $Call.ByID(1975642138, name, attributeIds);
 }
 
 export function Delete(id: number): $CancellablePromise<void> {
-    return $Call.ByID(3507630383, id);
+    return $Call.ByID(271010985, id);
 }
 
-export function Get(id: number): $CancellablePromise<model$0.Attribute> {
-    return $Call.ByID(3741044928, id);
+export function Get(id: number): $CancellablePromise<model$0.AttributePattern> {
+    return $Call.ByID(3450551978, id);
 }
 
 export function GetList(skip: number, take: number, search: string | null): $CancellablePromise<$models.ListResult> {
-    return $Call.ByID(3617014312, skip, take, search);
+    return $Call.ByID(3682285254, skip, take, search);
 }
 
-export function Update(id: number, name: string | null, formulaName: string | null, description: string | null, formula: string | null): $CancellablePromise<model$0.Attribute> {
-    return $Call.ByID(720776901, id, name, formulaName, description, formula);
+export function Update(id: number, name: string | null, attributeIds: number[] | null): $CancellablePromise<model$0.AttributePattern> {
+    return $Call.ByID(2554086279, id, name, attributeIds);
 }

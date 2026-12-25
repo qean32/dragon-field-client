@@ -1,7 +1,7 @@
 import React from "react";
 import { useBoolean } from "./use-boolean";
 import { handleRequest } from "../func";
-import { ListResult } from "../../../bindings/dfclient/pkg/service";
+import { ListResult } from "../../../bindings/dfforge/pkg/service";
 
 export type BaseParam = {
     take?: number;

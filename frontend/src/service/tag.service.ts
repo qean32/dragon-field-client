@@ -2,9 +2,9 @@ import {
     Create,
     GetList,
     Delete,
-} from '../../bindings/dfclient/pkg/service/tagservice';
-import type { Tag } from '../../bindings/dfclient/pkg/model/models';
-import type { ListResult } from '../../bindings/dfclient/pkg/service';
+} from '../../bindings/dfforge/pkg/service/tagservice';
+import type { Tag } from '../../bindings/dfforge/pkg/model/models';
+import type { ListResult } from '../../bindings/dfforge/pkg/service';
 import { BaseService, validateId } from './base.service';
 
 export class TagService extends BaseService {

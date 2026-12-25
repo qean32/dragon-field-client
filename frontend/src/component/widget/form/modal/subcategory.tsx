@@ -4,27 +4,53 @@ import { useMyForm } from '@/lib/hook';
 import { categoryService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { CategorySchema, type SubCategory, type SubCategoryFormSchema } from '@/model';
+import { useCategories } from '@/store';
+import { modeEnum } from '@/config';
 
 const subCategorySchema = CategorySchema.pick({ name: true });
 
+type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
+
 interface Props {
-    categoryId: number;
+    mode?: Mode;
+    subId?: number;
+    categoryId?: number;
+    defaultValues?: Partial<SubCategoryFormSchema>;
     onClose: () => void;
-    onSuccess?: (created: SubCategory) => void;
+    onSuccess?: (sub: SubCategory) => void;
     className?: string;
 }
 
-export const SubCategoryForm = ({ categoryId, onClose, onSuccess, className }: Props) => {
+export const SubCategoryForm = ({
+    mode = modeEnum.create,
+    subId,
+    categoryId,
+    defaultValues,
+    onClose,
+    onSuccess,
+    className,
+}: Props) => {
+    const { refetch } = useCategories();
+
     const { form, submitHandler } = useMyForm<SubCategoryFormSchema>({
         schema: subCategorySchema,
+        defaultValues,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,
-                fetch: (d) => categoryService.createSub(categoryId, d.name),
-                callback: (created) => {
-                    toast_('Подкатегория создана');
-                    onSuccess?.(created);
+                fetch: (d) =>
+                    mode === modeEnum.update
+                        ? categoryService.updateSub(subId!, d.name)
+                        : categoryService.createSub(categoryId!, d.name),
+                callback: (result) => {
+                    toast_(
+                        mode === modeEnum.update
+                            ? 'Подкатегория обновлена'
+                            : 'Подкатегория создана',
+                    );
+                    onSuccess?.(result);
                     onClose();
+                    refetch();
                 },
             });
         },

@@ -5,6 +5,7 @@ import { ComplitedFormSchema, ComplitedSchema, type ComplitedAttributePattern } 
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
 import { complitedService } from '@/service';
+import { useAttributes } from '@/store';
 
 interface Props {
     defaultValues?: ComplitedFormSchema;
@@ -24,6 +25,7 @@ export const ComplitedForm = ({
     onClose,
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
+    const { refetch } = useAttributes()
 
     const { form, submitHandler } = useMyForm<ComplitedFormSchema>({
         schema: ComplitedSchema,
@@ -49,6 +51,7 @@ export const ComplitedForm = ({
                     toast_(isUpdate ? 'Заполненный набор обновлён' : 'Заполненный набор создан');
                     onSuccess?.(pattern);
                     onClose?.();
+                    refetch()
                 },
             });
         },

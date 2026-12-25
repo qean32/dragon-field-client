@@ -5,9 +5,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	comment "dfclient/gen/api/comment"
-	"dfclient/pkg/client"
-	"dfclient/pkg/model"
+	comment "dfforge/gen/api/comment"
+	"dfforge/pkg/client"
+	"dfforge/pkg/model"
 )
 
 type CommentService struct {

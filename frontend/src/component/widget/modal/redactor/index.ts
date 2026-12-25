@@ -1,3 +1,5 @@
 export * from './redactor-attribute'
 export * from './redactor-attributepattern'
 export * from './redactor-complitedpattern'
+export * from './redactor-category'
+export * from './redactor-sub-category'

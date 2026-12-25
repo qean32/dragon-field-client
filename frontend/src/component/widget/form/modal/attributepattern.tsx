@@ -5,12 +5,13 @@ import { AttributePatternFormSchema, AttributePatternSchema, type AttributePatte
 import { attributePatternService } from '@/service';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
+import { useAttributes } from '@/store';
 
 interface Props {
     defaultValues?: AttributePatternFormSchema;
     className?: string;
     mode?: modeEnum;
-    AttributePatternId?: number;
+    attributePatternId?: number;
     onSuccess?: (pattern: AttributePattern) => void;
     onClose?: () => void;
 }
@@ -18,17 +19,18 @@ interface Props {
 export const AttributePatternForm = ({
     className,
     defaultValues,
-    AttributePatternId,
+    attributePatternId,
     mode = modeEnum.create,
     onSuccess,
     onClose,
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
+    const { refetch } = useAttributes()
 
     const { form, submitHandler } = useMyForm<AttributePatternFormSchema>({
         schema: AttributePatternSchema,
         submitCallBack: async (data) => {
-            if (isUpdate && AttributePatternId == null) {
+            if (isUpdate && attributePatternId == null) {
                 toast_('Не указан id набора');
                 return;
             }
@@ -36,7 +38,7 @@ export const AttributePatternForm = ({
             const fetchFn = isUpdate
                 ? (d: typeof data) =>
                     attributePatternService.update({
-                        id: AttributePatternId!,
+                        id: attributePatternId!,
                         name: d.name,
                         attributeIds: d.attributeIds ?? [],
                     })
@@ -50,9 +52,10 @@ export const AttributePatternForm = ({
                 data,
                 fetch: fetchFn,
                 callback: (pattern) => {
-                    toast_(isUpdate ? 'Набор статов обновлён' : 'Набор статов создан');
+                    toast_(isUpdate ? 'Набор атрибутов обновлён' : 'Набор атрибутов создан');
                     onSuccess?.(pattern);
                     onClose?.();
+                    refetch()
                 },
             });
         },
@@ -71,14 +74,14 @@ export const AttributePatternForm = ({
                         name="name"
                         noError
                         label="Название набора"
-                        placeholder="Например, Базовые статы"
+                        placeholder="Например, Базовые атрибуты"
                     />
                 </section>
 
                 <section className="flex flex-col gap-4">
-                    <SelectAttributes name="attributeIds" title="Статы" />
+                    <SelectAttributes name="attributeIds" title="Атрибуты" />
                     <p className="text-sm text-text-muted/70 leading-relaxed">
-                        Статы добавляются как теги. Порядок выбора сохраняется.
+                        Атрибуты добавляются как теги. Порядок выбора сохраняется.
                     </p>
                 </section>
 

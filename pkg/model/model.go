@@ -21,8 +21,8 @@ type Timestamps struct {
 type ComplitedAttributePattern struct {
 	IdType
 
-	AttributePatternId int               `json:"attributePatternId" gorm:"index;not null"`
-	AttributePattern   *AttributePattern `json:"attributePattern,omitempty" gorm:"foreignKey:AttributePatternId"`
+	attributePatternId int               `json:"attributePatternId" gorm:"index;not null"`
+	AttributePattern   *AttributePattern `json:"attributePattern,omitempty" gorm:"foreignKey:attributePatternId"`
 
 	Attributes string `json:"attributes" gorm:"type:text"`
 
@@ -35,8 +35,8 @@ type Category struct {
 	IdType
 	Name string `json:"name" gorm:"not null;size:255;uniqueIndex"`
 
-	AttributePatternId *int              `json:"attributePatternId,omitempty" gorm:"index"`
-	AttributePattern   *AttributePattern `json:"attributePattern,omitempty"   gorm:"foreignKey:AttributePatternId"`
+	attributePatternId *int              `json:"attributePatternId,omitempty" gorm:"index"`
+	AttributePattern   *AttributePattern `json:"attributePattern,omitempty"   gorm:"foreignKey:attributePatternId"`
 
 	SubCategories []SubCategory `json:"subCategories,omitempty" gorm:"foreignKey:CategoryId;constraint:OnDelete:CASCADE;"`
 }

@@ -5,15 +5,16 @@ import (
 
 	"google.golang.org/grpc"
 
-	user "dfclient/gen/api/user"
-	"dfclient/pkg/client"
-	"dfclient/pkg/model"
+	user "dfforge/gen/api/user"
+	"dfforge/pkg/client"
+	"dfforge/pkg/model"
 )
 
 type UserService struct {
 	client *client.UserClient
 	tokens *TokenService
 }
+
 func NewUserService(conn *grpc.ClientConn, tokens *TokenService) *UserService {
 	return &UserService{client: client.NewUserClient(conn), tokens: tokens}
 }

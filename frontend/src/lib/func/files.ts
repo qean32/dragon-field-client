@@ -1,5 +1,5 @@
 import { FileValue } from "@/model";
-import { FileUploadInput } from "../../../bindings/dfclient/pkg/service";
+import { FileUploadInput } from "../../../bindings/dfforge/pkg/service";
 import { fileToDataUrl } from "./file-to-data-url";
 
 export const isFileUploadInput = (v: unknown): v is FileUploadInput => {

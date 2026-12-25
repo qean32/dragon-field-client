@@ -1,26 +1,6 @@
 import { useId } from 'react';
 import { FormActions } from '@/component/ui';
-
-const AlertIcon = () => (
-    <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-dragon"
-        aria-hidden="true"
-    >
-        <path d="M10 29v-6" />
-        <path d="M10 23v-6" />
-        <path d="M12 14v2" />
-        <path d="M12 8v-2" />
-        <path d="M3 3l18 18" />
-    </svg>
-);
+import { AlertIcon } from '@/assets/icon';
 
 interface Props {
     title: string;
@@ -71,7 +51,6 @@ export const ConfirmModal = ({
                 submitLabel={confirmLabel}
                 cancelLabel={cancelLabel}
                 submitVariant={isDanger ? 'danger' : 'secondary'}
-                className={isDanger ? 'flex-row-reverse' : undefined}
             />
         </div>
     );

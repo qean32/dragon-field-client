@@ -14,21 +14,37 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function Create(name: string): $CancellablePromise<model$0.Category> {
-    return $Call.ByID(2856743214, name);
+    return $Call.ByID(2623665832, name);
 }
 
 export function CreateSub(categoryId: number, name: string): $CancellablePromise<model$0.SubCategory> {
-    return $Call.ByID(1612172092, categoryId, name);
+    return $Call.ByID(3026547962, categoryId, name);
 }
 
 export function Delete(id: number): $CancellablePromise<void> {
-    return $Call.ByID(2309540741, id);
+    return $Call.ByID(63300919, id);
 }
 
 export function DeleteSub(id: number): $CancellablePromise<void> {
-    return $Call.ByID(1350873717, id);
+    return $Call.ByID(1432959675, id);
+}
+
+export function Get(id: number): $CancellablePromise<model$0.Category> {
+    return $Call.ByID(1313770440, id);
 }
 
 export function GetList(): $CancellablePromise<$models.ListResult> {
-    return $Call.ByID(4190359362);
+    return $Call.ByID(1194847216);
+}
+
+export function GetSub(id: number): $CancellablePromise<model$0.SubCategory> {
+    return $Call.ByID(1224728282, id);
+}
+
+export function Update(id: number, name: string, attributePatternId: number | null): $CancellablePromise<model$0.Category> {
+    return $Call.ByID(2493746365, id, name, attributePatternId);
+}
+
+export function UpdateSub(id: number, name: string): $CancellablePromise<model$0.SubCategory> {
+    return $Call.ByID(1775019453, id, name);
 }

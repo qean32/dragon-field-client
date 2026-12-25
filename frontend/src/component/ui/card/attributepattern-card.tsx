@@ -50,7 +50,7 @@ export const AttributePatternCard = ({
                         <span className="text-text-secondary/60" aria-hidden="true">·</span>
                         <span>
                             {attributes.length}{' '}
-                            {pluralize(attributes.length, 'стат', 'стата', 'статов')}
+                            {pluralize(attributes.length, 'атрибут', 'атрибута', 'атрибутов')}
                         </span>
                     </p>
                 </div>
@@ -81,7 +81,7 @@ export const AttributePatternCard = ({
             <div className="relative p-2">
                 {attributes.length === 0 ? (
                     <p className="px-3 py-4 text-center text-xs italic text-text-secondary">
-                        Нет статов
+                        Нет атрибутов
                     </p>
                 ) : (
                     <ul className="space-y-0.5">
@@ -106,7 +106,7 @@ export const AttributePatternCard = ({
                                         size="sm"
                                         onClick={() => onUpdateStat(pattern, attribute)}
                                         disabled={busy}
-                                        aria-label={`Редактировать стат ${attribute.name}`}
+                                        aria-label={`Редактировать атрибут ${attribute.name}`}
                                         className="h-7 gap-1.5 px-2 text-xs text-text-secondary hover:text-platinum"
                                     >
                                         <EditIcon aria-hidden="true" />
@@ -117,7 +117,7 @@ export const AttributePatternCard = ({
                                         size="sm"
                                         onClick={() => onDeleteStat(pattern, attribute)}
                                         disabled={busy}
-                                        aria-label={`Удалить стат ${attribute.name}`}
+                                        aria-label={`Удалить атрибут ${attribute.name}`}
                                         className="h-7 gap-1.5 px-2 text-xs text-text-secondary hover:bg-red-500/10 hover:text-red-400"
                                     >
                                         <TrashIcon aria-hidden="true" />

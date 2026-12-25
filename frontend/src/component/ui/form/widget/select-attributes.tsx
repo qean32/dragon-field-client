@@ -24,7 +24,7 @@ export const SelectAttributes = ({
     defaultValue,
     onChange,
     icon = DEFAULT_ICON,
-    title = 'Статы',
+    title = 'А',
     disabled = false,
 }: Props) => {
     const { attributes, loading } = useAttributes();

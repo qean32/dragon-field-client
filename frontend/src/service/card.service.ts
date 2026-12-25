@@ -4,9 +4,9 @@ import {
     GetList,
     Update,
     Delete,
-} from '../../bindings/dfclient/pkg/service/cardservice';
-import type { FileUploadInput, ListResult, UpdateInput } from '../../bindings/dfclient/pkg/service/index';
-import type { Card } from '../../bindings/dfclient/pkg/model/models';
+} from '../../bindings/dfforge/pkg/service/cardservice';
+import type { FileUploadInput, ListResult, UpdateInput } from '../../bindings/dfforge/pkg/service/index';
+import type { Card } from '../../bindings/dfforge/pkg/model/models';
 import { toUploadInput } from '@/lib/func';
 import { BaseService, validateId } from './base.service';
 import { CardFormSchema } from '@/model';

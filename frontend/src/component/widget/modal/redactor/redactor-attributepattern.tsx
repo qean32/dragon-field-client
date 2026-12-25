@@ -12,18 +12,18 @@ interface Props {
     mode: Mode;
     onClose: () => void;
     onSuccess?: (pattern: AttributePattern) => void;
-    AttributePatternId?: number;
+    attributePatternId?: number;
 }
 
 export const RedactorAttributePatternModal = (props: Props) => {
     const { mode, onClose, onSuccess } = props;
     const titleId = useId();
 
-    const AttributePatternId = mode === modeEnum.update ? props.AttributePatternId : undefined;
+    const attributePatternId = mode === modeEnum.update ? props.attributePatternId : undefined;
 
     const { result: pattern, loading } = useGetRequest<{ id: number }, AttributePattern>({
         fetch: (d) => attributePatternService.get(d.id),
-        params: { id: AttributePatternId! },
+        params: { id: attributePatternId! },
         enabled: mode === modeEnum.update,
     });
 
@@ -42,13 +42,13 @@ export const RedactorAttributePatternModal = (props: Props) => {
     return (
         <DialogShell
             titleId={titleId}
-            title={mode === modeEnum.update ? 'Редактирование набора' : 'Новый набор статов'}
+            title={mode === modeEnum.update ? 'Редактирование набора' : 'Новый набор атрибутов'}
             onClose={onClose}
             className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >
             <AttributePatternForm
                 mode={mode}
-                AttributePatternId={mode === modeEnum.update ? pattern!.id : 0}
+                attributePatternId={mode === modeEnum.update ? pattern!.id : 0}
                 defaultValues={
                     mode === modeEnum.update && pattern
                         ? {

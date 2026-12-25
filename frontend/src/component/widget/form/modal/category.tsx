@@ -3,23 +3,52 @@ import { FormActions, SelectAttributePattern, TextInput } from '@/component/ui';
 import { CategorySchema, type Category, type CategoryFormSchema } from '@/model';
 import { useMyForm } from '@/lib/hook';
 import { categoryService } from '@/service';
-import { handleRequest } from '@/lib/func';
+import { handleRequest, toast_ } from '@/lib/func';
+import { modeEnum } from '@/config';
+import { useCategories } from '@/store';
+
+type Mode = (typeof modeEnum)['create'] | (typeof modeEnum)['update'];
 
 interface Props {
+    mode?: Mode;
+    categoryId?: number;
+    defaultValues?: Partial<CategoryFormSchema>;
     onClose: () => void;
-    onSuccess?: (created: Category) => void;
+    onSuccess?: (category: Category) => void;
 }
 
-export const CategoryForm = ({ onClose, onSuccess }: Props) => {
+export const CategoryForm = ({
+    mode = modeEnum.create,
+    categoryId,
+    defaultValues,
+    onClose,
+    onSuccess,
+}: Props) => {
+    const { refetch } = useCategories();
+
     const { form, submitHandler } = useMyForm<CategoryFormSchema>({
         schema: CategorySchema,
+        defaultValues,
         submitCallBack: async (data) => {
             await handleRequest({
                 data,
-                fetch: (d) => categoryService.create(d.name),
+                fetch: (d) =>
+                    mode === modeEnum.update
+                        ? categoryService.update(
+                            categoryId!,
+                            d.name,
+                            d.attributePatternId ?? null,
+                        )
+                        : categoryService.create(d.name),
                 callback: (r) => {
+                    toast_(
+                        mode === modeEnum.update
+                            ? 'Категория обновлена'
+                            : 'Категория создана',
+                    );
                     onSuccess?.(r);
                     onClose();
+                    refetch();
                 },
             });
         },

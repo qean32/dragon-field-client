@@ -26,7 +26,7 @@ const MAIN_NAV = [
 
 const ADMIN_NAV = [
     { href: '/categories', label: 'Категории', Icon: CommunityIcon },
-    { href: '/stats', label: 'Статы', Icon: CommunityIcon },
+    { href: '/stats', label: 'Атрибуты', Icon: CommunityIcon },
     { href: '/tags', label: 'Тэги', Icon: CommunityIcon },
     { href: '/complited', label: 'complited', Icon: CommunityIcon },
 ] as const;

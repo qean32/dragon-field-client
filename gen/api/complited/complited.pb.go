@@ -7,14 +7,15 @@
 package complited
 
 import (
-	attribute "dfclient/gen/api/attribute"
+	attribute "dfforge/gen/api/attribute"
+	reflect "reflect"
+	sync "sync"
+	unsafe "unsafe"
+
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
 )
 
 const (
@@ -27,7 +28,7 @@ const (
 type ComplitedAttributePattern struct {
 	state              protoimpl.MessageState      `protogen:"open.v1"`
 	Id                 int32                       `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	AttributePatternId int32                       `protobuf:"varint,2,opt,name=attribute_pattern_id,json=attributePatternId,proto3" json:"attribute_pattern_id,omitempty"`
+	attributePatternId int32                       `protobuf:"varint,2,opt,name=attribute_pattern_id,json=attributePatternId,proto3" json:"attribute_pattern_id,omitempty"`
 	AttributePattern   *attribute.AttributePattern `protobuf:"bytes,3,opt,name=attribute_pattern,json=attributePattern,proto3" json:"attribute_pattern,omitempty"`
 	Attributes         string                      `protobuf:"bytes,4,opt,name=attributes,proto3" json:"attributes,omitempty"`
 	CreatedAt          *timestamppb.Timestamp      `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -75,7 +76,7 @@ func (x *ComplitedAttributePattern) GetId() int32 {
 
 func (x *ComplitedAttributePattern) GetAttributePatternId() int32 {
 	if x != nil {
-		return x.AttributePatternId
+		return x.attributePatternId
 	}
 	return 0
 }
@@ -110,7 +111,7 @@ func (x *ComplitedAttributePattern) GetUpdatedAt() *timestamppb.Timestamp {
 
 type CreateRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	AttributePatternId int32                  `protobuf:"varint,1,opt,name=attribute_pattern_id,json=attributePatternId,proto3" json:"attribute_pattern_id,omitempty"`
+	attributePatternId int32                  `protobuf:"varint,1,opt,name=attribute_pattern_id,json=attributePatternId,proto3" json:"attribute_pattern_id,omitempty"`
 	Attributes         string                 `protobuf:"bytes,2,opt,name=attributes,proto3" json:"attributes,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -148,7 +149,7 @@ func (*CreateRequest) Descriptor() ([]byte, []int) {
 
 func (x *CreateRequest) GetAttributePatternId() int32 {
 	if x != nil {
-		return x.AttributePatternId
+		return x.attributePatternId
 	}
 	return 0
 }
@@ -163,7 +164,7 @@ func (x *CreateRequest) GetAttributes() string {
 type UpdateRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Id                 int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	AttributePatternId *int32                 `protobuf:"varint,2,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	attributePatternId *int32                 `protobuf:"varint,2,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
 	Attributes         *string                `protobuf:"bytes,3,opt,name=attributes,proto3,oneof" json:"attributes,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -207,8 +208,8 @@ func (x *UpdateRequest) GetId() int32 {
 }
 
 func (x *UpdateRequest) GetAttributePatternId() int32 {
-	if x != nil && x.AttributePatternId != nil {
-		return *x.AttributePatternId
+	if x != nil && x.attributePatternId != nil {
+		return *x.attributePatternId
 	}
 	return 0
 }
@@ -312,7 +313,7 @@ type GetListRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Skip               int32                  `protobuf:"varint,1,opt,name=skip,proto3" json:"skip,omitempty"`
 	Take               int32                  `protobuf:"varint,2,opt,name=take,proto3" json:"take,omitempty"`
-	AttributePatternId *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	attributePatternId *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
 	Search             *string                `protobuf:"bytes,4,opt,name=search,proto3,oneof" json:"search,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -363,8 +364,8 @@ func (x *GetListRequest) GetTake() int32 {
 }
 
 func (x *GetListRequest) GetAttributePatternId() int32 {
-	if x != nil && x.AttributePatternId != nil {
-		return *x.AttributePatternId
+	if x != nil && x.attributePatternId != nil {
+		return *x.attributePatternId
 	}
 	return 0
 }
@@ -477,7 +478,7 @@ const file_complited_proto_rawDesc = "" +
 	"\x06Update\x12\x18.complited.UpdateRequest\x1a$.complited.ComplitedAttributePattern\x12:\n" +
 	"\x06Delete\x12\x18.complited.DeleteRequest\x1a\x16.google.protobuf.Empty\x12B\n" +
 	"\x03Get\x12\x15.complited.GetRequest\x1a$.complited.ComplitedAttributePattern\x12@\n" +
-	"\aGetList\x12\x19.complited.GetListRequest\x1a\x1a.complited.GetListResponseB\x16Z\x14/complited;complitedb\x06proto3"
+	"\aGetList\x12\x19.complited.GetListRequest\x1a\x1a.complited.GetListResponseB%Z#dfforge/gen/api/complited;complitedb\x06proto3"
 
 var (
 	file_complited_proto_rawDescOnce sync.Once

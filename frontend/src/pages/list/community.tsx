@@ -5,7 +5,7 @@ import { userService } from '@/service';
 import { ErrorNotification, UsersLoading } from '@/component/widget';
 import { ControlledSearch, PageHeader, UserCard } from '@/component/ui';
 import { useDebounce } from '@/lib/hook';
-import { ListResult } from '../../../bindings/dfclient/pkg/service';
+import { ListResult } from '../../../bindings/dfforge/pkg/service';
 
 const take = 10;
 

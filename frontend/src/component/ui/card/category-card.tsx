@@ -1,10 +1,12 @@
-import { TrashIcon } from '@/assets/icon';
+import { EditIcon, TrashIcon } from '@/assets/icon';
 import type { Category, SubCategory } from '@/model';
 import { Button } from '../form';
 
 interface Props {
     category: Category;
+    onUpdateCategory: (category: Category) => void;
     onDeleteCategory: (category: Category) => void;
+    onUpdateSub: (category: Category, sub: SubCategory) => void;
     onDeleteSub: (category: Category, sub: SubCategory) => void;
     onCreateSub: (category: Category) => void;
     busy?: boolean;
@@ -12,7 +14,9 @@ interface Props {
 
 export const CategoryCard = ({
     category,
+    onUpdateCategory,
     onDeleteCategory,
+    onUpdateSub,
     onDeleteSub,
     onCreateSub,
     busy = false,
@@ -43,6 +47,17 @@ export const CategoryCard = ({
                         </span>
                     </p>
                 </div>
+
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onUpdateCategory(category)}
+                    disabled={busy}
+                    aria-label={`Редактировать категорию ${category.name}`}
+                    className="h-9 w-9 shrink-0 p-0 text-text-secondary hover:bg-platinum/10 hover:text-platinum"
+                >
+                    <EditIcon />
+                </Button>
 
                 <Button
                     variant="ghost"
@@ -86,16 +101,29 @@ export const CategoryCard = ({
                                     </span>
                                 </div>
 
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => onDeleteSub(category, sub)}
-                                    disabled={busy}
-                                    aria-label={`Удалить подкатегорию ${sub.name}`}
-                                    className="h-7 gap-1.5 px-2 text-xs text-text-secondary opacity-0 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus-visible:opacity-100 group-hover/sub:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100"
-                                >
-                                    <span>Удалить</span>
-                                </Button>
+                                <div className="flex items-center gap-1 opacity-0 transition-all duration-200 focus-within:opacity-100 group-hover/sub:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onUpdateSub(category, sub)}
+                                        disabled={busy}
+                                        aria-label={`Редактировать подкатегорию ${sub.name}`}
+                                        className="flex h-7 items-center justify-center p-0 text-text-secondary hover:bg-platinum/10 hover:text-platinum"
+                                    >
+                                        <EditIcon />
+                                    </Button>
+
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onDeleteSub(category, sub)}
+                                        disabled={busy}
+                                        aria-label={`Удалить подкатегорию ${sub.name}`}
+                                        className="flex h-7 items-center gap-1.5 px-2 text-xs leading-none text-text-secondary hover:bg-red-500/10 hover:text-red-400"
+                                    >
+                                        <span>Удалить</span>
+                                    </Button>
+                                </div>
                             </li>
                         ))}
                     </ul>

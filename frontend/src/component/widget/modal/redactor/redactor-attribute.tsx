@@ -42,7 +42,7 @@ export const RedactorAttributeModal = (props: Props) => {
     return (
         <DialogShell
             titleId={titleId}
-            title={mode === modeEnum.update ? 'Редактирование стата' : 'Новый стат'}
+            title={mode === modeEnum.update ? 'Редактирование атрибута' : 'Новый атрибут'}
             onClose={onClose}
             className="flex h-full min-h-0 flex-1 flex-col gap-4"
         >

@@ -4,6 +4,7 @@ import { cn, handleRequest, toast_ } from '@/lib/func';
 import { useMyForm } from '@/lib/hook';
 import { tagService } from '@/service';
 import { TagsFormSchema, TagsSchema, type Tag } from '@/model';
+import { useTags } from '@/store';
 
 interface Props {
     className?: string;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export const TagForm = ({ className, onClose, onSuccess }: Props) => {
+    const { refetch } = useTags()
     const { form, submitHandler } = useMyForm<TagsFormSchema>({
         schema: TagsSchema,
         submitCallBack: async (data) => {
@@ -22,6 +24,7 @@ export const TagForm = ({ className, onClose, onSuccess }: Props) => {
                     toast_('Тег создан');
                     onSuccess?.(created);
                     onClose();
+                    refetch()
                 },
             });
         },

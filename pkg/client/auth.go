@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	"dfclient/gen/api/auth"
+	"dfforge/gen/api/auth"
 )
 
 type AuthClient struct {

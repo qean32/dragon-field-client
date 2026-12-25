@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	attribute "dfclient/gen/api/attribute"
+	"dfforge/gen/api/attribute"
 )
 
 type AttributeClient struct {

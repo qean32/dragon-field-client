@@ -5,9 +5,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	complited "dfclient/gen/api/complited"
-	"dfclient/pkg/client"
-	"dfclient/pkg/model"
+	complited "dfforge/gen/api/complited"
+	"dfforge/pkg/client"
+	"dfforge/pkg/model"
 )
 
 type ComplitedService struct {
@@ -37,7 +37,7 @@ func (s *ComplitedService) Create(in ComplitedCreateInput) (model.ComplitedAttri
 	defer cancel()
 
 	res, err := s.client.Create(ctx, token, &complited.CreateRequest{
-		AttributePatternId: in.AttributePatternId,
+		attributePatternId: in.attributePatternId,
 		Attributes:         in.Attributes,
 	})
 	if err != nil {
@@ -69,7 +69,7 @@ func (s *ComplitedService) GetList(skip, take int32, attributePatternId *int32, 
 	res, err := s.client.GetList(ctx, token, &complited.GetListRequest{
 		Skip:               skip,
 		Take:               take,
-		AttributePatternId: attributePatternId,
+		attributePatternId: attributePatternId,
 		Search:             search,
 	})
 	if err != nil {
@@ -101,7 +101,7 @@ func (s *ComplitedService) Update(in ComplitedUpdateInput) (model.ComplitedAttri
 
 	pb := &complited.UpdateRequest{
 		Id:                 in.Id,
-		AttributePatternId: in.AttributePatternId,
+		attributePatternId: in.attributePatternId,
 	}
 	if in.Attributes != nil {
 		pb.Attributes = in.Attributes
@@ -126,12 +126,12 @@ func (s *ComplitedService) Delete(id int32) error {
 }
 
 type ComplitedCreateInput struct {
-	AttributePatternId int32  `json:"attributePatternId"`
+	attributePatternId int32  `json:"attributePatternId"`
 	Attributes         string `json:"attributes"`
 }
 
 type ComplitedUpdateInput struct {
 	Id                 int32   `json:"id"`
-	AttributePatternId *int32  `json:"attributePatternId"`
+	attributePatternId *int32  `json:"attributePatternId"`
 	Attributes         *string `json:"attributes"`
 }

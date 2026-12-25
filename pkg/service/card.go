@@ -6,10 +6,10 @@ import (
 
 	"google.golang.org/grpc"
 
-	card "dfclient/gen/api/card"
-	file "dfclient/gen/api/file"
-	"dfclient/pkg/client"
-	"dfclient/pkg/model"
+	card "dfforge/gen/api/card"
+	file "dfforge/gen/api/file"
+	"dfforge/pkg/client"
+	"dfforge/pkg/model"
 )
 
 const rpcTimeout = 10 * time.Second

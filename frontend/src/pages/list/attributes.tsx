@@ -41,7 +41,7 @@ export const AttributePatterns = () => {
             mode: modeEnum.create,
             onSuccess: (created) => {
                 pushItem(created);
-                toast_('Набор статов создан');
+                toast_('Набор атрибутов создан');
                 close();
                 refetch()
             },
@@ -52,11 +52,11 @@ export const AttributePatterns = () => {
     const handleUpdate = useCallback(
         (pattern: AttributePattern) => {
             open(RedactorAttributePatternModal, {
-                AttributePatternId: pattern.id,
+                attributePatternId: pattern.id,
                 mode: modeEnum.update,
                 onSuccess: (updated) => {
                     updateItem(updated);
-                    toast_('Набор статов обновлён');
+                    toast_('Набор атрибутов обновлён');
                     close();
                     refetch()
                 },
@@ -77,7 +77,7 @@ export const AttributePatterns = () => {
                         fetch: (d) => attributePatternService.delete(d.id),
                         callback: () => {
                             deleteItem(pattern);
-                            toast_('Набор статов удалён');
+                            toast_('Набор атрибутов удалён');
                         },
                     });
                     close();
@@ -92,7 +92,7 @@ export const AttributePatterns = () => {
         open(RedactorAttributeModal, {
             mode: modeEnum.create,
             onSuccess: () => {
-                toast_('Стат создан');
+                toast_('Атрибут создан');
                 close();
                 refetch()
             },
@@ -103,7 +103,7 @@ export const AttributePatterns = () => {
     const handleDeleteStat = useCallback(
         (pattern: AttributePattern, attribute: Attribute) => {
             open(ConfirmModal, {
-                title: `Удалить стат "${attribute.name}" из набора "${pattern.name}"?`,
+                title: `Удалить атрибут "${attribute.name}" из набора "${pattern.name}"?`,
                 variant: 'danger',
                 onConfirm: async () => {
                     await handleRequest({
@@ -116,7 +116,7 @@ export const AttributePatterns = () => {
                                     pattern.attributes?.filter((s) => s.id !== attribute.id) ??
                                     [],
                             });
-                            toast_('Стат удалён');
+                            toast_('Атрибут удалён');
                         },
                     });
                     close();
@@ -140,7 +140,7 @@ export const AttributePatterns = () => {
                                 s.id === updated.id ? updated : s,
                             ) ?? [],
                     });
-                    toast_('Стат обновлён');
+                    toast_('Атрибут обновлён');
                     close();
                     refetch()
                 },
@@ -154,20 +154,20 @@ export const AttributePatterns = () => {
         <Layout
             breadcrumbs={[
                 { label: 'Главная', href: '/' },
-                { label: 'Наборы статов', href: '/attribute-patterns' },
+                { label: 'Наборы атрибутов', href: '/attribute-patterns' },
             ]}
         >
             <PageHeader
-                title="Наборы статов"
-                description="Управление наборами статов: создание, редактирование и удаление."
+                title="Наборы атрибутов"
+                description="Управление наборами атрибутов: создание, редактирование и удаление."
                 actions={
                     <div className="flex flex-wrap items-center gap-2">
                         <Button onClick={handleCreate}>Добавить набор</Button>
                         <Button variant="ghost" onClick={handleCreateStat}>
-                            Создать стат
+                            Создать атрибут
                         </Button>
                         <StatBadge label="Наборов" value={patterns.length} />
-                        <StatBadge label="Статов" value={totalAttributes} />
+                        <StatBadge label="Атрибутов" value={totalAttributes} />
                     </div>
                 }
             />

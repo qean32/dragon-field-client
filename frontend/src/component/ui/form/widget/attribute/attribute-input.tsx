@@ -2,8 +2,8 @@ import { cn } from '@/lib/func';
 
 interface Props {
     id: string;                 // DOM id для label htmlFor
-    statId: number;             // ID стата
-    label: string;              // название стата
+    statId: number;             // ID атрибута
+    label: string;              // название атрибута
     formulaName?: string | null;
     description?: string;
     value: string;

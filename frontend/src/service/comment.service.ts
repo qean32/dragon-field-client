@@ -1,8 +1,8 @@
 import {
     Create,
     Delete,
-} from '../../bindings/dfclient/pkg/service/commentservice';
-import type { FileUploadInput } from '../../bindings/dfclient/pkg/service/index';
+} from '../../bindings/dfforge/pkg/service/commentservice';
+import type { FileUploadInput } from '../../bindings/dfforge/pkg/service/index';
 import type { Comment, CommentFormSchema } from '@/model';
 import { toUploadInput } from '@/lib/func';
 import { BaseService, validateId } from './base.service';

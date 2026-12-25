@@ -1,14 +1,14 @@
 package service
 
 import (
-	attribute "dfclient/gen/api/attribute"
-	card "dfclient/gen/api/card"
-	category "dfclient/gen/api/category"
-	comment "dfclient/gen/api/comment"
-	complited "dfclient/gen/api/complited"
-	tag "dfclient/gen/api/tag"
-	user "dfclient/gen/api/user"
-	"dfclient/pkg/model"
+	attribute "dfforge/gen/api/attribute"
+	card "dfforge/gen/api/card"
+	category "dfforge/gen/api/category"
+	comment "dfforge/gen/api/comment"
+	complited "dfforge/gen/api/complited"
+	tag "dfforge/gen/api/tag"
+	user "dfforge/gen/api/user"
+	"dfforge/pkg/model"
 )
 
 func cardToModel(c *card.Card) model.Card {
@@ -78,7 +78,7 @@ func complitedToModel(p *complited.ComplitedAttributePattern) model.ComplitedAtt
 	}
 	out := model.ComplitedAttributePattern{
 		IdType:             model.IdType{Id: int(p.GetId())},
-		AttributePatternId: int(p.GetAttributePatternId()),
+		attributePatternId: int(p.GetAttributePatternId()),
 		Attributes:         p.GetAttributes(),
 	}
 	if ts := p.GetCreatedAt(); ts != nil {
@@ -133,9 +133,9 @@ func categoryToModel(c *category.Category) model.Category {
 		IdType: model.IdType{Id: int(c.GetId())},
 		Name:   c.GetName(),
 	}
-	if c.AttributePatternId != nil {
+	if c.attributePatternId != nil {
 		id := int(c.GetAttributePatternId())
-		out.AttributePatternId = &id
+		out.attributePatternId = &id
 	}
 	if ap := c.GetAttributePattern(); ap != nil {
 		m := attributePatternToModel(ap)

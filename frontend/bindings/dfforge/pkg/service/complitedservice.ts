@@ -14,21 +14,21 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function Create($in: $models.ComplitedCreateInput): $CancellablePromise<model$0.ComplitedAttributePattern> {
-    return $Call.ByID(1503924145, $in);
+    return $Call.ByID(2740641135, $in);
 }
 
 export function Delete(id: number): $CancellablePromise<void> {
-    return $Call.ByID(3464996342, id);
+    return $Call.ByID(2302717236, id);
 }
 
 export function Get(id: number): $CancellablePromise<model$0.ComplitedAttributePattern> {
-    return $Call.ByID(3380232595, id);
+    return $Call.ByID(3646795121, id);
 }
 
 export function GetList(skip: number, take: number, attributePatternId: number | null, search: string | null): $CancellablePromise<$models.ListResult> {
-    return $Call.ByID(1464876603, skip, take, attributePatternId, search);
+    return $Call.ByID(4036863165, skip, take, attributePatternId, search);
 }
 
 export function Update($in: $models.ComplitedUpdateInput): $CancellablePromise<model$0.ComplitedAttributePattern> {
-    return $Call.ByID(3567278624, $in);
+    return $Call.ByID(261354582, $in);
 }

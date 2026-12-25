@@ -7,11 +7,12 @@ import { useMutationRequest } from '@/lib/hook';
 import {
     CategoriesLoading,
     ConfirmModal,
-    CreateCategoryModal,
-    CreateSubCategoryModal,
+    RedactorCategoryModal,
     NoFoundNotification,
+    RedactorSubCategoryModal,
 } from '@/component/widget';
 import { handleRequest, toast_ } from '@/lib/func';
+import { modeEnum } from '@/config';
 import { useCategories, useModal } from '@/store';
 
 export const Categories = () => {
@@ -26,7 +27,7 @@ export const Categories = () => {
         );
 
     const isEmpty = useMemo(
-        () => false,
+        () => !loading && categories.length === 0,
         [categories, loading],
     );
 
@@ -40,19 +41,39 @@ export const Categories = () => {
     );
 
     const handleCreateCategory = useCallback(() => {
-        open(CreateCategoryModal, {
+        open(RedactorCategoryModal, {
+            mode: modeEnum.create,
             onSuccess: (created) => {
                 pushItem(created);
+                toast_('Категория создана');
                 close();
                 refetch();
             },
             onClose: close,
         });
-    }, [open, close, pushItem]);
+    }, [open, close, pushItem, refetch]);
+
+    const handleUpdateCategory = useCallback(
+        (category: Category) => {
+            open(RedactorCategoryModal, {
+                mode: modeEnum.update,
+                categoryId: category.id,
+                onSuccess: (updated) => {
+                    updateItem(updated);
+                    toast_('Категория обновлена');
+                    close();
+                    refetch();
+                },
+                onClose: close,
+            });
+        },
+        [open, close, updateItem, refetch],
+    );
 
     const handleCreateSubCategory = useCallback(
         (category: Category) => {
-            open(CreateSubCategoryModal, {
+            open(RedactorSubCategoryModal, {
+                mode: modeEnum.create,
                 categoryId: category.id,
                 categoryName: category.name,
                 onSuccess: (createdSub) => {
@@ -63,13 +84,39 @@ export const Categories = () => {
                             createdSub,
                         ],
                     });
+                    toast_('Подкатегория создана');
                     close();
                     refetch();
                 },
                 onClose: close,
             });
         },
-        [open, close, updateItem],
+        [open, close, updateItem, refetch],
+    );
+
+    const handleUpdateSubCategory = useCallback(
+        (category: Category, sub: SubCategory) => {
+            open(RedactorSubCategoryModal, {
+                mode: modeEnum.update,
+                subId: sub.id,
+                categoryId: category.id,
+                categoryName: category.name,
+                onSuccess: (updatedSub) => {
+                    updateItem({
+                        ...category,
+                        subCategories:
+                            category.subCategories?.map((sc) =>
+                                sc.id === updatedSub.id ? updatedSub : sc,
+                            ) ?? [],
+                    });
+                    toast_('Подкатегория обновлена');
+                    close();
+                    refetch();
+                },
+                onClose: close,
+            });
+        },
+        [open, close, updateItem, refetch],
     );
 
     const handleDeleteCategory = useCallback(
@@ -91,7 +138,7 @@ export const Categories = () => {
                 },
             });
         },
-        [open, close, deleteItem],
+        [open, close, deleteItem, refetch],
     );
 
     const handleDeleteSubCategory = useCallback(
@@ -119,7 +166,7 @@ export const Categories = () => {
                 },
             });
         },
-        [open, close, updateItem],
+        [open, close, updateItem, refetch],
     );
 
     return (
@@ -152,7 +199,9 @@ export const Categories = () => {
                         <CategoryCard
                             key={category.id}
                             category={category}
+                            onUpdateCategory={handleUpdateCategory}
                             onDeleteCategory={handleDeleteCategory}
+                            onUpdateSub={handleUpdateSubCategory}
                             onDeleteSub={handleDeleteSubCategory}
                             onCreateSub={handleCreateSubCategory}
                         />

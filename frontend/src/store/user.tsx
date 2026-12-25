@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { User } from '@/model';
 import { decodeJwt } from '@/lib/func';
 import { userService } from '@/service';
-import { Load } from '../../bindings/dfclient/pkg/service/tokenservice';
+import { Load } from '../../bindings/dfforge/pkg/service/tokenservice';
 
 interface JwtPayload {
     sub?: string | number;

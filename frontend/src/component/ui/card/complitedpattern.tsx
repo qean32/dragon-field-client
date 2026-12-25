@@ -46,7 +46,7 @@ export const ComplitedPatternCard = ({
                         <span className="text-text-secondary/60" aria-hidden="true">·</span>
                         <span>
                             {attributesCount}{' '}
-                            {pluralize(attributesCount, 'стат', 'стата', 'статов')}
+                            {pluralize(attributesCount, 'атрибут', 'атрибута', 'атрибутов')}
                         </span>
                     </p>
                 </div>

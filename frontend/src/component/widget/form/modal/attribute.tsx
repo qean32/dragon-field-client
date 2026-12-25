@@ -5,6 +5,7 @@ import { AttributeFormSchema, AttributeSchema, type Attribute } from '@/model';
 import { handleRequest, toast_, cn } from '@/lib/func';
 import { modeEnum } from '@/config';
 import { attributeService } from '@/service';
+import { useAttributes } from '@/store';
 
 interface Props {
     defaultValues?: AttributeFormSchema;
@@ -24,12 +25,13 @@ export const AttributeForm = ({
     onClose,
 }: Props) => {
     const isUpdate = mode === modeEnum.update;
+    const { refetch } = useAttributes()
 
     const { form, submitHandler } = useMyForm<AttributeFormSchema>({
         schema: AttributeSchema,
         submitCallBack: async (data) => {
             if (isUpdate && statId == null) {
-                toast_('Не указан id стата');
+                toast_('Не указан id атрибута');
                 return;
             }
 
@@ -48,9 +50,10 @@ export const AttributeForm = ({
                 data,
                 fetch: fetchFn,
                 callback: (attribute) => {
-                    toast_(isUpdate ? 'Стат обновлён' : 'Стат создан');
+                    toast_(isUpdate ? 'Атрибут обновлён' : 'Атрибут создан');
                     onSuccess?.(attribute);
                     onClose?.();
+                    refetch()
                 },
             });
         },
@@ -67,7 +70,7 @@ export const AttributeForm = ({
                 <TextInput
                     noError
                     name="name"
-                    label="Название стата"
+                    label="Название атрибута"
                     placeholder="Например, Сила"
                 />
                 <TextInput
@@ -80,7 +83,7 @@ export const AttributeForm = ({
                     onError
                     name="description"
                     label="Описание"
-                    placeholder="Что делает этот стат"
+                    placeholder="Что делает этот атрибут"
                     rows={3}
                 />
                 <TextInput
@@ -90,9 +93,9 @@ export const AttributeForm = ({
                     placeholder="Например: Сила * 2 + Ловкость"
                 />
                 <p className="text-sm text-text-muted/70 leading-relaxed">
-                    Если формула не задана — стат заполняется вручную при
+                    Если формула не задана — атрибут заполняется вручную при
                     создании карточки. Если задана — значение вычисляется
-                    автоматически из других статов набора.
+                    автоматически из других атрибутов набора.
                 </p>
 
                 <FormActions submitLabel={isUpdate ? 'Обновить' : 'Создать'} onCancel={onClose} />

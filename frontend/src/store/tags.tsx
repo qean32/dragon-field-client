@@ -22,7 +22,6 @@ export const useTagsStore = create<TagsState>((set) => ({
     refetch: async () => {
         set({ loading: true });
         try {
-            console.log("zxc")
             await handleRequest({
                 data: null,
                 fetch: () => tagService.list(),

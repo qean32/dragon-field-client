@@ -40,7 +40,6 @@ export interface Card {
 export interface Category {
     "id": number;
     "name": string;
-    "attributePatternId"?: number | null;
     "attributePattern"?: AttributePattern | null;
     "subCategories"?: SubCategory[] | null;
 }
@@ -59,7 +58,6 @@ export interface Comment {
 
 export interface ComplitedAttributePattern {
     "id": number;
-    "attributePatternId": number;
     "attributePattern"?: AttributePattern | null;
     "attributes": string;
     "cards"?: Card[] | null;

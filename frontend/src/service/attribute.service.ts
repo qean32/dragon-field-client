@@ -4,10 +4,10 @@ import {
     Delete,
     Get,
     GetList,
-} from '../../bindings/dfclient/pkg/service/attributeservice';
+} from '../../bindings/dfforge/pkg/service/attributeservice';
 import type { Attribute } from '@/model';
 import { BaseService, validateId } from './base.service';
-import { ListResult } from '../../bindings/dfclient/pkg/service';
+import { ListResult } from '../../bindings/dfforge/pkg/service';
 
 export interface AttributeFilters {
     skip?: number;

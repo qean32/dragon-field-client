@@ -6,7 +6,7 @@ export const AttributePatternLoading = () => (
     <div
         role="status"
         aria-busy="true"
-        aria-label="Загрузка наборов статов"
+        aria-label="Загрузка наборов атрибутов"
         className="contents"
     >
         {Array.from({ length: SKELETON_COUNT }, (_, i) => (

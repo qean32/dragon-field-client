@@ -2,9 +2,9 @@ import {
     Get,
     GetList,
     Update,
-} from '../../bindings/dfclient/pkg/service/userservice';
-import type { User } from '../../bindings/dfclient/pkg/model/models';
-import type { ListResult } from '../../bindings/dfclient/pkg/service';
+} from '../../bindings/dfforge/pkg/service/userservice';
+import type { User } from '../../bindings/dfforge/pkg/model/models';
+import type { ListResult } from '../../bindings/dfforge/pkg/service';
 import { BaseService, validateId } from './base.service';
 
 export class UserService extends BaseService {

@@ -5,9 +5,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	category "dfclient/gen/api/category"
-	"dfclient/pkg/client"
-	"dfclient/pkg/model"
+	category "dfforge/gen/api/category"
+	"dfforge/pkg/client"
+	"dfforge/pkg/model"
 )
 
 type CategoryService struct {
@@ -37,6 +37,37 @@ func (s *CategoryService) Create(name string) (model.Category, error) {
 	defer cancel()
 
 	res, err := s.client.Create(ctx, token, name)
+	if err != nil {
+		return model.Category{}, toErrDTO(err)
+	}
+	return categoryToModel(res), nil
+}
+
+func (s *CategoryService) Update(id int32, name string, attributePatternId *int32) (model.Category, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Category{}, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.Update(ctx, token, &category.UpdateRequest{
+		Id:                 id,
+		Name:               name,
+		attributePatternId: attributePatternId,
+	})
+	if err != nil {
+		return model.Category{}, toErrDTO(err)
+	}
+	return categoryToModel(res), nil
+}
+
+func (s *CategoryService) Get(id int32) (model.Category, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.Get(ctx, id)
 	if err != nil {
 		return model.Category{}, toErrDTO(err)
 	}
@@ -83,6 +114,36 @@ func (s *CategoryService) CreateSub(categoryId int32, name string) (model.SubCat
 		CategoryId: categoryId,
 		Name:       name,
 	})
+	if err != nil {
+		return model.SubCategory{}, toErrDTO(err)
+	}
+	return subCategoryToModel(res), nil
+}
+
+func (s *CategoryService) UpdateSub(id int32, name string) (model.SubCategory, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return model.SubCategory{}, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.UpdateSub(ctx, token, &category.UpdateSubRequest{
+		Id:   id,
+		Name: name,
+	})
+	if err != nil {
+		return model.SubCategory{}, toErrDTO(err)
+	}
+	return subCategoryToModel(res), nil
+}
+
+func (s *CategoryService) GetSub(id int32) (model.SubCategory, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	res, err := s.client.GetSub(ctx, id)
 	if err != nil {
 		return model.SubCategory{}, toErrDTO(err)
 	}

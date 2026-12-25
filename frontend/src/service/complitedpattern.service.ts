@@ -4,10 +4,10 @@ import {
     Delete,
     Get,
     GetList,
-} from '../../bindings/dfclient/pkg/service/complitedservice';
+} from '../../bindings/dfforge/pkg/service/complitedservice';
 import type { ComplitedAttributePattern } from '@/model';
 import { BaseService, validateId } from './base.service';
-import { ListResult } from '../../bindings/dfclient/pkg/service';
+import { ListResult } from '../../bindings/dfforge/pkg/service';
 
 export interface ComplitedFilters {
     skip?: number;

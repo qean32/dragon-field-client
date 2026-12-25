@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	category "dfclient/gen/api/category"
+	category "dfforge/gen/api/category"
 )
 
 type CategoryClient struct {
@@ -21,6 +21,26 @@ func (c *CategoryClient) Create(ctx context.Context, token, name string) (*categ
 		return nil, errRequired("name")
 	}
 	return c.cc.Create(WithAuth(ctx, token), &category.CreateRequest{Name: name})
+}
+
+func (c *CategoryClient) Update(ctx context.Context, token string, req *category.UpdateRequest) (*category.Category, error) {
+	if req == nil {
+		return nil, errNilRequest("UpdateRequest")
+	}
+	if req.GetId() == 0 {
+		return nil, errRequired("id")
+	}
+	if req.GetName() == "" {
+		return nil, errRequired("name")
+	}
+	return c.cc.Update(WithAuth(ctx, token), req)
+}
+
+func (c *CategoryClient) Get(ctx context.Context, id int32) (*category.Category, error) {
+	if id == 0 {
+		return nil, errRequired("id")
+	}
+	return c.cc.Get(ctx, &category.GetRequest{Id: id})
 }
 
 func (c *CategoryClient) GetList(ctx context.Context, req *category.GetListRequest) (*category.GetListResponse, error) {
@@ -49,6 +69,26 @@ func (c *CategoryClient) CreateSub(ctx context.Context, token string, req *categ
 		return nil, errRequired("category_id")
 	}
 	return c.cc.CreateSub(WithAuth(ctx, token), req)
+}
+
+func (c *CategoryClient) UpdateSub(ctx context.Context, token string, req *category.UpdateSubRequest) (*category.SubCategory, error) {
+	if req == nil {
+		return nil, errNilRequest("UpdateSubRequest")
+	}
+	if req.GetId() == 0 {
+		return nil, errRequired("id")
+	}
+	if req.GetName() == "" {
+		return nil, errRequired("name")
+	}
+	return c.cc.UpdateSub(WithAuth(ctx, token), req)
+}
+
+func (c *CategoryClient) GetSub(ctx context.Context, id int32) (*category.SubCategory, error) {
+	if id == 0 {
+		return nil, errRequired("id")
+	}
+	return c.cc.GetSub(ctx, &category.GetSubRequest{Id: id})
 }
 
 func (c *CategoryClient) DeleteSub(ctx context.Context, token string, id int32) error {

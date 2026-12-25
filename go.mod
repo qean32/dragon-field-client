@@ -1,4 +1,4 @@
-module dfclient
+module dfforge
 
 go 1.27.3
 

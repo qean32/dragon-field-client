@@ -14,13 +14,13 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function Get(id: number): $CancellablePromise<model$0.User> {
-    return $Call.ByID(1197341815, id);
+    return $Call.ByID(2937051201, id);
 }
 
 export function GetList(skip: number, take: number, search: string | null): $CancellablePromise<$models.ListResult> {
-    return $Call.ByID(2970416607, skip, take, search);
+    return $Call.ByID(3362057037, skip, take, search);
 }
 
 export function Update(name: string | null, bio: string | null): $CancellablePromise<model$0.User> {
-    return $Call.ByID(266146580, name, bio);
+    return $Call.ByID(188592966, name, bio);
 }

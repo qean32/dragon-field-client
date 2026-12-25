@@ -167,7 +167,7 @@ export const AttributesInput = ({
     if (!hasMain && !hasComplited) {
         return (
             <p className={cn('text-sm text-text-muted', className)}>
-                У категории нет статов — атрибуты не требуются.
+                У категории нет атрибутов — атрибуты не требуются.
             </p>
         );
     }

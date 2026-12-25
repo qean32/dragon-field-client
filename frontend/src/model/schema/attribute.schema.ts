@@ -3,7 +3,7 @@ import z from 'zod';
 export const AttributeName = z
     .string({
         error: (issue) =>
-            issue.input === undefined ? 'Название стата обязательно' : undefined,
+            issue.input === undefined ? 'Название атрибута обязательно' : undefined,
     })
     .min(2, { message: 'Минимальная длина - 2' })
     .max(100, { message: 'Максимальная длина - 100' });
@@ -51,7 +51,7 @@ export const AttributePatternSchema = z.object({
         .array(z.number().int().positive())
         .default([])
         .refine((ids) => new Set(ids).size === ids.length, {
-            message: 'Статы не должны повторяться',
+            message: 'Атрибуты не должны повторяться',
         }),
 });
 

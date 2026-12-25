@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useController, useFormContext } from 'react-hook-form';
 import { Select } from '@/component/ui';
 import { OptionItem } from '../select/option';
 import { useAttributes } from '@/store';
@@ -17,7 +18,7 @@ interface Props {
 
 export const SelectAttributePattern = ({
     name = 'attributePatternId',
-    title = 'Набор статов',
+    title = 'Набор атрибутов',
     className,
     value,
     defaultValue,
@@ -28,6 +29,9 @@ export const SelectAttributePattern = ({
 }: Props) => {
     const { attributePatterns } = useAttributes();
 
+    const formContext = useFormContext();
+    const controller = formContext ? useController({ name }) : null;
+
     const options = React.useMemo<OptionItem[]>(
         () =>
             attributePatterns?.map((k) => ({
@@ -36,6 +40,19 @@ export const SelectAttributePattern = ({
             })) ?? [],
         [attributePatterns],
     );
+
+    const resolvedValue = React.useMemo(() => {
+        if (value !== undefined) return value;
+        if (controller) return controller.field.value ?? defaultValue ?? null;
+        return defaultValue ?? null;
+    }, [value, controller, defaultValue]);
+
+    const handleChange = (next: number) => {
+        if (controller) {
+            controller.field.onChange(next);
+        }
+        onChange?.(next);
+    };
 
     return (
         <Select
@@ -58,10 +75,11 @@ export const SelectAttributePattern = ({
             name={name}
             title={title}
             options={options}
-            value={value}
+            value={resolvedValue}
             defaultValue={defaultValue}
-            onChange={onChange}
+            onChange={handleChange}
             className={className}
+            disabled={disabled}
         />
     );
 };
