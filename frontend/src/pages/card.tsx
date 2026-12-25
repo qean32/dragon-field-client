@@ -1,28 +1,53 @@
-import { useParams } from 'react-router-dom';
-import { Card as CardItem, GalleryCard, Slider } from '@/component/ui';
+import { useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Card as CardItem, DownloadJsonButton, GalleryCard, Slider } from '@/component/ui';
 import { Layout } from '@/component/core';
 import {
     Credits,
     Description,
     Header,
-    Left,
     Stats,
     CardAttributes,
+    LeftSide,
 } from '@/component/widget/card';
 import { Comments } from '@/component/widget/comment';
-import { NoFoundNotification } from '@/component/widget';
+import { ConfirmModal, NoFoundNotification } from '@/component/widget';
 import type { Card as CardModel } from '@/model';
 import { cardService } from '@/service';
 import { useGetRequest } from '@/lib/hook';
+import { handleRequest, toast_, toSafeFilename } from '@/lib/func';
+import { useModal } from '@/store';
 
 export const Card = () => {
     const { id } = useParams();
     const cardId = Number(id);
+    const navigate = useNavigate();
+    const { open, close } = useModal();
 
     const { result: card, loading } = useGetRequest<{ id: number }, CardModel>({
         fetch: (d) => cardService.get(d.id),
         params: { id: cardId },
     });
+
+    const handleDelete = useCallback(() => {
+        if (!card) return;
+
+        open(ConfirmModal, {
+            title: `Удалить карточку "${card.name}"?`,
+            variant: 'danger',
+            onConfirm: async () => {
+                await handleRequest({
+                    data: { id: card.id },
+                    fetch: (d) => cardService.delete(d.id),
+                    callback: () => {
+                        toast_('Карточка удалена');
+                        close();
+                        navigate('/catalog');
+                    },
+                });
+            },
+        });
+    }, [card, open, close, navigate]);
 
     if (loading) {
         return (
@@ -46,10 +71,15 @@ export const Card = () => {
             ]}
         >
             <div className="grid grid-cols-1 gap-6 min-[900px]:grid-cols-[260px_1fr] min-[900px]:gap-8 2xl:grid-cols-[320px_1fr] 2xl:gap-10">
-                <Left card={card} />
+                <LeftSide card={card} onDelete={handleDelete} />
 
                 <div className="flex min-w-0 flex-col gap-6">
                     <Header data={card} />
+                    <DownloadJsonButton
+                        data={card}
+                        filename={`${toSafeFilename(card.name, `card-${card.id}`)}-${card.id}`}
+                        label="Скачать JSON"
+                    />
 
                     <Stats
                         rating={0}

@@ -6,6 +6,7 @@ export const FilterSchema = z.object({
     categoryId: z.number().int().positive().optional(),
     subCategoryId: z.number().int().positive().optional(),
     search: name.optional(),
+    authorId: z.number().int().positive().optional(),
 });
 
 export type FilterFormSchema = z.infer<typeof FilterSchema>;

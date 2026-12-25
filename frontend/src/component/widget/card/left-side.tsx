@@ -14,7 +14,7 @@ interface Props {
     favoriteActive?: boolean;
 }
 
-export const Left = ({ card, className, onFavorite, onDelete, favoriteActive }: Props) => {
+export const LeftSide = ({ card, className, onFavorite, onDelete, favoriteActive }: Props) => {
     const images = React.useMemo(
         () => [card.label, ...(card.gallery ?? [])].filter((x): x is string => !!x),
         [card.label, card.gallery],

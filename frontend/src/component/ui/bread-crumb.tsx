@@ -42,7 +42,7 @@ export const BreadCrumbs = ({
     return (
         <nav
             aria-label="breadcrumb"
-            className={cn('flex flex-wrap items-center gap-2 text-xs font-medium', className)}
+            className={cn('flex flex-wrap items-center gap-2 text-xs font-medium pt-5', className)}
         >
             {items.map((item, i) => {
                 const isLast = i === items.length - 1;

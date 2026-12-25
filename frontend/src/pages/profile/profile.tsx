@@ -22,13 +22,10 @@ export const Profile = () => {
             ]}
         >
             {error && <p className="text-sm text-dragon">Не удалось загрузить профиль</p>}
-            {user && (
-                <ProfileHeader
-                    user={user}
-                    stats={{ works: 0 }}
-                />
+            {user && <ProfileHeader user={user} />}
+            {Number.isFinite(userId) && userId > 0 && (
+                <ProfileWorks authorId={userId} className="mt-6 sm:mt-8" />
             )}
-            <ProfileWorks works={[]} className="mt-6 sm:mt-8" />
         </Layout>
     );
 };

@@ -2,7 +2,6 @@ import * as React from 'react';
 import { Title } from '@/component/ui/title';
 import { cn, getLogout } from '@/lib/func';
 import type { User } from '@/model';
-import { ProfileStats } from './profile-stats';
 import { ViewAuthor } from '@/component/core/protected';
 import { TextButton } from '../form';
 
@@ -12,14 +11,6 @@ interface Props {
     stats?: { works: number };
     onEdit?: () => void;
 }
-
-const pluralize = (n: number, one: string, few: string, many: string): string => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
-    return many;
-};
 
 export const ProfileHeader = ({ user, className, stats, onEdit }: Props) => {
     const initial = user.name?.trim().charAt(0).toUpperCase() || '?';
@@ -83,17 +74,6 @@ export const ProfileHeader = ({ user, className, stats, onEdit }: Props) => {
                     <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
                         {user.bio}
                     </p>
-                )}
-
-                {stats && (
-                    <ProfileStats
-                        items={[
-                            {
-                                label: pluralize(stats.works, 'работа', 'работы', 'работ'),
-                                value: stats.works,
-                            },
-                        ]}
-                    />
                 )}
             </div>
         </section>

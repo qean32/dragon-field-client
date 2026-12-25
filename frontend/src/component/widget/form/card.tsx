@@ -147,7 +147,6 @@ export const CardForm = ({
 
                     <section className="flex flex-col">
                         <div className="flex flex-col gap-4">
-                            <FormSectionTitle>Галерея</FormSectionTitle>
                             <GalleryInput name="gallery" max={10} />
                         </div>
 
@@ -158,14 +157,11 @@ export const CardForm = ({
                 </div>
 
                 <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Атрибуты</FormSectionTitle><section className="flex flex-col gap-4">
-                        <FormSectionTitle>Атрибуты</FormSectionTitle>
-                        <AttributesInput
-                            name="attributes"
-                            attributePattern={AttributePattern}
-                            complitedPatterns={complitedPatterns}
-                        />
-                    </section>
+                    <AttributesInput
+                        name="attributes"
+                        attributePattern={AttributePattern}
+                        complitedPatterns={complitedPatterns}
+                    />
                 </section>
 
                 <section className="flex flex-col gap-4">

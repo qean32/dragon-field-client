@@ -1,4 +1,4 @@
-export * from './left'
+export * from './left-side'
 export * from './credits'
 export * from './description'
 export * from './header'
