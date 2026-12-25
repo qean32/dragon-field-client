@@ -13,8 +13,8 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function Create(name: string, description: string, formula: string): $CancellablePromise<model$0.Attribute> {
-    return $Call.ByID(2026481104, name, description, formula);
+export function Create(name: string, formulaName: string, description: string, formula: string): $CancellablePromise<model$0.Attribute> {
+    return $Call.ByID(2026481104, name, formulaName, description, formula);
 }
 
 export function Delete(id: number): $CancellablePromise<void> {
@@ -29,6 +29,6 @@ export function GetList(skip: number, take: number, search: string | null): $Can
     return $Call.ByID(3617014312, skip, take, search);
 }
 
-export function Update(id: number, name: string | null, description: string | null, formula: string | null): $CancellablePromise<model$0.Attribute> {
-    return $Call.ByID(720776901, id, name, description, formula);
+export function Update(id: number, name: string | null, formulaName: string | null, description: string | null, formula: string | null): $CancellablePromise<model$0.Attribute> {
+    return $Call.ByID(720776901, id, name, formulaName, description, formula);
 }

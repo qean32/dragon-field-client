@@ -1,22 +1,6 @@
 import { cn } from '@/lib/func';
 import type { ReactNode } from 'react';
-
-const CloseIcon = () => (
-    <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-    >
-        <path d="M18 6L6 18" />
-        <path d="M6 6l12 12" />
-    </svg>
-);
+import { Close } from '../widget';
 
 interface DialogShellProps {
     titleId: string;
@@ -55,16 +39,7 @@ export function DialogShell({
                     >
                         {title}
                     </h2>
-                    {showClose && onClose && (
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            aria-label="Закрыть"
-                            className="p-1.5 rounded-md text-text-secondary hover:text-platinum hover:bg-dragon-hover transition-colors focus:outline-none focus:ring-1 focus:ring-dragon-magic"
-                        >
-                            <CloseIcon />
-                        </button>
-                    )}
+                    {showClose && onClose && <Close onClick={onClose} />}
                 </div>
                 {description && (
                     <p

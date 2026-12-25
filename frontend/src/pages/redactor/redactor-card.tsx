@@ -24,7 +24,6 @@ interface ShellProps {
 
 const RedactorShell = ({ mode, children, breadcrumbLabel }: ShellProps) => (
     <Layout
-        maxWidth="max-w-[800px]"
         breadcrumbs={[
             { label: 'Главная', href: '/' },
             { label: breadcrumbLabel, href: `/${breadcrumbLabel}` },
@@ -73,6 +72,12 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
             attributes: card.attributes ?? '',
             complitedAttributePatternIds:
                 card.complitedAttributePatterns?.map((p) => p.id) ?? [],
+            complitedAttributePatterns:
+                card.complitedAttributePatterns?.map((p) => ({
+                    id: p.id,
+                    attributePatternId: p.attributePatternId,
+                    attributes: p.attributes ?? '{}',
+                })) ?? [],
         };
     }, [card]);
 
@@ -94,6 +99,7 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
         <RedactorShell mode={modeEnum.update} breadcrumbLabel={category}>
             <CardForm
                 AttributePattern={AttributePattern}
+                complitedPatterns={card.complitedAttributePatterns ?? []}
                 {...(createCardKit[category] ?? {})}
                 defaultValues={defaultValues}
                 mode={modeEnum.update}

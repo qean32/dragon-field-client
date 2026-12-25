@@ -32,7 +32,7 @@ type AttributeListResult struct {
 	Total      int32             `json:"total"`
 }
 
-func (s *AttributeService) Create(name, description, formula string) (model.Attribute, error) {
+func (s *AttributeService) Create(name, formulaName, description, formula string) (model.Attribute, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Attribute{}, err
@@ -43,6 +43,7 @@ func (s *AttributeService) Create(name, description, formula string) (model.Attr
 
 	res, err := s.client.Create(ctx, token, &attribute.CreateRequest{
 		Name:        name,
+		FormulaName: formulaName,
 		Description: description,
 		Formula:     formula,
 	})
@@ -85,7 +86,7 @@ func (s *AttributeService) GetList(skip, take int32, search *string) (ListResult
 	return ListResult{Data: out, Total: res.GetTotal()}, nil
 }
 
-func (s *AttributeService) Update(id int32, name, description, formula *string) (model.Attribute, error) {
+func (s *AttributeService) Update(id int32, name, formulaName, description, formula *string) (model.Attribute, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Attribute{}, err
@@ -97,6 +98,9 @@ func (s *AttributeService) Update(id int32, name, description, formula *string) 
 	pb := &attribute.UpdateRequest{Id: id}
 	if name != nil {
 		pb.Name = name
+	}
+	if formulaName != nil {
+		pb.FormulaName = formulaName
 	}
 	if description != nil {
 		pb.Description = description
@@ -122,6 +126,8 @@ func (s *AttributeService) Delete(id int32) error {
 	defer cancel()
 	return toErrDTO(s.client.Delete(ctx, token, id))
 }
+
+// --- AttributePatternService ---
 
 type AttributePatternService struct {
 	client *client.AttributeClient

@@ -33,6 +33,16 @@ export const CardSchema = z.object({
     attributes: z.string().default("{}"),
 
     complitedAttributePatternIds: z.array(z.number().int().positive()).default([]),
+    complitedAttributePatterns: z
+        .array(
+            z.object({
+                id: z.number(),
+                attributePatternId: z.number(),
+                attributes: z.string().default('{}'),
+            }),
+        )
+        .optional()
+        .default([]),
 });
 
 export type CardFormSchema = z.infer<typeof CardSchema>;

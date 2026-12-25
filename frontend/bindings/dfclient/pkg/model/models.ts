@@ -4,6 +4,7 @@
 export interface Attribute {
     "id": number;
     "name": string;
+    "formulaname": string;
     "description": string;
     "formula": string;
 }

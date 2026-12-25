@@ -1,7 +1,14 @@
 import { useParams } from 'react-router-dom';
 import { Card as CardItem, GalleryCard, Slider } from '@/component/ui';
 import { Layout } from '@/component/core';
-import { Credits, Description, Header, Left, Stats } from '@/component/widget/card';
+import {
+    Credits,
+    Description,
+    Header,
+    Left,
+    Stats,
+    CardAttributes,
+} from '@/component/widget/card';
 import { Comments } from '@/component/widget/comment';
 import { NoFoundNotification } from '@/component/widget';
 import type { Card as CardModel } from '@/model';
@@ -51,6 +58,12 @@ export const Card = () => {
                     />
 
                     <Description description={card.description} />
+
+                    <CardAttributes
+                        attributes={card.attributes}
+                        attributePattern={card.category?.attributePattern}
+                        complitedPatterns={card.complitedAttributePatterns}
+                    />
 
                     {card.gallery?.length ? (
                         <Slider title="Галерея">

@@ -8,6 +8,16 @@ export const AttributeName = z
     .min(2, { message: 'Минимальная длина - 2' })
     .max(100, { message: 'Максимальная длина - 100' });
 
+export const AttributeFormulaName = z
+    .string({
+        error: (issue) =>
+            issue.input === undefined
+                ? 'Имя формулы обязательно'
+                : undefined,
+    })
+    .min(2, { message: 'Минимальная длина - 2' })
+    .max(100, { message: 'Максимальная длина - 100' });
+
 export const statDescription = z
     .string()
     .max(1000, { message: 'Максимальная длина - 1000' })
@@ -22,6 +32,7 @@ export const AttributeFormula = z
 
 export const AttributeSchema = z.object({
     name: AttributeName,
+    formulaName: AttributeFormulaName,
     description: statDescription,
     formula: AttributeFormula,
 });

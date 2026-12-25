@@ -35,6 +35,7 @@ export const AttributeForm = ({
 
             const payload = {
                 name: data.name,
+                formulaName: data.formulaName,
                 description: data.description ?? '',
                 formula: data.formula ?? '',
             };
@@ -68,6 +69,12 @@ export const AttributeForm = ({
                     name="name"
                     label="Название стата"
                     placeholder="Например, Сила"
+                />
+                <TextInput
+                    noError
+                    name="formulaName"
+                    label="Имя формулы"
+                    placeholder="Например, strength"
                 />
                 <TextArea
                     onError

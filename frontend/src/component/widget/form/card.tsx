@@ -115,7 +115,7 @@ export const CardForm = ({
                 className={cn('flex flex-col gap-8', className)}
                 noValidate
             >
-                <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <section className="flex flex-col gap-4">
                         <FormSectionTitle>Основное</FormSectionTitle>
 
@@ -145,32 +145,43 @@ export const CardForm = ({
                         </div>
                     </section>
 
-                    <section className="flex flex-col gap-4">
-                        <AttributesInput name="attributes" attributePattern={AttributePattern} />
-                    </section>
+                    <section className="flex flex-col">
+                        <div className="flex flex-col gap-4">
+                            <FormSectionTitle>Галерея</FormSectionTitle>
+                            <GalleryInput name="gallery" max={10} />
+                        </div>
 
-                    <section className="flex flex-col gap-4">
-                        <SelectComplitedPatterns
-                            name="complitedAttributePatternIds"
-                        />
-                        <p className="text-sm text-smoke-muted">
-                            Выберите заполненные наборы атрибутов, которые будут
-                            привязаны к карточке.
-                        </p>
+                        <div className="flex flex-col gap-4">
+                            <TextArea name="description" label="Описание" />
+                        </div>
                     </section>
                 </div>
 
                 <section className="flex flex-col gap-4">
-                    <GalleryInput name="gallery" max={10} />
+                    <FormSectionTitle>Атрибуты</FormSectionTitle><section className="flex flex-col gap-4">
+                        <FormSectionTitle>Атрибуты</FormSectionTitle>
+                        <AttributesInput
+                            name="attributes"
+                            attributePattern={AttributePattern}
+                            complitedPatterns={complitedPatterns}
+                        />
+                    </section>
                 </section>
 
                 <section className="flex flex-col gap-4">
-                    <TextArea name="description" label="Описание" />
+                    <FormSectionTitle>Наборы атрибутов</FormSectionTitle>
+                    <SelectComplitedPatterns name="complitedAttributePatternIds" />
+                    <p className="text-sm text-smoke-muted">
+                        Выберите заполненные наборы атрибутов, которые будут
+                        привязаны к карточке.
+                    </p>
                 </section>
 
-                <Button type="submit" variant="secondary" loading={isSubmitting}>
-                    {isUpdate ? 'Обновить карточку' : 'Создать карточку'}
-                </Button>
+                <div className="flex justify-end">
+                    <Button type="submit" variant="secondary" loading={isSubmitting}>
+                        {isUpdate ? 'Обновить карточку' : 'Создать карточку'}
+                    </Button>
+                </div>
             </form>
         </FormProvider>
     );

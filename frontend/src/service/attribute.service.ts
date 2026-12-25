@@ -17,6 +17,7 @@ export interface AttributeFilters {
 
 export interface CreateAttributeInput {
     name: string;
+    formulaName: string;
     description?: string;
     formula: string;
 }
@@ -24,6 +25,7 @@ export interface CreateAttributeInput {
 export interface UpdateAttributeInput {
     id: number;
     name?: string | null;
+    formulaName?: string | null;
     description?: string | null;
     formula?: string | null;
 }
@@ -32,6 +34,7 @@ export class AttributeService extends BaseService {
     create(data: CreateAttributeInput): Promise<Attribute> {
         return Create(
             data.name,
+            data.formulaName,
             data.description ?? '',
             data.formula,
         );
@@ -42,6 +45,7 @@ export class AttributeService extends BaseService {
         return Update(
             req.id,
             req.name ?? null,
+            req.formulaName ?? null,
             req.description ?? null,
             req.formula ?? null,
         );

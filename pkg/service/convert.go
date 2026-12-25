@@ -192,6 +192,7 @@ func attributeToModel(a *attribute.Attribute) model.Attribute {
 	return model.Attribute{
 		IdType:      model.IdType{Id: int(a.GetId())},
 		Name:        a.GetName(),
+		FormulaName: a.GetFormulaName(),
 		Description: a.GetDescription(),
 		Formula:     a.GetFormula(),
 	}

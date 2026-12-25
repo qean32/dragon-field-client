@@ -13,3 +13,5 @@ export { default as EditIcon } from '@/assets/icon/edit.svg?react';
 export { default as FawIcon } from '@/assets/icon/faw.svg?react';
 export { default as SettingsIcon } from '@/assets/icon/settings.svg?react';
 export { default as ArrowIcon } from '@/assets/icon/arrow.svg?react';
+export { default as AlertIcon } from '@/assets/icon/alert.svg?react';
+export { default as CrossIcon } from '@/assets/icon/cross.svg?react';

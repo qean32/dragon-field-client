@@ -1,11 +1,9 @@
 import * as React from 'react';
 import { Title } from '@/component/ui/title';
-import { cn, handleRequest, toast_ } from '@/lib/func';
+import { cn, getLogout } from '@/lib/func';
 import type { User } from '@/model';
 import { ProfileStats } from './profile-stats';
 import { ViewAuthor } from '@/component/core/protected';
-import { authService } from '@/service';
-import { useUser } from '@/store/user';
 import { TextButton } from '../form';
 
 interface Props {
@@ -25,29 +23,7 @@ const pluralize = (n: number, one: string, few: string, many: string): string =>
 
 export const ProfileHeader = ({ user, className, stats, onEdit }: Props) => {
     const initial = user.name?.trim().charAt(0).toUpperCase() || '?';
-    const { clear } = useUser();
-    const [loggingOut, setLoggingOut] = React.useState(false);
-
-    const handleLogout = React.useCallback(async () => {
-        if (loggingOut) return;
-        setLoggingOut(true);
-        try {
-            await handleRequest<null, void>({
-                data: null,
-                fetch: () => authService.logout(),
-                callback: () => {
-                    clear();
-                    toast_('Вы покинули нас');
-                },
-                errcallback: () => {
-                    clear();
-                    toast_('Вы покинули нас');
-                },
-            });
-        } finally {
-            setLoggingOut(false);
-        }
-    }, [loggingOut, clear]);
+    const logout = getLogout()
 
     const titleId = React.useId();
 
@@ -96,8 +72,8 @@ export const ProfileHeader = ({ user, className, stats, onEdit }: Props) => {
                             <TextButton onClick={onEdit} disabled={!onEdit}>
                                 Редактировать профиль
                             </TextButton>
-                            <TextButton onClick={handleLogout} disabled={loggingOut}>
-                                {loggingOut ? 'Выход...' : 'Выход'}
+                            <TextButton onClick={logout}>
+                                Выход
                             </TextButton>
                         </div>
                     </ViewAuthor>

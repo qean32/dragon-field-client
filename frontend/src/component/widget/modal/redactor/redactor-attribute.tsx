@@ -12,7 +12,7 @@ interface Props {
     mode: Mode;
     onClose: () => void;
     onSuccess?: (attribute: Attribute) => void;
-    statId?: number
+    statId?: number;
 }
 
 export const RedactorAttributeModal = (props: Props) => {
@@ -24,7 +24,7 @@ export const RedactorAttributeModal = (props: Props) => {
     const { result: attribute, loading } = useGetRequest<{ id: number }, Attribute>({
         fetch: (d) => attributeService.get(d.id),
         params: { id: statId! },
-        enabled: mode === modeEnum.update
+        enabled: mode === modeEnum.update,
     });
 
     if (mode === modeEnum.update && (loading || !attribute)) {
@@ -53,6 +53,7 @@ export const RedactorAttributeModal = (props: Props) => {
                     mode === modeEnum.update && attribute
                         ? {
                             name: attribute.name,
+                            formulaName: attribute.formulaname,
                             description: attribute.description ?? '',
                             formula: attribute.formula ?? '',
                         }

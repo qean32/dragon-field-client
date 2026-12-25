@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/func';
+import { cn, getLogout } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
 import {
     ArrowIcon,
@@ -41,6 +41,7 @@ export const Sidebar = ({ className }: Props) => {
             path === '/' ? pathname === '/' : pathname.startsWith(path),
         [pathname],
     );
+    const logout = getLogout()
 
     return (
         <aside
@@ -82,7 +83,7 @@ export const Sidebar = ({ className }: Props) => {
             </nav>
 
             <div className="flex shrink-0 flex-col items-center gap-2">
-                <SidebarItem icon={<LogoIcon />} label="Настройки" />
+                <SidebarItem icon={<LogoIcon />} label="Настройки" onClick={logout} />
                 <ProfileAvatar size="xs" />
             </div>
         </aside>
