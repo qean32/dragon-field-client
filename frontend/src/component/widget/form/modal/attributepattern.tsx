@@ -11,7 +11,7 @@ interface Props {
     defaultValues?: AttributePatternFormSchema;
     className?: string;
     mode?: modeEnum;
-    attributePatternId?: number;
+    AttributePatternId?: number;
     onSuccess?: (pattern: AttributePattern) => void;
     onClose?: () => void;
 }
@@ -19,7 +19,7 @@ interface Props {
 export const AttributePatternForm = ({
     className,
     defaultValues,
-    attributePatternId,
+    AttributePatternId,
     mode = modeEnum.create,
     onSuccess,
     onClose,
@@ -30,7 +30,7 @@ export const AttributePatternForm = ({
     const { form, submitHandler } = useMyForm<AttributePatternFormSchema>({
         schema: AttributePatternSchema,
         submitCallBack: async (data) => {
-            if (isUpdate && attributePatternId == null) {
+            if (isUpdate && AttributePatternId == null) {
                 toast_('Не указан id набора');
                 return;
             }
@@ -38,7 +38,7 @@ export const AttributePatternForm = ({
             const fetchFn = isUpdate
                 ? (d: typeof data) =>
                     attributePatternService.update({
-                        id: attributePatternId!,
+                        id: AttributePatternId!,
                         name: d.name,
                         attributeIds: d.attributeIds ?? [],
                     })

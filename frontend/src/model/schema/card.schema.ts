@@ -37,7 +37,7 @@ export const CardSchema = z.object({
         .array(
             z.object({
                 id: z.number(),
-                attributePatternId: z.number(),
+                AttributePatternId: z.number(),
                 attributes: z.string().default('{}'),
             }),
         )

@@ -12,11 +12,13 @@ export interface AuthResult {
 }
 
 export interface ComplitedCreateInput {
+    "AttributePatternId": number;
     "attributes": string;
 }
 
 export interface ComplitedUpdateInput {
     "id": number;
+    "AttributePatternId": number | null;
     "attributes": string | null;
 }
 

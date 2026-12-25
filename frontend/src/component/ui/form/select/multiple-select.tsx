@@ -37,7 +37,6 @@ export const MultipleSelect = ({
 }: Props) => {
     const { setValue, watch } = useFormContext();
 
-    // Controlled, если valueProp передан; иначе — из формы
     const formValue = watch(name) as number[] | undefined;
     const values = React.useMemo<number[]>(() => {
         if (valueProp !== undefined) return valueProp;

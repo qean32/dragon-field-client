@@ -12,18 +12,18 @@ interface Props {
     mode: Mode;
     onClose: () => void;
     onSuccess?: (pattern: AttributePattern) => void;
-    attributePatternId?: number;
+    AttributePatternId?: number;
 }
 
 export const RedactorAttributePatternModal = (props: Props) => {
     const { mode, onClose, onSuccess } = props;
     const titleId = useId();
 
-    const attributePatternId = mode === modeEnum.update ? props.attributePatternId : undefined;
+    const AttributePatternId = mode === modeEnum.update ? props.AttributePatternId : undefined;
 
     const { result: pattern, loading } = useGetRequest<{ id: number }, AttributePattern>({
         fetch: (d) => attributePatternService.get(d.id),
-        params: { id: attributePatternId! },
+        params: { id: AttributePatternId! },
         enabled: mode === modeEnum.update,
     });
 
@@ -48,7 +48,7 @@ export const RedactorAttributePatternModal = (props: Props) => {
         >
             <AttributePatternForm
                 mode={mode}
-                attributePatternId={mode === modeEnum.update ? pattern!.id : 0}
+                AttributePatternId={mode === modeEnum.update ? pattern!.id : 0}
                 defaultValues={
                     mode === modeEnum.update && pattern
                         ? {

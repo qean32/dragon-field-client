@@ -25,8 +25,8 @@ export function Get(id: number): $CancellablePromise<model$0.ComplitedAttributeP
     return $Call.ByID(3646795121, id);
 }
 
-export function GetList(skip: number, take: number, attributePatternId: number | null, search: string | null): $CancellablePromise<$models.ListResult> {
-    return $Call.ByID(4036863165, skip, take, attributePatternId, search);
+export function GetList(skip: number, take: number, AttributePatternId: number | null, search: string | null): $CancellablePromise<$models.ListResult> {
+    return $Call.ByID(4036863165, skip, take, AttributePatternId, search);
 }
 
 export function Update($in: $models.ComplitedUpdateInput): $CancellablePromise<model$0.ComplitedAttributePattern> {

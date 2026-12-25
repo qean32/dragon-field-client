@@ -78,7 +78,7 @@ func complitedToModel(p *complited.ComplitedAttributePattern) model.ComplitedAtt
 	}
 	out := model.ComplitedAttributePattern{
 		IdType:             model.IdType{Id: int(p.GetId())},
-		attributePatternId: int(p.GetAttributePatternId()),
+		AttributePatternId: int(p.GetAttributePatternId()),
 		Attributes:         p.GetAttributes(),
 	}
 	if ts := p.GetCreatedAt(); ts != nil {
@@ -133,9 +133,9 @@ func categoryToModel(c *category.Category) model.Category {
 		IdType: model.IdType{Id: int(c.GetId())},
 		Name:   c.GetName(),
 	}
-	if c.attributePatternId != nil {
+	if c.AttributePatternId != nil {
 		id := int(c.GetAttributePatternId())
-		out.attributePatternId = &id
+		out.AttributePatternId = &id
 	}
 	if ap := c.GetAttributePattern(); ap != nil {
 		m := attributePatternToModel(ap)

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Layout } from '@/component/core';
 import { Button, StatBadge, TagCard, ControlledSearch, PageHeader } from '@/component/ui';
-import { useMutationRequest, useDebounce } from '@/lib/hook';
+import { useMutationRequest, useDebounce, useLocalFilter } from '@/lib/hook';
 import { tagService } from '@/service';
 import {
     ConfirmModal,
@@ -13,9 +13,15 @@ import { handleRequest, toast_ } from '@/lib/func';
 import type { Tag } from '@/model';
 import { useModal, useTags } from '@/store';
 
+interface TagOption {
+    value: number;
+    label: string;
+    tag: Tag;
+}
+
 export const Tags = () => {
     const { open, close } = useModal();
-    const { refetch } = useTags()
+    const { refetch } = useTags();
 
     const { items: tags, loading, actions: { deleteItem, pushItem } } =
         useMutationRequest<undefined, { data: Tag[] | null }, Tag>(
@@ -27,13 +33,24 @@ export const Tags = () => {
     const [rawSearch, setRawSearch] = React.useState('');
     const search = useDebounce(rawSearch, 300);
 
-    const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
-        if (!q) return tags;
-        return tags.filter((tag) => tag.name.toLowerCase().includes(q));
-    }, [tags, search]);
+    const tagOptions = React.useMemo<TagOption[]>(
+        () => tags.map((tag) => ({ value: tag.id, label: tag.name, tag })),
+        [tags],
+    );
 
-    const isEmpty = !loading && filtered.length === 0;
+    const { filtered: filteredOptions, isEmpty: noMatches } = useLocalFilter<TagOption>({
+        options: tagOptions,
+        query: search,
+        rank: true,
+        getSearchText: (o) => o.label,
+    });
+
+    const filtered = React.useMemo(
+        () => filteredOptions.map((o) => o.tag),
+        [filteredOptions],
+    );
+
+    const isEmpty = !loading && noMatches;
 
     const handleCreate = React.useCallback(() => {
         open(CreateTagModal, {
@@ -45,7 +62,7 @@ export const Tags = () => {
             },
             onClose: () => { },
         });
-    }, [open, close, pushItem]);
+    }, [open, close, pushItem, refetch]);
 
     const handleDelete = React.useCallback(
         (tag: Tag) => {
@@ -66,7 +83,7 @@ export const Tags = () => {
                 },
             });
         },
-        [open, close, deleteItem],
+        [open, close, deleteItem, refetch],
     );
 
     return (

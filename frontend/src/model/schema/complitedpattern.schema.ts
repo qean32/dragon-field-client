@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const ComplitedSchema = z.object({
-    attributePatternId: z.coerce.number().int().positive(),
+    AttributePatternId: z.coerce.number().int().positive(),
     attributes: z.string().optional(),
 });
 

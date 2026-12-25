@@ -12,39 +12,37 @@ import { ListResult } from '../../bindings/dfforge/pkg/service';
 export interface ComplitedFilters {
     skip?: number;
     take?: number;
-    attributePatternId?: number | null;
+    AttributePatternId?: number | null;
     search?: string | null;
 }
 
 export interface CreateComplitedInput {
-    attributePatternId: number;
+    AttributePatternId: number;
     attributes?: string;
 }
 
 export interface UpdateComplitedInput {
     id: number;
-    attributePatternId?: number | null;
+    AttributePatternId?: number | null;
     attributes?: string | null;
 }
 
 export class ComplitedService extends BaseService {
     create(data: CreateComplitedInput): Promise<ComplitedAttributePattern> {
-        validateId(data.attributePatternId);
+        validateId(data.AttributePatternId);
         return Create({
-            attributePatternId: data.attributePatternId,
+            AttributePatternId: data.AttributePatternId,
             attributes: data.attributes ?? ''
-        }
-        );
+        });
     }
 
     update(req: UpdateComplitedInput): Promise<ComplitedAttributePattern> {
         validateId(req.id);
         return Update({
             id: req.id,
-            attributePatternId: req.attributePatternId ?? null,
+            AttributePatternId: req.AttributePatternId ?? null,
             attributes: req.attributes ?? null,
-        }
-        );
+        });
     }
 
     async delete(id: number): Promise<void> {
@@ -61,7 +59,7 @@ export class ComplitedService extends BaseService {
         return GetList(
             filters.skip ?? 0,
             filters.take ?? 20,
-            filters.attributePatternId ?? null,
+            filters.AttributePatternId ?? null,
             filters.search ?? null,
         );
     }

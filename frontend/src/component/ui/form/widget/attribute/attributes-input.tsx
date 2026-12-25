@@ -34,15 +34,15 @@ export const AttributesInput = ({
     const { setValue, getValues, control } = useFormContext<CardFormSchema>();
     const raw = useWatch({ control, name }) as string | undefined;
     const complitedRaw = useWatch({ control, name: 'complitedAttributePatterns' }) as
-        | { id: number; attributePatternId: number; attributes: string }[]
+        | { id: number; AttributePatternId: number; attributes: string }[]
         | undefined;
 
     // @ts-ignore
-    const attributePatternId = useWatch({ control, name: 'attributePatternId' });
+    const AttributePatternId = useWatch({ control, name: 'AttributePatternId' });
 
     const mainStats =
         attributePattern?.attributes ??
-        attributePatterns?.find((item) => item.id == attributePatternId)?.attributes ??
+        attributePatterns?.find((item) => item.id == AttributePatternId)?.attributes ??
         [];
 
     const current = React.useMemo(() => parseAttributes(raw), [raw]);

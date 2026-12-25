@@ -28,7 +28,7 @@ type Category struct {
 	state              protoimpl.MessageState      `protogen:"open.v1"`
 	Id                 int32                       `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name               string                      `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	attributePatternId *int32                      `protobuf:"varint,5,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	AttributePatternId *int32                      `protobuf:"varint,5,opt,name=attribute_pattern_id,json=AttributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
 	SubCategories      []*SubCategory              `protobuf:"bytes,3,rep,name=sub_categories,json=subCategories,proto3" json:"sub_categories,omitempty"`
 	AttributePattern   *attribute.AttributePattern `protobuf:"bytes,9,opt,name=attribute_pattern,json=attributePattern,proto3" json:"attribute_pattern,omitempty"`
 	unknownFields      protoimpl.UnknownFields
@@ -80,8 +80,8 @@ func (x *Category) GetName() string {
 }
 
 func (x *Category) GetAttributePatternId() int32 {
-	if x != nil && x.attributePatternId != nil {
-		return *x.attributePatternId
+	if x != nil && x.AttributePatternId != nil {
+		return *x.AttributePatternId
 	}
 	return 0
 }
@@ -208,7 +208,7 @@ type UpdateRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Id                 int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	attributePatternId *int32                 `protobuf:"varint,5,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	AttributePatternId *int32                 `protobuf:"varint,5,opt,name=attribute_pattern_id,json=AttributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -258,8 +258,8 @@ func (x *UpdateRequest) GetName() string {
 }
 
 func (x *UpdateRequest) GetAttributePatternId() int32 {
-	if x != nil && x.attributePatternId != nil {
-		return *x.attributePatternId
+	if x != nil && x.AttributePatternId != nil {
+		return *x.AttributePatternId
 	}
 	return 0
 }

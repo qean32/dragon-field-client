@@ -222,7 +222,7 @@ type CreateRequest struct {
 	state                        protoimpl.MessageState `protogen:"open.v1"`
 	CategoryId                   int32                  `protobuf:"varint,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	SubCategoryId                int32                  `protobuf:"varint,2,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
-	attributePatternId           *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	AttributePatternId           *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=AttributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
 	Name                         string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Subtitle                     string                 `protobuf:"bytes,5,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
 	Description                  string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
@@ -281,8 +281,8 @@ func (x *CreateRequest) GetSubCategoryId() int32 {
 }
 
 func (x *CreateRequest) GetAttributePatternId() int32 {
-	if x != nil && x.attributePatternId != nil {
-		return *x.attributePatternId
+	if x != nil && x.AttributePatternId != nil {
+		return *x.AttributePatternId
 	}
 	return 0
 }

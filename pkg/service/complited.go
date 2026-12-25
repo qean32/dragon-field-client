@@ -37,7 +37,7 @@ func (s *ComplitedService) Create(in ComplitedCreateInput) (model.ComplitedAttri
 	defer cancel()
 
 	res, err := s.client.Create(ctx, token, &complited.CreateRequest{
-		attributePatternId: in.attributePatternId,
+		AttributePatternId: in.AttributePatternId,
 		Attributes:         in.Attributes,
 	})
 	if err != nil {
@@ -57,7 +57,7 @@ func (s *ComplitedService) Get(id int32) (model.ComplitedAttributePattern, error
 	return complitedToModel(res), nil
 }
 
-func (s *ComplitedService) GetList(skip, take int32, attributePatternId *int32, search *string) (ListResult, error) {
+func (s *ComplitedService) GetList(skip, take int32, AttributePatternId *int32, search *string) (ListResult, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return ListResult{}, err
@@ -69,7 +69,7 @@ func (s *ComplitedService) GetList(skip, take int32, attributePatternId *int32, 
 	res, err := s.client.GetList(ctx, token, &complited.GetListRequest{
 		Skip:               skip,
 		Take:               take,
-		attributePatternId: attributePatternId,
+		AttributePatternId: AttributePatternId,
 		Search:             search,
 	})
 	if err != nil {
@@ -101,7 +101,7 @@ func (s *ComplitedService) Update(in ComplitedUpdateInput) (model.ComplitedAttri
 
 	pb := &complited.UpdateRequest{
 		Id:                 in.Id,
-		attributePatternId: in.attributePatternId,
+		AttributePatternId: in.AttributePatternId,
 	}
 	if in.Attributes != nil {
 		pb.Attributes = in.Attributes
@@ -126,12 +126,12 @@ func (s *ComplitedService) Delete(id int32) error {
 }
 
 type ComplitedCreateInput struct {
-	attributePatternId int32  `json:"attributePatternId"`
+	AttributePatternId int32  `json:"AttributePatternId"`
 	Attributes         string `json:"attributes"`
 }
 
 type ComplitedUpdateInput struct {
 	Id                 int32   `json:"id"`
-	attributePatternId *int32  `json:"attributePatternId"`
+	AttributePatternId *int32  `json:"AttributePatternId"`
 	Attributes         *string `json:"attributes"`
 }

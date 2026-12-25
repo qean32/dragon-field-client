@@ -52,7 +52,7 @@ export const RedactorComplitedModal = (props: Props) => {
                 defaultValues={
                     mode === modeEnum.update && pattern
                         ? {
-                            attributePatternId: pattern.attributePatternId,
+                            AttributePatternId: pattern.AttributePatternId ?? null,
                             attributes: pattern.attributes ?? '',
                         }
                         : undefined

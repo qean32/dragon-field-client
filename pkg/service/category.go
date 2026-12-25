@@ -43,7 +43,7 @@ func (s *CategoryService) Create(name string) (model.Category, error) {
 	return categoryToModel(res), nil
 }
 
-func (s *CategoryService) Update(id int32, name string, attributePatternId *int32) (model.Category, error) {
+func (s *CategoryService) Update(id int32, name string, AttributePatternId *int32) (model.Category, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Category{}, err
@@ -55,7 +55,7 @@ func (s *CategoryService) Update(id int32, name string, attributePatternId *int3
 	res, err := s.client.Update(ctx, token, &category.UpdateRequest{
 		Id:                 id,
 		Name:               name,
-		attributePatternId: attributePatternId,
+		AttributePatternId: AttributePatternId,
 	})
 	if err != nil {
 		return model.Category{}, toErrDTO(err)

@@ -75,7 +75,7 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
             complitedAttributePatterns:
                 card.complitedAttributePatterns?.map((p) => ({
                     id: p.id,
-                    attributePatternId: p.attributePatternId,
+                    AttributePatternId: p.AttributePatternId,
                     attributes: p.attributes ?? '{}',
                 })) ?? [],
         };
@@ -93,7 +93,7 @@ const UpdateCard = ({ id, category }: { id: number; category: string }) => {
         return <NoFoundNotification message="Ничего не нашёл!" />;
     }
 
-    const AttributePattern = attributePatterns?.find((item) => item.id === card.category?.attributePatternId);
+    const AttributePattern = attributePatterns?.find((item) => item.id === card.category?.AttributePatternId);
 
     return (
         <RedactorShell mode={modeEnum.update} breadcrumbLabel={category}>

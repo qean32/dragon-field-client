@@ -52,7 +52,7 @@ export const AttributePatterns = () => {
     const handleUpdate = useCallback(
         (pattern: AttributePattern) => {
             open(RedactorAttributePatternModal, {
-                attributePatternId: pattern.id,
+                AttributePatternId: pattern.id,
                 mode: modeEnum.update,
                 onSuccess: (updated) => {
                     updateItem(updated);

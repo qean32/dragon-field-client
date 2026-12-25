@@ -41,8 +41,8 @@ export function GetSub(id: number): $CancellablePromise<model$0.SubCategory> {
     return $Call.ByID(1224728282, id);
 }
 
-export function Update(id: number, name: string, attributePatternId: number | null): $CancellablePromise<model$0.Category> {
-    return $Call.ByID(2493746365, id, name, attributePatternId);
+export function Update(id: number, name: string, AttributePatternId: number | null): $CancellablePromise<model$0.Category> {
+    return $Call.ByID(2493746365, id, name, AttributePatternId);
 }
 
 export function UpdateSub(id: number, name: string): $CancellablePromise<model$0.SubCategory> {

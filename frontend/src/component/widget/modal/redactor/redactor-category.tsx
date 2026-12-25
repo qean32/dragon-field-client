@@ -54,7 +54,7 @@ export const RedactorCategoryModal = (props: Props) => {
                     mode === modeEnum.update && category
                         ? {
                             name: category.name,
-                            attributePatternId: category.attributePattern?.id ?? null,
+                            AttributePatternId: category.attributePattern?.id ?? null,
                         }
                         : undefined
                 }

@@ -17,7 +17,7 @@ interface Props {
 }
 
 export const SelectAttributePattern = ({
-    name = 'attributePatternId',
+    name = 'AttributePatternId',
     title = 'Набор атрибутов',
     className,
     value,

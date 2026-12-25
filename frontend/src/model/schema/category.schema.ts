@@ -10,7 +10,7 @@ export const AttributePatternIdSchema = z
 
 export const CategorySchema = z.object({
     name: z.string(),
-    attributePatternId: AttributePatternIdSchema,
+    AttributePatternId: AttributePatternIdSchema,
 });
 
 export const SubCategorySchema = z.object({

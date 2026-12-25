@@ -18,9 +18,9 @@ export class CategoryService extends BaseService {
         return Create(name);
     }
 
-    update(id: number, name: string, attributePatternId?: number | null): Promise<Category> {
+    update(id: number, name: string, AttributePatternId?: number | null): Promise<Category> {
         validateId(id);
-        return Update(id, name, attributePatternId ?? null);
+        return Update(id, name, AttributePatternId ?? null);
     }
 
     get(id: number): Promise<Category> {

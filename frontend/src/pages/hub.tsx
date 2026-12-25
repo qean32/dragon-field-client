@@ -12,7 +12,7 @@ import type { AttributePattern, SubCategory } from '@/model';
 export interface Category {
     id: number;
     name: string;
-    attributePatternId?: number | null;
+    AttributePatternId?: number | null;
     AttributePattern?: AttributePattern | null;
     subCategories?: SubCategory[] | null;
 }

@@ -36,7 +36,7 @@ export const ComplitedForm = ({
             }
 
             const payload = {
-                attributePatternId: data.attributePatternId,
+                AttributePatternId: data.AttributePatternId,
                 attributes: data.attributes ?? '',
             };
 

@@ -37,7 +37,7 @@ export const CategoryForm = ({
                         ? categoryService.update(
                             categoryId!,
                             d.name,
-                            d.attributePatternId ?? null,
+                            d.AttributePatternId ?? null,
                         )
                         : categoryService.create(d.name),
                 callback: (r) => {
