@@ -81,11 +81,7 @@ export const Card = () => {
                         label="Скачать JSON"
                     />
 
-                    <Stats
-                        rating={0}
-                        votes={0}
-                        tags={card.tags ?? []}
-                    />
+                    <Stats tags={card.tags ?? []} />
 
                     <Description description={card.description} />
 

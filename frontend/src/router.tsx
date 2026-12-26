@@ -1,7 +1,12 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
 import * as page from '@/pages';
 import { ProtectedRouteAuth } from '@/pages/protected-route';
 import { Sidebar } from './component/widget/sidebar';
+
+const CardPage = () => {
+    const { id } = useParams();
+    return <page.Card key={id} />;
+};
 
 export const Router = () => (
     <BrowserRouter>
@@ -10,7 +15,7 @@ export const Router = () => (
         <Routes>
             <Route element={<page.Hub />} path="/" />
             <Route element={<page.About />} path="/about" />
-            <Route element={<page.Card />} path="/card/:id" />
+            <Route element={<CardPage />} path="/card/:id" />
 
             {/* list */}
             <Route element={<page.Community />} path="/community" />

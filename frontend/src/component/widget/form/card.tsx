@@ -14,8 +14,8 @@ import { useMyForm } from '@/lib/hook';
 import { cardService } from '@/service';
 import { handleRequest, toast_, cn, toUploadInput, isFileUploadInput } from '@/lib/func';
 import { modeEnum } from '@/config';
-import { AttributePattern, CardFormSchema, CardSchema, ComplitedAttributePattern } from '@/model';
-import { SelectSubCategory } from '@/component/ui/form/widget';
+import { AttributePattern, CardFormSchema, CardSchema, ComplitedAttributePattern, Card as CardModel } from '@/model';
+import { SelectRelatedCards, SelectSubCategory } from '@/component/ui/form/widget';
 import { SelectComplitedPatterns } from '@/component/ui/form/widget/select-complited';
 
 interface Props {
@@ -26,6 +26,7 @@ interface Props {
     cardId?: number;
     AttributePattern?: AttributePattern | null;
     complitedPatterns?: ComplitedAttributePattern[];
+    initialRelated?: CardModel[];
 }
 
 export const CardForm = ({
@@ -36,6 +37,7 @@ export const CardForm = ({
     mode = modeEnum.create,
     AttributePattern,
     complitedPatterns = [],
+    initialRelated = [],
 }: Props) => {
     const navigate = useNavigate();
     const isUpdate = mode === modeEnum.update;
@@ -171,6 +173,14 @@ export const CardForm = ({
                         Выберите заполненные наборы атрибутов, которые будут
                         привязаны к карточке.
                     </p>
+                </section>
+
+                <section className="flex flex-col gap-4">
+                    <SelectRelatedCards
+                        name="relatedIds"
+                        excludeId={cardId}
+                        initialCards={initialRelated}
+                    />
                 </section>
 
                 <div className="flex justify-end">

@@ -15,3 +15,4 @@ export { default as SettingsIcon } from '@/assets/icon/settings.svg?react';
 export { default as ArrowIcon } from '@/assets/icon/arrow.svg?react';
 export { default as AlertIcon } from '@/assets/icon/alert.svg?react';
 export { default as CrossIcon } from '@/assets/icon/cross.svg?react';
+export { default as StarIcon } from '@/assets/icon/star.svg?react';
