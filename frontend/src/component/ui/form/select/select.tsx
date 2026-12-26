@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
+import { ChevronDownIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 import { Option, type OptionItem } from './option';
 import { useSelect } from '@/lib/hook';
@@ -105,23 +106,13 @@ export const Select = ({
                     <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
                         {selectedLabel}
                     </span>
-                    <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                    <ChevronDownIcon
                         className={cn(
                             'shrink-0 text-dragon-text-secondary transition-transform duration-200',
                             open && 'rotate-180',
                         )}
-                    >
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
+                        aria-hidden="true"
+                    />
                 </button>
 
                 {open && (

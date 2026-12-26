@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { PlusIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 
 interface Props {
@@ -63,9 +64,7 @@ export const GalleryDropzone = ({
                 dragOver ? 'scale-110 rotate-90' : 'group-hover/drop:scale-101',
             )}
         >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 5v14M5 12h14" />
-            </svg>
+            <PlusIcon />
         </span>
 
         <span className="text-sm font-medium text-smoke transition-colors group-hover/drop:text-dragon-magic">

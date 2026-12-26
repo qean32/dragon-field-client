@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 
 interface Props {
@@ -78,19 +79,7 @@ export const Slider = ({ title, children, className }: Props) => {
                                 'disabled:pointer-events-none disabled:opacity-40',
                             )}
                         >
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
+                            <ChevronLeftIcon aria-hidden="true" />
                         </button>
                         <button
                             type="button"
@@ -103,19 +92,7 @@ export const Slider = ({ title, children, className }: Props) => {
                                 'disabled:pointer-events-none disabled:opacity-40',
                             )}
                         >
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
+                            <ChevronRightIcon aria-hidden="true" />
                         </button>
                     </div>
                 )}

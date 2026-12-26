@@ -2,6 +2,7 @@ import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useModal } from '@/store';
 import { CropModal } from './crop-modal';
+import { UploadIcon } from '@/assets/icon';
 import { fileToDataUrl, cn, fileValueToPreview, getStaticUrl } from '@/lib/func';
 import type { FileValue } from '@/model';
 
@@ -92,21 +93,7 @@ export const CropImgInput: React.FC<Props> = ({
                     />
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-smoke-muted">
-                        <svg
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <rect x="3" y="3" width="18" height="18" rx="2" />
-                            <circle cx="9" cy="9" r="2" />
-                            <path d="M21 15l-5-5L5 21" />
-                        </svg>
+                        <UploadIcon aria-hidden="true" />
                         <span className="text-xs">Загрузить</span>
                     </div>
                 )}

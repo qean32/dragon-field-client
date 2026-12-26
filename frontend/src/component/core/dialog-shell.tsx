@@ -1,6 +1,6 @@
 import { cn } from '@/lib/func';
+import { CloseIcon } from '@/assets/icon';
 import type { ReactNode } from 'react';
-import { Close } from '../widget';
 
 interface DialogShellProps {
     titleId: string;
@@ -39,7 +39,7 @@ export function DialogShell({
                     >
                         {title}
                     </h2>
-                    {showClose && onClose && <Close onClick={onClose} />}
+                    {showClose && onClose && <CloseIcon onClick={onClose} />}
                 </div>
                 {description && (
                     <p

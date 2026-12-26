@@ -1,4 +1,5 @@
 import { cn, getStaticUrl } from '@/lib/func';
+import { CloseIcon } from '@/assets/icon';
 import { PreviewEntry } from '@/lib/hook';
 
 interface Props {
@@ -61,19 +62,7 @@ export const GalleryPreview = ({ entries, removing, onRemove, disabled = false }
                                 disabled && 'cursor-not-allowed',
                             )}
                         >
-                            <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
+                            <CloseIcon aria-hidden="true" />
                         </button>
                     </div>
                 );

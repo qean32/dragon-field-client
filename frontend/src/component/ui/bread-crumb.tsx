@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ChevronRightIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 
 interface BreadcrumbItem {
@@ -67,20 +68,7 @@ export const BreadCrumbs = ({
                             </span>
                         )}
                         {!isLast && (
-                            <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="shrink-0 text-border-hover"
-                                aria-hidden="true"
-                            >
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
+                            <ChevronRightIcon className="shrink-0 text-border-hover" aria-hidden="true" />
                         )}
                     </React.Fragment>
                 );

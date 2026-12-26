@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { CloseIcon } from '@/assets/icon';
 import { cn } from '@/lib/func';
 
 interface Props {
@@ -30,19 +31,7 @@ export const Tag = ({ children, className, onClick, onRemove, title }: Props) =>
                     aria-label="Удалить тег"
                     className="ml-0.5 shrink-0 rounded-full p-0.5 hover:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                    <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="M18 6L6 18M6 6l12 12" />
-                    </svg>
+                    <CloseIcon aria-hidden="true" />
                 </button>
             )}
         </>
