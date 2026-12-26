@@ -12,7 +12,7 @@ export const LargeLogo: React.FC = () => {
 
     return (
         <section
-            className="flex w-full flex-col items-center justify-center px-4 py-24"
+            className="flex w-full flex-col items-center justify-center px-4 py-24 pb-34"
             aria-labelledby="large-logo-heading"
         >
             <Logo size="icon-3xl" />

@@ -3,7 +3,7 @@ import { Hint, HintContent, HintTrigger } from '@/component/ui/hint';
 import { cn } from '@/lib/func';
 
 export interface SidebarItemProps {
-    icon: React.ReactNode;
+    icon?: React.ReactNode;
     label: string;
     active?: boolean;
     onClick?: () => void;
@@ -25,10 +25,19 @@ export const SidebarItem = ({
         active && 'bg-dragon/10 text-dragon-text-primary',
     );
 
+    const initials = React.useMemo(
+        () => label.trim().slice(0, 2).toUpperCase(),
+        [label],
+    );
+
     const content = (
         <>
             <span className="flex h-5 w-5 items-center justify-center" aria-hidden="true">
-                {icon}
+                {icon ?? (
+                    <span className="text-md font-semibold leading-none tracking-tight">
+                        {initials}
+                    </span>
+                )}
             </span>
             {active && (
                 <span

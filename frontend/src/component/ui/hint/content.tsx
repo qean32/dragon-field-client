@@ -42,9 +42,9 @@ export const HintContent = ({ children, className }: HintContentProps) => {
             role="tooltip"
             style={{ '--gutter': gutter } as React.CSSProperties}
             className={cn(
-                'absolute z-50 max-w-[min(20rem,calc(100vw-2rem))] rounded-md',
+                'absolute z-50 w-max max-w-none rounded-md',
+                'whitespace-nowrap',
                 'bg-dark px-3 py-1.5 text-sm text-dragon-text-primary shadow-lg',
-                'whitespace-normal wrap-break-word',
                 'transition-all duration-300 ease-out origin-bottom',
                 visible ? 'opacity-100' : 'opacity-0',
                 positionStyles[placement],

@@ -99,7 +99,7 @@ export const AttributePatterns = () => {
             onClose: close,
         });
     }, [open, close]);
-
+    
     const handleDeleteStat = useCallback(
         (pattern: AttributePattern, attribute: Attribute) => {
             open(ConfirmModal, {

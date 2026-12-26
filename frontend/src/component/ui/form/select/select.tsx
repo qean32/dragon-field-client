@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/func';
-import { Portal } from '@/component/core';
 import { Option, type OptionItem } from './option';
 import { useSelect } from '@/lib/hook';
 
@@ -75,7 +74,7 @@ export const Select = ({
     );
 
     const panelId = React.useId();
-    const origin = 'origin-bottom';
+    const origin = 'origin-top';
 
     return (
         <div className={cn('flex w-full flex-col gap-2', className)}>
@@ -86,52 +85,52 @@ export const Select = ({
                 <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">{title}</span>
             </div>
 
-            <button
-                ref={triggerRef}
-                type="button"
-                onClick={toggleMenu}
-                disabled={disabled}
-                aria-haspopup="listbox"
-                aria-expanded={open}
-                aria-controls={open ? panelId : undefined}
-                className={cn(
-                    'flex w-full min-w-0 items-center justify-between gap-2',
-                    'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
-                    'cursor-pointer transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
-                    disabled && 'cursor-not-allowed opacity-50',
-                )}
-            >
-                <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
-                    {selectedLabel}
-                </span>
-                <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+            <div className="relative">
+                <button
+                    ref={triggerRef}
+                    type="button"
+                    onClick={toggleMenu}
+                    disabled={disabled}
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
                     className={cn(
-                        'shrink-0 text-dragon-text-secondary transition-transform duration-200',
-                        open && 'rotate-180',
+                        'flex w-full min-w-0 items-center justify-between gap-2',
+                        'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
+                        'cursor-pointer transition-colors',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
+                        disabled && 'cursor-not-allowed opacity-50',
                     )}
                 >
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
-            </button>
+                    <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
+                        {selectedLabel}
+                    </span>
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className={cn(
+                            'shrink-0 text-dragon-text-secondary transition-transform duration-200',
+                            open && 'rotate-180',
+                        )}
+                    >
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
 
-            {open && (
-                <Portal>
+                {open && (
                     <div
                         {...panelProps}
                         id={panelId}
                         role="listbox"
                         className={cn(
-                            'z-50 flex max-h-[40vh] flex-col gap-1 overflow-y-auto rounded-xl bg-dark-primary p-1.5',
+                            'absolute z-50 flex max-h-[40vh] flex-col gap-1 overflow-y-auto rounded-xl bg-dark-primary p-1.5',
                             'shadow-[0_5px_6px_rgba(220,38,38,0.020)]',
                             'transition-all duration-150 ease-out',
                             origin,
@@ -159,8 +158,8 @@ export const Select = ({
                             );
                         })}
                     </div>
-                </Portal>
-            )}
+                )}
+            </div>
         </div>
     );
 };

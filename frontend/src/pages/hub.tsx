@@ -25,7 +25,7 @@ interface HubItem {
     icon: React.ReactNode;
 }
 
-const ICON_CLASS = 'transition duration-300 w-10 h-10';
+const ICON_CLASS = 'transition duration-300 w-10 h-10 fill-red';
 
 const DEFAULT_ICON = <LogoIcon className={ICON_CLASS} />;
 
@@ -69,7 +69,8 @@ export const Hub = () => {
 
     return (
         <Layout
-            maxWidth="max-w-[1400px] h-[100vh]"
+            maxWidth="max-w-[1400px] h-[100vh] pt-5"
+            className='py-0'
             breadcrumbs={[
                 { label: 'Главная', href: '/' },
                 { label: 'Создание' },

@@ -28,24 +28,20 @@ export const Card = ({ data, variant = 'grid', className, priority = false }: Pr
             )}
             aria-label={title || undefined}
         >
-            <div className="relative mb-2 aspect-2/3 w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
-                {image ? (
+            <div className="mb-2 aspect-2/3 w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
+                {image &&
                     <img
                         src={image}
                         alt=""
                         loading={priority ? 'eager' : 'lazy'}
                         fetchPriority={priority ? 'high' : 'auto'}
                         decoding="async"
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.01]"
+                        className="h-full w-full object-cover object-top transition-transform duration-300"
                         onError={(e) => {
                             e.currentTarget.src = PLACEHOLDER;
                         }}
                     />
-                ) : (
-                    <div className="flex h-full w-full items-center justify-center text-sm text-smoke-muted bg-dark-primary">
-                        Нет изображения
-                    </div>
-                )}
+                }
             </div>
 
             <div className="flex min-h-14 flex-col items-start">

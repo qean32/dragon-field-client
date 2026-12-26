@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/func';
-import { LogoIcon } from '@/assets/icon';
+import { Logo } from '@/component/ui';
 
 interface Props {
     className?: string;
@@ -19,7 +19,7 @@ export const NoFoundNotification: React.FC<Props> = ({
                 className,
             )}
         >
-            <LogoIcon aria-hidden="true" />
+            <Logo size="icon-3xl" />
             <p className="text-sm font-medium text-smoke-muted">{message}</p>
         </div>
     );

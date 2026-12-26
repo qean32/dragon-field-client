@@ -31,7 +31,7 @@ export const Categories: React.FC = () => {
 
     return (
         <section
-            className="flex w-full justify-center py-16"
+            className="flex w-full justify-center pt-16"
             aria-labelledby="categories-heading"
         >
             <div className="w-full max-w-7xl px-4 sm:w-10/12 lg:w-8/12 lg:px-0">

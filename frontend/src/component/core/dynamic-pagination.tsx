@@ -53,14 +53,29 @@ export const DynamicPagination = <
     const showNext = !end;
 
     return (
-        <div className={cn(className)} aria-busy={loading}>
-            {items.length > 0 && (
-                <>
-                    {items.map((item) => (
-                        <Fragment key={item.id}>{renderItem(item)}</Fragment>
-                    ))}
-                </>
-            )}
+        <>
+            <div className={cn(className)} aria-busy={loading}>
+                {items.length > 0 && (
+                    <>
+                        {items.map((item) => (
+                            <Fragment key={item.id}>{renderItem(item)}</Fragment>
+                        ))}
+                    </>
+                )}
+
+                {showNext && (
+                    <Button
+                        type="button"
+                        className="mt-5"
+                        size="lg"
+                        variant="secondary"
+                        onClick={next}
+                        disabled={loading}
+                    >
+                        Дальше
+                    </Button>
+                )}
+            </div>
 
             {isEmpty && !loading && !error && (
                 <NoFoundNotification message={"Ничего не найденно!"} />
@@ -69,19 +84,6 @@ export const DynamicPagination = <
             {error && <ErrorNotification error={error} />}
 
             {end && !isEmpty && EndNotification && <EndNotification />}
-
-            {showNext && (
-                <Button
-                    type="button"
-                    className="mt-5"
-                    size="lg"
-                    variant="secondary"
-                    onClick={next}
-                    disabled={loading}
-                >
-                    Дальше
-                </Button>
-            )}
-        </div>
+        </>
     );
 };

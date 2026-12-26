@@ -1,10 +1,9 @@
 import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/func';
-import { Portal } from '@/component/core';
 import { Option } from './option';
 import { useSelect, useLocalFilter } from '@/lib/hook';
-import { ControlledSearch } from './controlled-search';
+import { ControlledSearch } from '../controlled-search';
 import { TextButton } from '../hidden-button';
 
 interface OptionItem {
@@ -49,7 +48,6 @@ export const MultipleSelect = ({
         widthMultiplier: 2,
     });
 
-    // Синхронизация в форму
     React.useEffect(() => {
         setValue(name, values, { shouldValidate: true, shouldDirty: true });
     }, [name, values, setValue]);
@@ -105,7 +103,7 @@ export const MultipleSelect = ({
 
     const isActive = values.length !== 0;
     const panelId = React.useId();
-    const origin = 'origin-bottom';
+    const origin = 'origin-top';
 
     return (
         <div className={cn('flex w-full flex-col gap-2', className)}>
@@ -116,53 +114,53 @@ export const MultipleSelect = ({
                 <span className="text-[11px] font-bold sm:text-[12px] 2xl:text-[13px]">{title}</span>
             </div>
 
-            <button
-                ref={triggerRef}
-                type="button"
-                onClick={toggleMenu}
-                disabled={disabled}
-                aria-haspopup="listbox"
-                aria-expanded={open}
-                aria-controls={open ? panelId : undefined}
-                className={cn(
-                    'flex w-full min-w-0 items-center justify-between gap-2',
-                    'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
-                    'cursor-pointer transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
-                    disabled && 'cursor-not-allowed opacity-50',
-                )}
-            >
-                <span className={cn('truncate text-sm font-medium', isActive && 'text-dragon')}>
-                    {selectedLabel || '-'}
-                </span>
-                <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+            <div className="relative">
+                <button
+                    ref={triggerRef}
+                    type="button"
+                    onClick={toggleMenu}
+                    disabled={disabled}
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
                     className={cn(
-                        'shrink-0 text-dragon-text-secondary transition-transform duration-200',
-                        open && 'rotate-180',
+                        'flex w-full min-w-0 items-center justify-between gap-2',
+                        'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
+                        'cursor-pointer transition-colors',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon',
+                        disabled && 'cursor-not-allowed opacity-50',
                     )}
                 >
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
-            </button>
+                    <span className={cn('truncate text-sm font-medium', isActive && 'text-dragon')}>
+                        {selectedLabel || '-'}
+                    </span>
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className={cn(
+                            'shrink-0 text-dragon-text-secondary transition-transform duration-200',
+                            open && 'rotate-180',
+                        )}
+                    >
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
 
-            {open && (
-                <Portal>
+                {open && (
                     <div
                         {...panelProps}
                         id={panelId}
                         role="listbox"
                         aria-multiselectable="true"
                         className={cn(
-                            'z-50 flex flex-col rounded-xl bg-dark-primary p-3',
+                            'absolute z-50 flex flex-col rounded-xl bg-dark-primary p-3',
                             'shadow-[0_5px_6px_rgba(220,38,38,0.020)]',
                             'transition-all duration-150 ease-out',
                             origin,
@@ -206,8 +204,8 @@ export const MultipleSelect = ({
                             </TextButton>
                         </div>
                     </div>
-                </Portal>
-            )}
+                )}
+            </div>
         </div>
     );
 };

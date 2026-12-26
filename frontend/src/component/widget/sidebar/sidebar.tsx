@@ -25,10 +25,10 @@ const MAIN_NAV = [
 ] as const;
 
 const ADMIN_NAV = [
-    { href: '/categories', label: 'Категории', Icon: CommunityIcon },
-    { href: '/stats', label: 'Атрибуты', Icon: CommunityIcon },
-    { href: '/tags', label: 'Тэги', Icon: CommunityIcon },
-    { href: '/complited', label: 'complited', Icon: CommunityIcon },
+    { href: '/categories', label: 'Категории' },
+    { href: '/stats', label: 'Атрибуты' },
+    { href: '/tags', label: 'Тэги' },
+    { href: '/complited', label: 'Готовые наборы' },
 ] as const;
 
 export const Sidebar = ({ className }: Props) => {
@@ -41,7 +41,7 @@ export const Sidebar = ({ className }: Props) => {
             path === '/' ? pathname === '/' : pathname.startsWith(path),
         [pathname],
     );
-    const logout = getLogout()
+    const logout = getLogout();
 
     return (
         <aside
@@ -71,10 +71,9 @@ export const Sidebar = ({ className }: Props) => {
                     />
                 ))}
 
-                {ADMIN_NAV.map(({ href, label, Icon }) => (
+                {ADMIN_NAV.map(({ href, label }) => (
                     <SidebarItem
                         key={href}
-                        icon={<Icon />}
                         label={label}
                         onClick={() => navigate(href)}
                         active={isActive(href)}
